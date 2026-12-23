@@ -382,6 +382,7 @@
      * - url         : リンク先URL（必須）
      * - icon        : カバーに表示するGoogle Material Symbolsのアイコン名（任意。未設定時は分野のデフォルトアイコンを表示）
      * - image       : サムネイル画像のパスまたはURL（任意。設定時はアイコンカバーの代わりに画像を表示）
+     * - preparing   : 準備中フラグ（任意。true にすると「準備中」バッジを表示し、クリック無効のカードにする）
      */
     const APP_LIST = [
       {
@@ -419,6 +420,7 @@
         description:
           '四角形構造と三角形（トラス）構造・アーチ構造の耐荷重の違いを物理検証し、木材と鉄骨の適材適所や、少ない材料で丈夫な構造をつくる工夫を学ぶシミュレーターです。',
         url: './apps/truss-sim/index.html',
+        preparing: true,
       },
       {
         title: '歯車と力の伝達 実験ラボ（ギア比シミュレーター）',
@@ -428,6 +430,7 @@
         description:
           '1段歯車・2段複合歯車の歯数やタイヤ径を組み合わせて走行実験を行い、ギア比による「速さ」と「回す力（トルク）」の反比例関係を検証するシミュレーターです。',
         url: './apps/gear-lab/index.html',
+        preparing: true,
       },
       {
         title: 'パスワード安全性シミュレーター',
@@ -664,11 +667,13 @@
         state.selectedField !== 'すべて' || state.searchQuery.trim() !== '';
 
       // 結果件数の更新
+      const preparingCount = filteredApps.filter((app) => Boolean(app.preparing)).length;
+      const preparingSuffix = preparingCount > 0 ? `（うち準備中 ${preparingCount}件）` : '';
       if (isFiltering) {
-        elements.resultCount.textContent = `絞り込み結果：${filteredApps.length}件（全${APP_LIST.length}件中）`;
+        elements.resultCount.textContent = `絞り込み結果：${filteredApps.length}件${preparingSuffix}（全${APP_LIST.length}件中）`;
         elements.resetInlineBtn.classList.remove('hidden');
       } else {
-        elements.resultCount.textContent = `すべての学習アプリ：${filteredApps.length}件`;
+        elements.resultCount.textContent = `すべての学習アプリ：${filteredApps.length}件${preparingSuffix}`;
         elements.resetInlineBtn.classList.add('hidden');
       }
 
@@ -687,6 +692,7 @@
 
       filteredApps.forEach((app, index) => {
         const config = FIELD_CONFIG[app.field] || FIELD_CONFIG['A 材料と加工'];
+        const isPreparing = Boolean(app.preparing);
         const hasUnit = typeof app.unit === 'string' && app.unit.trim().length > 0;
         const hasDescription =
           typeof app.description === 'string' && app.description.trim().length > 0;
@@ -701,8 +707,17 @@
 
         // カード全体のコンテナ（縦方向Flex + h-full で高さを揃え、ボタン位置を統一）
         const card = document.createElement('article');
-        card.className =
-          'group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-300/90 dark:hover:border-slate-700 transition-all duration-200 flex flex-col h-full overflow-hidden';
+        card.className = isPreparing
+          ? 'relative bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 shadow-sm opacity-90 transition-all duration-200 flex flex-col h-full overflow-hidden'
+          : 'group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-300/90 dark:hover:border-slate-700 transition-all duration-200 flex flex-col h-full overflow-hidden';
+
+        // 準備中バッジ（カバー右上）
+        const preparingCoverBadge = isPreparing
+          ? `<span class="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800/90 dark:bg-slate-950/90 text-white border border-white/15 shadow-sm">
+               <span class="material-symbols-rounded text-[14px]" aria-hidden="true">construction</span>
+               <span>準備中</span>
+             </span>`
+          : '';
 
         // 任意のサムネイル画像（読み込み失敗時は自動的に背面のアイコンカバーへフォールバック）
         const thumbnailImgMarkup = imageSrc
@@ -740,9 +755,28 @@
              </div>`
           : '';
 
+        // アクションボタン（準備中はクリック無効）
+        const actionButtonMarkup = isPreparing
+          ? `<button
+               type="button"
+               disabled
+               aria-disabled="true"
+               class="w-full min-h-[42px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-sm font-semibold cursor-not-allowed select-none"
+             >
+               <span class="material-symbols-rounded text-[18px]" aria-hidden="true">schedule</span>
+               <span>準備中（調整中）</span>
+             </button>`
+          : `<a
+               href="${escapeHtml(app.url)}"
+               class="w-full min-h-[42px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white/85 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors duration-150 ${config.buttonHover} focus:outline-none focus:ring-2 focus:ring-slate-400/50"
+             >
+               <span>アプリを開く</span>
+               <span class="material-symbols-rounded text-[18px] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+             </a>`;
+
         card.innerHTML = `
           <!-- カード上部のさりげない分野アクセントバー -->
-          <div class="h-1 w-full ${config.accentBar} opacity-85" aria-hidden="true"></div>
+          <div class="h-1 w-full ${config.accentBar} ${isPreparing ? 'opacity-45' : 'opacity-85'}" aria-hidden="true"></div>
 
           <!-- ビジュアル・カバー（高さを抑えたスマートなハイブリッド方式） -->
           <div class="relative h-20 sm:h-24 w-full overflow-hidden border-b border-slate-100 dark:border-slate-800 ${config.coverBg}">
@@ -750,10 +784,11 @@
               ${getCoverPatternSvg(config.coverPatternType, coverPatternId)}
             </div>
             <div class="relative z-0 h-full w-full flex items-center justify-center">
-              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl ${config.coverIconBg} shadow-sm border flex items-center justify-center select-none transition-transform duration-200 group-hover:scale-105" aria-hidden="true">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl ${config.coverIconBg} shadow-sm border flex items-center justify-center select-none transition-transform duration-200 ${isPreparing ? 'opacity-75' : 'group-hover:scale-105'}" aria-hidden="true">
                 <span class="material-symbols-rounded text-[26px] sm:text-[30px] leading-none">${escapeHtml(displayIcon)}</span>
               </div>
             </div>
+            ${preparingCoverBadge}
             ${thumbnailImgMarkup}
           </div>
 
@@ -785,13 +820,7 @@
 
               <!-- アクションボタン（mt-auto によりカード下部で位置が綺麗に揃う） -->
               <div class="mt-auto pt-3 border-t border-slate-200/60 dark:border-slate-800/80">
-                <a
-                  href="${escapeHtml(app.url)}"
-                  class="w-full min-h-[42px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white/85 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors duration-150 ${config.buttonHover} focus:outline-none focus:ring-2 focus:ring-slate-400/50"
-                >
-                  <span>アプリを開く</span>
-                  <span class="material-symbols-rounded text-[18px] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
-                </a>
+                ${actionButtonMarkup}
               </div>
             </div>
           </div>
