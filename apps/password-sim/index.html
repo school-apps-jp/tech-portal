@@ -3,68 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>パスワード安全性シミュレーション｜情報セキュリティ学習ツール</title>
+<title>パスワード安全性シミュレーター｜中学校 技術科 情報セキュリティ教材</title>
+<meta name="description" content="中学校「技術・家庭科（技術分野）」D 情報の技術で活用できる情報セキュリティ学習教材。4桁総当たり・アカウントロック・桁数と文字種・SNS推測・使い回しによる連鎖被害の5つの演習を体験できます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/common.css">
+<script src="../../shared/common.js"></script>
 <style>
   /* ==========================================================================
-     1. テーマ定義 & CSS変数 (システム設定連動 / 攻撃画面 / 結果画面)
+     1. テーマ定義 & CSS変数 (共通ライト・ダーク連動 / 攻撃画面 / 結果画面)
      ========================================================================== */
   :root {
-    color-scheme: light dark;
     --bg-main: #eef5ff;
     --bg-card: #ffffff;
     --bg-sub: #e6f0ff;
     --bg-input: #f8fafc;
     --text-main: #0f172a;
     --text-sub: #334155;
-    --text-muted: #64748b;
+    --text-muted: #5b6778;
     --border-color: #cbd5e1;
-    --accent-primary: #2563eb;
-    --accent-primary-hover: #1d4ed8;
+    --accent-primary: #0052cc;
+    --accent-primary-hover: #003d99;
     --accent-secondary: #0284c7;
-    --btn-primary-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+    --btn-primary-bg: linear-gradient(135deg, #0052cc 0%, #0284c7 100%);
     --btn-primary-text: #ffffff;
-    --tab-active-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+    --tab-active-bg: linear-gradient(135deg, #0052cc 0%, #0284c7 100%);
     --tab-active-text: #ffffff;
-    --tab-active-border: #1d4ed8;
+    --tab-active-border: #003d99;
     --option-selected-bg: #dbeafe;
-    --option-selected-border: #2563eb;
-    --danger: #ef4444;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --shadow-card: 0 10px 25px -5px rgba(37, 99, 235, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
-    --font-base: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
-    --font-mono: "Consolas", "Monaco", "Courier New", monospace;
+    --option-selected-border: #0052cc;
+    --danger: #dc2626;
+    --success: #15803d;
+    --warning: #d97706;
+    --shadow-card: 0 10px 25px -5px rgba(0, 82, 204, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    --font-base: "Noto Sans JP", "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "Consolas", "Monaco", "Courier New", monospace;
     --radius-lg: 18px;
     --radius-md: 12px;
     --radius-sm: 8px;
   }
 
-  /* 端末システム設定がダークモードの場合の配色（設定・入力フェーズ） */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg-main: #0b1120;
-      --bg-card: #162032;
-      --bg-sub: #1e293b;
-      --bg-input: #0f172a;
-      --text-main: #f8fafc;
-      --text-sub: #cbd5e1;
-      --text-muted: #94a3b8;
-      --border-color: #334155;
-      --accent-primary: #38bdf8;
-      --accent-primary-hover: #0ea5e9;
-      --accent-secondary: #60a5fa;
-      --btn-primary-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
-      --btn-primary-text: #ffffff;
-      --tab-active-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
-      --tab-active-text: #ffffff;
-      --tab-active-border: #38bdf8;
-      --option-selected-bg: #1e3a5f;
-      --option-selected-border: #38bdf8;
-      --danger: #f87171;
-      --success: #34d399;
-      --warning: #fbbf24;
-      --shadow-card: 0 10px 28px -5px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
-    }
+  /* 共通テーマ切替（html.dark）連動のダーク配色（設定・入力フェーズ） */
+  html.dark {
+    --bg-main: #0b1120;
+    --bg-card: #162032;
+    --bg-sub: #1e293b;
+    --bg-input: #0f172a;
+    --text-main: #f8fafc;
+    --text-sub: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --accent-primary: #60a5fa;
+    --accent-primary-hover: #38bdf8;
+    --accent-secondary: #38bdf8;
+    --btn-primary-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+    --btn-primary-text: #ffffff;
+    --tab-active-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+    --tab-active-text: #ffffff;
+    --tab-active-border: #60a5fa;
+    --option-selected-bg: #1e3a5f;
+    --option-selected-border: #60a5fa;
+    --danger: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --shadow-card: 0 10px 28px -5px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  }
+
+  /* 攻撃・結果フェーズ中でも共通ヘッダーの視認性を維持 */
+  .site-header {
+    --border-color: var(--header-border);
   }
 
   /* 攻撃シミュレーション中：サイバー・ハッカー風ダークテーマ */
@@ -162,70 +171,13 @@
     width: 100%;
     max-width: 980px;
     margin: 0 auto;
-    padding: 14px 16px 40px;
+    padding: 16px 16px 40px;
     position: relative;
     z-index: 1;
   }
 
-  /* ヘッダー */
-  .app-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background: var(--bg-card);
-    border: 2px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: 14px 18px;
-    box-shadow: var(--shadow-card);
-    margin-bottom: 14px;
-    transition: all 0.35s ease;
-  }
-
-  .header-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  .header-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #2563eb, #0ea5e9);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
-  }
-
-  .header-title {
-    font-size: 1.18rem;
-    font-weight: 800;
-    color: var(--text-main);
-    line-height: 1.3;
-  }
-
-  .header-subtitle {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
-
-  .header-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  /* ステージ切り替えナビゲーションタブ */
-  .stage-tabs {
+  /* ステップ切り替えナビゲーションタブ */
+  .step-tabs {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
@@ -233,21 +185,22 @@
   }
 
   @media (max-width: 760px) {
-    .stage-tabs {
+    .step-tabs {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .stage-tab:last-child {
+    .step-tab:last-child {
       grid-column: span 2;
     }
   }
 
-  .stage-tab {
+  .step-tab {
     appearance: none;
     border: 2px solid var(--border-color);
     background: var(--bg-card);
     color: var(--text-main);
     border-radius: var(--radius-md);
     padding: 10px 8px;
+    min-height: 44px;
     cursor: pointer;
     text-align: center;
     transition: all 0.2s ease;
@@ -262,12 +215,12 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
   }
 
-  .stage-tab:hover {
+  .step-tab:hover {
     border-color: var(--accent-primary);
     transform: translateY(-1px);
   }
 
-  .stage-tab.active {
+  .step-tab.active {
     background: var(--tab-active-bg);
     color: var(--tab-active-text);
     border-color: var(--tab-active-border);
@@ -282,7 +235,7 @@
     opacity: 0.85;
   }
 
-  .stage-tab.active .tab-num {
+  .step-tab.active .tab-num {
     color: #e0f2fe;
     opacity: 1;
   }
@@ -296,7 +249,7 @@
     max-width: 100%;
   }
 
-  .stage-tab.active .tab-name {
+  .step-tab.active .tab-name {
     color: #ffffff;
   }
 
@@ -327,13 +280,13 @@
     transition: all 0.35s ease;
   }
 
-  .stage-header {
+  .step-header {
     margin-bottom: 18px;
     padding-bottom: 14px;
     border-bottom: 1.5px solid var(--border-color);
   }
 
-  .stage-badge {
+  .step-badge {
     display: inline-block;
     background: var(--bg-sub);
     color: var(--accent-primary);
@@ -345,15 +298,18 @@
     margin-bottom: 8px;
   }
 
-  .stage-title {
+  .step-title {
     font-size: 1.32rem;
     font-weight: 800;
     color: var(--text-main);
     margin-bottom: 6px;
     line-height: 1.35;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
-  .stage-desc {
+  .step-desc {
     font-size: 0.92rem;
     color: var(--text-sub);
   }
@@ -510,7 +466,7 @@
     line-height: 1.45;
   }
 
-  /* Stage 3 リアルタイム分析ボックス */
+  /* Step 3 リアルタイム分析ボックス */
   .analysis-box {
     margin-top: 12px;
     background: var(--bg-sub);
@@ -543,12 +499,10 @@
     border-color: var(--accent-primary);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .char-badge.active {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #38bdf8;
-    }
+  html.dark .char-badge.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #38bdf8;
   }
 
   .combo-display {
@@ -560,7 +514,7 @@
     word-break: break-all;
   }
 
-  /* Stage 4 & 5 補助スタイル */
+  /* Step 4 & 5 補助スタイル */
   .notice-box {
     display: flex;
     align-items: center;
@@ -575,12 +529,10 @@
     margin-bottom: 16px;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .notice-box {
-      background: #451a03;
-      border-color: #d97706;
-      color: #fde68a;
-    }
+  html.dark .notice-box {
+    background: #451a03;
+    border-color: #d97706;
+    color: #fde68a;
   }
 
   .two-col-grid {
@@ -607,6 +559,9 @@
   }
 
   .tag-leak {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     font-size: 0.72rem;
     font-weight: 800;
     padding: 2px 8px;
@@ -615,11 +570,9 @@
     color: #b91c1c;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .tag-leak {
-      background: #450a0a;
-      color: #fca5a5;
-    }
+  html.dark .tag-leak {
+    background: #450a0a;
+    color: #fca5a5;
   }
 
   /* ==========================================================================
@@ -724,7 +677,7 @@
   .log-warn { color: #ffcc00; }
   .log-danger { color: #ff3355; font-weight: bold; }
 
-  .stage5-attack-grid {
+  .step5-attack-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
@@ -956,7 +909,7 @@
     overflow: hidden;
   }
 
-  .best-stage-label {
+  .best-step-label {
     font-size: 0.74rem;
     font-weight: 800;
     color: var(--text-sub);
@@ -1081,35 +1034,11 @@
       padding: 10px 10px 32px;
     }
 
-    .app-header {
-      padding: 12px 14px;
-      gap: 10px;
-    }
-
-    .header-icon {
-      width: 38px;
-      height: 38px;
-    }
-
-    .header-title {
-      font-size: 1.02rem;
-      line-height: 1.3;
-    }
-
-    .header-subtitle {
-      font-size: 0.72rem;
-    }
-
-    .header-controls {
-      width: 100%;
-      justify-content: flex-end;
-    }
-
-    .stage-tabs {
+    .step-tabs {
       gap: 6px;
     }
 
-    .stage-tab {
+    .step-tab {
       padding: 8px 6px;
     }
 
@@ -1123,12 +1052,12 @@
       border-radius: 14px;
     }
 
-    .stage-title {
+    .step-title {
       font-size: 1.15rem;
       line-height: 1.35;
     }
 
-    .stage-desc {
+    .step-desc {
       font-size: 0.86rem;
     }
 
@@ -1149,7 +1078,7 @@
     .option-grid,
     .two-col-grid,
     .stats-grid,
-    .stage5-attack-grid {
+    .step5-attack-grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -1181,43 +1110,21 @@
   }
 
   /* ==========================================================================
-     8. ヘルプモーダル & 2026年頻出パスワードランキングページ用スタイル
+     8. 2026年頻出パスワード一覧ページ用スタイル
      ========================================================================== */
-  .header-controls {
-    flex-wrap: wrap;
-  }
-
-  .guide-modal-box {
-    max-width: 560px;
-    text-align: left;
-    max-height: 88vh;
-    overflow-y: auto;
-  }
-
-  .guide-step-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 12px 0;
-  }
-
-  .guide-step-item {
-    background: var(--bg-sub);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    padding: 9px 12px;
-    font-size: 0.85rem;
-    line-height: 1.5;
-  }
-
-  .ranking-tabs {
+  .freq-tabs {
     display: flex;
     gap: 8px;
     margin-bottom: 14px;
   }
 
-  .ranking-tab-btn {
+  .freq-tab-btn {
     flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
     padding: 11px 12px;
     border-radius: var(--radius-md);
     border: 2px solid var(--border-color);
@@ -1230,14 +1137,14 @@
     font-family: inherit;
   }
 
-  .ranking-tab-btn.active {
+  .freq-tab-btn.active {
     background: var(--tab-active-bg);
     color: #ffffff;
     border-color: var(--tab-active-border);
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
   }
 
-  .ranking-table-wrap {
+  .freq-table-wrap {
     width: 100%;
     overflow-x: auto;
     border: 1.5px solid var(--border-color);
@@ -1245,14 +1152,14 @@
     margin-bottom: 14px;
   }
 
-  .ranking-table {
+  .freq-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.86rem;
     text-align: left;
   }
 
-  .ranking-table th {
+  .freq-table th {
     background: var(--bg-sub);
     color: var(--text-main);
     font-weight: 800;
@@ -1261,13 +1168,13 @@
     white-space: nowrap;
   }
 
-  .ranking-table td {
+  .freq-table td {
     padding: 9px 10px;
     border-bottom: 1px solid var(--border-color);
     vertical-align: middle;
   }
 
-  .ranking-table tr:last-child td {
+  .freq-table tr:last-child td {
     border-bottom: none;
   }
 
@@ -1320,84 +1227,113 @@
 </head>
 <body data-theme="setup">
 
-<div class="app-container">
-  <!-- ヘッダー -->
-  <header class="app-header">
-    <div class="header-title-group">
-      <div class="header-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          <rect x="9" y="10" width="6" height="5" rx="1"></rect>
-          <path d="M10 10V8a2 2 0 1 1 4 0v2"></path>
-        </svg>
+<!-- 全アプリ共通ヘッダー -->
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="site-header-row">
+      <!-- 左領域：ポータルへ戻る ＋ アプリタイトル -->
+      <div class="header-left">
+        <a href="../../index.html" class="header-back-link" aria-label="ポータルへ戻る">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_back</span>
+          <span>ポータルへ<span class="header-back-text-long">戻る</span></span>
+        </a>
+        <div class="header-brand">
+          <div class="header-brand-icon" aria-hidden="true">
+            <span class="material-symbols-rounded ms-icon-lg">security</span>
+          </div>
+          <div class="header-title-block">
+            <h1 class="header-title">パスワード安全性シミュレーター</h1>
+            <p class="header-subtitle">中学校 技術・家庭科（技術分野）情報セキュリティ学習</p>
+          </div>
+        </div>
       </div>
-      <div>
-        <div class="header-title">パスワード安全性シミュレーション</div>
-        <div class="header-subtitle">中学校 技術・家庭科（技術分野）情報セキュリティ学習</div>
-      </div>
-    </div>
-    <div class="header-controls">
-      <button type="button" id="rankingPageBtn" class="btn btn-secondary" onclick="openRankingPage()" title="2026年世界・日本の頻出パスワード一覧を見る">
-        📊 2026頻出ランキング
-      </button>
-      <button type="button" id="helpBtn" class="btn btn-secondary" onclick="openHelpModal(false)" title="アプリの使い方・遊び方を確認">
-        ❓ ヘルプ・使い方
-      </button>
-      <button type="button" id="soundToggleBtn" class="btn btn-secondary" title="効果音のオン・オフ切り替え">
-        🔇 効果音: OFF
-      </button>
-    </div>
-  </header>
 
-  <!-- 5ステージ切り替えタブ -->
-  <nav class="stage-tabs" aria-label="学習ステージ選択">
-    <button type="button" class="stage-tab active" data-stage="1">
-      <span class="tab-num">STAGE 1</span>
+      <!-- 中央〜右領域：アプリ固有メニュー -->
+      <div class="header-app-menu">
+        <button type="button" id="freqListBtn" class="header-btn" onclick="openFreqListPage()" title="2026年世界・日本の頻出パスワード一覧を見る">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">bar_chart</span>
+          <span>2026頻出一覧</span>
+        </button>
+        <button type="button" id="soundToggleBtn" class="header-btn" title="効果音のオン・オフ切り替え">
+          <span class="material-symbols-rounded ms-icon" id="soundToggleIcon" aria-hidden="true">volume_off</span>
+          <span id="soundToggleLabel">効果音: OFF</span>
+        </button>
+      </div>
+
+      <!-- 右端領域：共通ユーティリティ（ヘルプ・テーマ切替） -->
+      <div class="header-utils">
+        <button type="button" class="header-btn" data-open-help aria-label="使い方・学習ガイドを開く">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
+          <span>使い方</span>
+        </button>
+        <button type="button" class="header-btn" data-theme-toggle>
+          <span class="material-symbols-rounded ms-icon" data-theme-icon aria-hidden="true">brightness_auto</span>
+          <span data-theme-label>自動</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="app-container">
+  <!-- 5ステップ切り替えタブ -->
+  <nav class="step-tabs" aria-label="学習ステップ選択">
+    <button type="button" class="step-tab active" data-step="1">
+      <span class="tab-num">STEP 1</span>
       <span class="tab-name">4桁総当たり</span>
       <span class="tab-best-badge hidden" id="tabBest1">-</span>
     </button>
-    <button type="button" class="stage-tab" data-stage="2">
-      <span class="tab-num">STAGE 2</span>
+    <button type="button" class="step-tab" data-step="2">
+      <span class="tab-num">STEP 2</span>
       <span class="tab-name">アカウントロック</span>
       <span class="tab-best-badge hidden" id="tabBest2">-</span>
     </button>
-    <button type="button" class="stage-tab" data-stage="3">
-      <span class="tab-num">STAGE 3</span>
+    <button type="button" class="step-tab" data-step="3">
+      <span class="tab-num">STEP 3</span>
       <span class="tab-name">桁数と文字種</span>
       <span class="tab-best-badge hidden" id="tabBest3">-</span>
     </button>
-    <button type="button" class="stage-tab" data-stage="4">
-      <span class="tab-num">STAGE 4</span>
+    <button type="button" class="step-tab" data-step="4">
+      <span class="tab-num">STEP 4</span>
       <span class="tab-name">SNS推測攻撃</span>
       <span class="tab-best-badge hidden" id="tabBest4">-</span>
     </button>
-    <button type="button" class="stage-tab" data-stage="5">
-      <span class="tab-num">STAGE 5</span>
+    <button type="button" class="step-tab" data-step="5">
+      <span class="tab-num">STEP 5</span>
       <span class="tab-name">使い回し攻撃</span>
       <span class="tab-best-badge hidden" id="tabBest5">-</span>
     </button>
   </nav>
 
-  <!-- メインステージコンテンツエリア -->
+  <!-- メインステップコンテンツエリア -->
   <main class="main-card" id="mainCard">
     <!-- ================= フェーズ1：設定・入力画面 ================= -->
     <div id="setupPhase">
-      <!-- Stage 1 -->
-      <section id="stage1Setup" class="stage-section">
-        <div class="stage-header">
-          <span class="stage-badge">STAGE 1：基本体験</span>
-          <h1 class="stage-title">🔢 4桁数字・総当たり攻撃（ブルートフォース）体験</h1>
-          <p class="stage-desc">スマホの画面ロックや暗証番号で使われる「数字4桁」。コンピュータが本気で攻撃すると、何秒で突破されてしまうか体験しよう！</p>
+      <!-- Step 1 -->
+      <section id="step1Setup" class="step-section">
+        <div class="step-header">
+          <span class="step-badge">STEP 1：基本体験</span>
+          <h2 class="step-title">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">pin</span>
+            <span>4桁数字・総当たり攻撃（ブルートフォース）体験</span>
+          </h2>
+          <p class="step-desc">スマホの画面ロックや暗証番号で使われる「数字4桁」。コンピュータが本気で攻撃すると、何秒で突破されてしまうか体験しよう！</p>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="s1Input">1. 突破されないと思う「4桁の数字」を設定しよう</label>
           <div class="input-row">
             <input type="password" id="s1Input" class="text-input" inputmode="numeric" maxlength="4" placeholder="例: 4829" autocomplete="off">
-            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s1Input">👁️ 表示</button>
+            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s1Input">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">visibility</span>
+              <span>表示</span>
+            </button>
           </div>
           <div class="preset-group">
-            <button type="button" class="btn btn-secondary" onclick="setRandom4Digits('s1Input')">🎲 ランダムな4桁を入れる</button>
+            <button type="button" class="btn btn-secondary" onclick="setRandom4Digits('s1Input')">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">shuffle</span>
+              <span>ランダムな4桁を入れる</span>
+            </button>
           </div>
         </div>
 
@@ -1405,36 +1341,57 @@
           <label class="form-label">2. 攻撃スピードを選ぼう</label>
           <div class="option-grid" id="s1SpeedOptions">
             <div class="option-card selected" data-value="realtime">
-              <div class="option-card-title">⚡ リアル速度（超高速）</div>
+              <div class="option-card-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">bolt</span>
+                リアル速度（超高速）
+              </div>
               <div class="option-card-desc">実際のコンピュータの速さで一気に攻撃します（数秒で完了）。</div>
             </div>
             <div class="option-card" data-value="slow">
-              <div class="option-card-title">🔍 スロー観察モード</div>
+              <div class="option-card-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+                スロー観察モード
+              </div>
               <div class="option-card-desc">頻出番号から順番に試す様子を、目で追える速さで観察します。</div>
             </div>
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary" onclick="startStage1()">🚀 攻撃シミュレーション開始</button>
+        <button type="button" class="btn btn-primary" onclick="startStep1()">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">rocket_launch</span>
+          <span>攻撃シミュレーション開始</span>
+        </button>
       </section>
 
-      <!-- Stage 2 -->
-      <section id="stage2Setup" class="stage-section hidden">
-        <div class="stage-header">
-          <span class="stage-badge">STAGE 2：システム側の防御</span>
-          <h1 class="stage-title">🔒 アカウントロック＆遅延ペナルティ体験</h1>
-          <p class="stage-desc">4桁の数字でも、ログインする「システム側の仕組み」を工夫すると攻撃を防げるのでしょうか？3つの設定で比べてみよう！</p>
+      <!-- Step 2 -->
+      <section id="step2Setup" class="step-section hidden">
+        <div class="step-header">
+          <span class="step-badge">STEP 2：システム側の防御</span>
+          <h2 class="step-title">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">lock</span>
+            <span>アカウントロック＆遅延ペナルティ体験</span>
+          </h2>
+          <p class="step-desc">4桁の数字でも、ログインする「システム側の仕組み」を工夫すると攻撃を防げるのでしょうか？3つの設定で比べてみよう！</p>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="s2Input">1. 4桁の数字を設定しよう</label>
           <div class="input-row">
             <input type="password" id="s2Input" class="text-input" inputmode="numeric" maxlength="4" placeholder="例: 7391" autocomplete="off">
-            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s2Input">👁️ 表示</button>
+            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s2Input">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">visibility</span>
+              <span>表示</span>
+            </button>
           </div>
           <div class="preset-group">
-            <button type="button" class="btn btn-secondary" onclick="setRandom4Digits('s2Input')">🎲 ランダムな4桁</button>
-            <button type="button" class="btn btn-secondary" onclick="document.getElementById('s2Input').value='1234'">⚠️ あえて「1234」にする</button>
+            <button type="button" class="btn btn-secondary" onclick="setRandom4Digits('s2Input')">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">shuffle</span>
+              <span>ランダムな4桁</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('s2Input').value='1234'">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span>
+              <span>あえて「1234」にする</span>
+            </button>
           </div>
         </div>
 
@@ -1442,47 +1399,77 @@
           <label class="form-label">2. システム側の防御ルールを選ぼう</label>
           <div class="option-grid" id="s2DefenseOptions">
             <div class="option-card selected" data-value="none">
-              <div class="option-card-title">🔓 ① ロックなし（脆弱）</div>
+              <div class="option-card-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">lock_open</span>
+                ① ロックなし（脆弱）
+              </div>
               <div class="option-card-desc">何回間違えても制限なし。何度でも連続で入力できます。</div>
             </div>
             <div class="option-card" data-value="lock3">
-              <div class="option-card-title">🛑 ② 回数制限ロック（3回ミスで凍結）</div>
+              <div class="option-card-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">block</span>
+                ② 回数制限ロック（3回ミスで凍結）
+              </div>
               <div class="option-card-desc">3回連続で間違えるとアカウントをロックして攻撃を遮断します。</div>
             </div>
             <div class="option-card" data-value="delay">
-              <div class="option-card-title">⏳ ③ 遅延ペナルティ（待機時間倍増）</div>
+              <div class="option-card-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">hourglass_top</span>
+                ③ 遅延ペナルティ（待機時間倍増）
+              </div>
               <div class="option-card-desc">ミスするたびに次の入力までの待ち時間が 1秒→2秒→4秒→8秒… と倍増します。</div>
             </div>
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary" onclick="startStage2()">🚀 攻撃シミュレーション開始</button>
+        <button type="button" class="btn btn-primary" onclick="startStep2()">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">rocket_launch</span>
+          <span>攻撃シミュレーション開始</span>
+        </button>
       </section>
 
-      <!-- Stage 3 -->
-      <section id="stage3Setup" class="stage-section hidden">
-        <div class="stage-header">
-          <span class="stage-badge">STAGE 3：数学的な強さ</span>
-          <h1 class="stage-title">🧮 桁数・文字種の威力比較（タイムマシン検証）</h1>
-          <p class="stage-desc">パスワードの「長さ（桁数）」と「文字の種類」を増やすと、組み合わせの数は爆発的に増えます。毎秒1,000万回試すスパコンで検証しよう！</p>
+      <!-- Step 3 -->
+      <section id="step3Setup" class="step-section hidden">
+        <div class="step-header">
+          <span class="step-badge">STEP 3：数学的な強さ</span>
+          <h2 class="step-title">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">calculate</span>
+            <span>桁数・文字種の威力比較（タイムマシン検証）</span>
+          </h2>
+          <p class="step-desc">パスワードの「長さ（桁数）」と「文字の種類」を増やすと、組み合わせの数は爆発的に増えます。毎秒1,000万回試すスパコンで検証しよう！</p>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="s3Input">検証したいパスワードを入力（または下のボタンで例を選択）</label>
           <div class="input-row">
             <input type="text" id="s3Input" class="text-input" maxlength="24" placeholder="半角英数字・記号で入力" autocomplete="off">
-            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s3Input">🙈 隠す</button>
+            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s3Input">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">visibility_off</span>
+              <span>隠す</span>
+            </button>
           </div>
           <div class="preset-group">
-            <button type="button" class="btn btn-secondary" onclick="applyS3Preset('4829')">🔢 数字4桁 (4829)</button>
-            <button type="button" class="btn btn-secondary" onclick="applyS3Preset('kurogane')">🔤 英小文字8桁 (kurogane)</button>
-            <button type="button" class="btn btn-secondary" onclick="applyS3Preset('T3ch#2026!')">🛡️ 英大小+数字+記号10桁 (T3ch#2026!)</button>
+            <button type="button" class="btn btn-secondary" onclick="applyS3Preset('4829')">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">pin</span>
+              <span>数字4桁 (4829)</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="applyS3Preset('kurogane')">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">abc</span>
+              <span>英小文字8桁 (kurogane)</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="applyS3Preset('T3ch#2026!')">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">shield</span>
+              <span>英大小+数字+記号10桁 (T3ch#2026!)</span>
+            </button>
           </div>
 
           <!-- リアルタイム分析パネル -->
           <div class="analysis-box">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <strong>📊 リアルタイム強度分析</strong>
+              <strong style="display:inline-flex; align-items:center; gap:5px;">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">bar_chart</span>
+                <span>リアルタイム強度分析</span>
+              </strong>
               <span id="s3LengthInfo" style="font-weight:800;">桁数: 0桁 / 文字種プール: 0種</span>
             </div>
             <div class="char-badges">
@@ -1496,26 +1483,35 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary" onclick="startStage3()">🚀 高性能コンピュータで攻撃開始</button>
+        <button type="button" class="btn btn-primary" onclick="startStep3()">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">rocket_launch</span>
+          <span>高性能コンピュータで攻撃開始</span>
+        </button>
       </section>
 
-      <!-- Stage 4 -->
-      <section id="stage4Setup" class="stage-section hidden">
-        <div class="stage-header">
-          <span class="stage-badge">STAGE 4：ソーシャルエンジニアリング</span>
-          <h1 class="stage-title">🕵️ SNSプロフィールからの推測攻撃体験</h1>
-          <p class="stage-desc">攻撃者はSNSの投稿やプロフィールから「好きなもの・誕生日・ペットの名前」などを調べ、専用の推測辞書を作って攻撃してきます。</p>
+      <!-- Step 4 -->
+      <section id="step4Setup" class="step-section hidden">
+        <div class="step-header">
+          <span class="step-badge">STEP 4：ソーシャルエンジニアリング</span>
+          <h2 class="step-title">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">person_search</span>
+            <span>SNSプロフィールからの推測攻撃体験</span>
+          </h2>
+          <p class="step-desc">攻撃者はSNSの投稿やプロフィールから「好きなもの・誕生日・ペットの名前」などを調べ、専用の推測辞書を作って攻撃してきます。</p>
         </div>
 
         <div class="notice-box">
-          <span style="font-size:1.3rem;">⚠️</span>
+          <span class="material-symbols-rounded" style="font-size:1.35rem;" aria-hidden="true">warning</span>
           <span>【安全ルール】自分の本名や本当の誕生日は絶対に入力せず、架空のキャラクター設定で試そう！</span>
         </div>
 
         <div class="form-group">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <span class="form-label" style="margin:0;">1. SNSに公開している架空プロフィール</span>
-            <button type="button" class="btn btn-secondary" onclick="fillDummyProfile()">🎲 架空プロフィールを自動入力</button>
+            <button type="button" class="btn btn-secondary" onclick="fillDummyProfile()">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">shuffle</span>
+              <span>架空プロフィールを自動入力</span>
+            </button>
           </div>
 
           <div class="two-col-grid">
@@ -1546,35 +1542,56 @@
           <label class="form-label" for="s4Password">2. この人になりきってパスワードを設定しよう</label>
           <div class="input-row">
             <input type="text" id="s4Password" class="text-input" placeholder="例: sora0815 や推測されないパスワード" autocomplete="off">
-            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s4Password">🙈 隠す</button>
+            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s4Password">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">visibility_off</span>
+              <span>隠す</span>
+            </button>
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary" onclick="startStage4()">🚀 SNS情報から推測攻撃を開始</button>
+        <button type="button" class="btn btn-primary" onclick="startStep4()">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">rocket_launch</span>
+          <span>SNS情報から推測攻撃を開始</span>
+        </button>
       </section>
 
-      <!-- Stage 5 -->
-      <section id="stage5Setup" class="stage-section hidden">
-        <div class="stage-header">
-          <span class="stage-badge">STAGE 5：パスワード使い回しの危険性</span>
-          <h1 class="stage-title">🕸️ リスト型攻撃・連鎖乗っ取り体験</h1>
-          <p class="stage-desc">もし1つのサイトからパスワードが流出したとき、他のサービスで「同じパスワード」を使い回しているとどうなるでしょうか？</p>
+      <!-- Step 5 -->
+      <section id="step5Setup" class="step-section hidden">
+        <div class="step-header">
+          <span class="step-badge">STEP 5：パスワード使い回しの危険性</span>
+          <h2 class="step-title">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">hub</span>
+            <span>リスト型攻撃・連鎖乗っ取り体験</span>
+          </h2>
+          <p class="step-desc">もし1つのサイトからパスワードが流出したとき、他のサービスで「同じパスワード」を使い回しているとどうなるでしょうか？</p>
         </div>
 
         <div class="form-group">
           <div class="preset-group" style="margin-bottom:12px;">
-            <button type="button" class="btn btn-secondary" onclick="applyS5Preset('same')">⚠️ 全部同じパスワードにする</button>
-            <button type="button" class="btn btn-secondary" onclick="applyS5Preset('similar')">⚡ 末尾の数字だけ変える</button>
-            <button type="button" class="btn btn-secondary" onclick="applyS5Preset('unique')">🛡️ 全部バラバラにする</button>
+            <button type="button" class="btn btn-secondary" onclick="applyS5Preset('same')">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span>
+              <span>全部同じパスワードにする</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="applyS5Preset('similar')">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">bolt</span>
+              <span>末尾の数字だけ変える</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="applyS5Preset('unique')">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">shield</span>
+              <span>全部バラバラにする</span>
+            </button>
           </div>
 
           <div class="two-col-grid">
             <div class="service-card" style="border-color:#f59e0b;">
               <div class="service-card-header">
-                <span>① 無料ゲームサイト</span>
-                <span class="tag-leak">⚠️ 流出元サイト</span>
+                <span>① 無料動画サイト</span>
+                <span class="tag-leak">
+                  <span class="material-symbols-rounded" style="font-size:0.95rem;" aria-hidden="true">warning</span>
+                  <span>流出元サイト</span>
+                </span>
               </div>
-              <input type="text" id="s5Pw1" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="game2026" placeholder="パスワードを入力">
+              <input type="text" id="s5Pw1" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="video2026" placeholder="パスワードを入力">
             </div>
 
             <div class="service-card">
@@ -1582,7 +1599,7 @@
                 <span>② SNSアプリ</span>
                 <span style="font-size:0.75rem; color:var(--text-muted);">防衛対象</span>
               </div>
-              <input type="text" id="s5Pw2" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="game2026" placeholder="パスワードを入力">
+              <input type="text" id="s5Pw2" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="video2026" placeholder="パスワードを入力">
             </div>
 
             <div class="service-card">
@@ -1590,7 +1607,7 @@
                 <span>③ ネット通販サイト</span>
                 <span style="font-size:0.75rem; color:var(--text-muted);">防衛対象</span>
               </div>
-              <input type="text" id="s5Pw3" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="game2026" placeholder="パスワードを入力">
+              <input type="text" id="s5Pw3" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="video2026" placeholder="パスワードを入力">
             </div>
 
             <div class="service-card">
@@ -1598,12 +1615,15 @@
                 <span>④ 学校用アカウント</span>
                 <span style="font-size:0.75rem; color:var(--text-muted);">防衛対象</span>
               </div>
-              <input type="text" id="s5Pw4" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="game2026" placeholder="パスワードを入力">
+              <input type="text" id="s5Pw4" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="video2026" placeholder="パスワードを入力">
             </div>
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary" onclick="startStage5()">🚨 リスト型攻撃シミュレーション開始</button>
+        <button type="button" class="btn btn-primary" onclick="startStep5()">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">gpp_maybe</span>
+          <span>リスト型攻撃シミュレーション開始</span>
+        </button>
       </section>
     </div>
 
@@ -1614,31 +1634,43 @@
         <div id="attackPhaseDetail">PHASE 1: DICTIONARY ATTACK</div>
       </div>
 
-      <!-- 汎用クラッカーカウンター表示（Stage 1〜4） -->
+      <!-- 汎用クラッカーカウンター表示（Step 1〜4） -->
       <div id="genericCrackerBox" class="cracker-display">
         <div class="cracker-label" id="crackerLabel">TESTING PASSWORD CANDIDATE</div>
         <div class="cracker-value" id="crackerValue">----</div>
         <div class="cracker-sub" id="crackerSub">試行回数: 0 回 / 経過時間: 0.00 秒</div>
       </div>
 
-      <!-- Stage 5 専用：連鎖乗っ取りアニメーション表示 -->
-      <div id="stage5CrackerBox" class="hidden">
+      <!-- Step 5 専用：連鎖乗っ取りアニメーション表示 -->
+      <div id="step5CrackerBox" class="hidden">
         <div class="cracker-display" style="padding:14px; border-color:#ff3355;">
-          <div class="cracker-label" style="color:#ff3355;">🚨 DATA BREACH ALERT（情報流出発生）</div>
+          <div class="cracker-label" style="color:#ff3355; display:inline-flex; align-items:center; gap:6px;">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">gpp_maybe</span>
+            <span>DATA BREACH ALERT（情報流出発生）</span>
+          </div>
           <div style="font-size:1.05rem; color:#fff; font-weight:bold;" id="s5LeakedBanner">
-            「① 無料ゲームサイト」からパスワードが流出！
+            「① 無料動画サイト」からパスワードが流出！
           </div>
         </div>
-        <div class="stage5-attack-grid" id="s5AttackCards"></div>
+        <div class="step5-attack-grid" id="s5AttackCards"></div>
       </div>
 
       <div class="progress-wrap">
         <div class="progress-fill" id="attackProgressFill"></div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <span style="font-size:0.8rem; color:#00ff88;">&gt;_ SYSTEM CONSOLE LOG</span>
-        <button type="button" id="skipFastBtn" class="btn btn-secondary hidden" style="padding:5px 12px; font-size:0.78rem;" onclick="triggerFastForward()">⏩ 早送りする</button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" id="skipFastBtn" class="btn btn-secondary hidden" style="padding:5px 12px; font-size:0.78rem;" onclick="triggerFastForward()">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">fast_forward</span>
+            <span>早送りする</span>
+          </button>
+          <button type="button" class="btn btn-secondary" style="padding:5px 12px; font-size:0.78rem;" onclick="returnToSetup()">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">stop_circle</span>
+            <span>中止して戻る</span>
+          </button>
+        </div>
       </div>
       <div class="terminal-log" id="terminalLog"></div>
     </div>
@@ -1663,35 +1695,50 @@
         </div>
       </div>
 
-      <!-- Stage 4 推測ヒット詳細表示エリア -->
+      <!-- Step 4 推測ヒット詳細表示エリア -->
       <div id="resClueBox" class="explanation-card hidden" style="border-left-color:#ff3355;">
-        <div class="explanation-title">🕵️ 攻撃者が特定したあなたの弱点</div>
+        <div class="explanation-title">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">person_search</span>
+          攻撃者が特定したあなたの弱点
+        </div>
         <div class="explanation-body" id="resClueBody"></div>
       </div>
 
-      <!-- Stage 5 サービス別防衛結果一覧 -->
+      <!-- Step 5 サービス別防衛結果一覧 -->
       <div id="resS5SummaryBox" class="hidden" style="margin-bottom:18px;">
-        <div class="stage5-attack-grid" id="resS5Cards"></div>
+        <div class="step5-attack-grid" id="resS5Cards"></div>
       </div>
 
       <!-- 解説カード -->
       <div class="explanation-card">
-        <div class="explanation-title">💡 なぜこの結果になったのか？（ポイント解説）</div>
+        <div class="explanation-title">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">lightbulb</span>
+          なぜこの結果になったのか？（ポイント解説）
+        </div>
         <div class="explanation-body" id="resExplanationBody"></div>
       </div>
 
-      <button type="button" class="btn btn-primary" onclick="returnToSetup()">🔄 条件を変えてもう一度挑戦する</button>
+      <button type="button" class="btn btn-primary" onclick="returnToSetup()">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">refresh</span>
+        <span>条件を変えてもう一度試す</span>
+      </button>
     </div>
 
-    <!-- ================= フェーズ4：2026年 頻出パスワードランキング閲覧ページ ================= -->
-    <div id="rankingPhase" class="hidden">
-      <div class="stage-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+    <!-- ================= フェーズ4：2026年 頻出パスワード一覧閲覧ページ ================= -->
+    <div id="freqListPhase" class="hidden">
+      <div class="step-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
         <div>
-          <span class="stage-badge">DATA ARCHIVE：最新調査レポート</span>
-          <h1 class="stage-title">📊 世界＆日本の頻出パスワードランキング 2026</h1>
-          <p class="stage-desc">実際に情報漏えいで確認された「使われすぎていて一瞬で突破される危険なパスワード」を確認しよう！</p>
+          <span class="step-badge">DATA ARCHIVE：最新調査レポート</span>
+          <h2 class="step-title">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">bar_chart</span>
+            <span>世界＆日本の頻出パスワード一覧 2026</span>
+          </h2>
+          <p class="step-desc">実際に情報漏えいで確認された「使われすぎていて一瞬で突破される危険なパスワード」を確認しよう！</p>
         </div>
-        <button type="button" class="btn btn-secondary" onclick="closeRankingPage()">← シミュレーションに戻る</button>
+        <button type="button" class="btn btn-secondary" onclick="closeFreqListPage()">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_back</span>
+          <span>シミュレーションに戻る</span>
+        </button>
       </div>
 
       <div class="source-citation">
@@ -1699,18 +1746,27 @@
         参照URL：<a href="https://nordpass.com/most-common-passwords-list/" target="_blank" rel="noopener noreferrer">https://nordpass.com/most-common-passwords-list/</a>
       </div>
 
-      <div class="ranking-tabs">
-        <button type="button" class="ranking-tab-btn active" id="rankTabGlobal" onclick="switchRankingTab('global')">🌍 世界ランキング TOP20</button>
-        <button type="button" class="ranking-tab-btn" id="rankTabJapan" onclick="switchRankingTab('japan')">🇯🇵 日本ランキング TOP20</button>
+      <div class="freq-tabs">
+        <button type="button" class="freq-tab-btn active" id="freqTabGlobal" onclick="switchFreqTab('global')">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">public</span>
+          <span>世界 頻出TOP20</span>
+        </button>
+        <button type="button" class="freq-tab-btn" id="freqTabJapan" onclick="switchFreqTab('japan')">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">flag</span>
+          <span>日本 頻出TOP20</span>
+        </button>
       </div>
 
-      <div id="rankingInsightBox" class="explanation-card" style="margin-bottom:14px;">
-        <div class="explanation-title" id="rankingInsightTitle">🌍 世界トレンドの分析ポイント</div>
-        <div class="explanation-body" id="rankingInsightBody"></div>
+      <div id="freqInsightBox" class="explanation-card" style="margin-bottom:14px;">
+        <div class="explanation-title" id="freqInsightTitle">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">public</span>
+          <span>世界トレンドの分析ポイント</span>
+        </div>
+        <div class="explanation-body" id="freqInsightBody"></div>
       </div>
 
-      <div class="ranking-table-wrap">
-        <table class="ranking-table">
+      <div class="freq-table-wrap">
+        <table class="freq-table">
           <thead>
             <tr>
               <th>順位</th>
@@ -1719,52 +1775,64 @@
               <th>検証</th>
             </tr>
           </thead>
-          <tbody id="rankingTableBody"></tbody>
+          <tbody id="freqTableBody"></tbody>
         </table>
       </div>
 
-      <button type="button" class="btn btn-primary" onclick="closeRankingPage()">🔙 ステージ画面に戻って体験する</button>
+      <button type="button" class="btn btn-primary" onclick="closeFreqListPage()">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_back</span>
+        <span>演習画面に戻って体験する</span>
+      </button>
     </div>
   </main>
 
-  <!-- 自己ベスト & 挑戦履歴パネル -->
-  <section class="records-panel" aria-label="自己ベストと挑戦履歴">
+  <!-- 自己ベスト & 検証履歴パネル -->
+  <section class="records-panel" aria-label="自己ベストと検証履歴">
     <div class="records-header">
-      <div class="records-title">🏆 この端末の自己ベスト＆挑戦履歴</div>
-      <button type="button" class="btn btn-danger-outline" onclick="openResetModal()">🗑️ 記録リセット</button>
+      <div class="records-title">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">fact_check</span>
+        <span>この端末の最高評価＆検証履歴</span>
+      </div>
+      <button type="button" class="btn btn-danger-outline" onclick="openResetModal()">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">delete</span>
+        <span>記録リセット</span>
+      </button>
     </div>
 
     <div class="best-grid">
       <div class="best-item">
-        <div class="best-stage-label">STAGE 1: 4桁総当たり</div>
+        <div class="best-step-label">STEP 1: 4桁総当たり</div>
         <div class="best-rank-val" id="bestRank1">-</div>
-        <div class="best-detail-val" id="bestDetail1">未挑戦</div>
+        <div class="best-detail-val" id="bestDetail1">未実施</div>
       </div>
       <div class="best-item">
-        <div class="best-stage-label">STAGE 2: ロック防御</div>
+        <div class="best-step-label">STEP 2: ロック防御</div>
         <div class="best-rank-val" id="bestRank2">-</div>
-        <div class="best-detail-val" id="bestDetail2">未挑戦</div>
+        <div class="best-detail-val" id="bestDetail2">未実施</div>
       </div>
       <div class="best-item">
-        <div class="best-stage-label">STAGE 3: 桁数・文字種</div>
+        <div class="best-step-label">STEP 3: 桁数・文字種</div>
         <div class="best-rank-val" id="bestRank3">-</div>
-        <div class="best-detail-val" id="bestDetail3">未挑戦</div>
+        <div class="best-detail-val" id="bestDetail3">未実施</div>
       </div>
       <div class="best-item">
-        <div class="best-stage-label">STAGE 4: SNS推測</div>
+        <div class="best-step-label">STEP 4: SNS推測</div>
         <div class="best-rank-val" id="bestRank4">-</div>
-        <div class="best-detail-val" id="bestDetail4">未挑戦</div>
+        <div class="best-detail-val" id="bestDetail4">未実施</div>
       </div>
       <div class="best-item">
-        <div class="best-stage-label">STAGE 5: 使い回し</div>
+        <div class="best-step-label">STEP 5: 使い回し</div>
         <div class="best-rank-val" id="bestRank5">-</div>
-        <div class="best-detail-val" id="bestDetail5">未挑戦</div>
+        <div class="best-detail-val" id="bestDetail5">未実施</div>
       </div>
     </div>
 
-    <div style="font-size:0.82rem; font-weight:800; color:var(--text-sub); margin-bottom:6px;">📜 直近の挑戦履歴（最新10件）</div>
+    <div style="font-size:0.82rem; font-weight:800; color:var(--text-sub); margin-bottom:6px; display:flex; align-items:center; gap:5px;">
+      <span class="material-symbols-rounded ms-icon" aria-hidden="true">history</span>
+      <span>直近の検証履歴（最新10件）</span>
+    </div>
     <div class="history-list" id="historyList">
-      <div style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:12px;">まだ挑戦履歴がありません。上のステージからシミュレーションを開始しよう！</div>
+      <div style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:12px;">まだ検証履歴がありません。上のステップからシミュレーションを開始しよう！</div>
     </div>
   </section>
 </div>
@@ -1778,35 +1846,52 @@
   </div>
 </div>
 
-<!-- 初回導入＆ヘルプ・使い方ガイドモーダル -->
-<div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true" aria-hidden="true">
-  <div class="modal-box guide-modal-box">
-    <div class="modal-title" id="guideModalTitle" style="font-size:1.2rem; text-align:center;">🛡️ パスワード安全性シミュレーションへようこそ！</div>
-    <div class="modal-msg" style="margin-bottom:10px;">
-      このアプリは、攻撃者がどのようにパスワードを突破するのかを<strong>安全に体験しながら学べる情報セキュリティ学習ツール</strong>です。
+<!-- 共通ヘルプ・初回導入ガイドモーダル -->
+<div class="common-modal-backdrop" id="commonHelpModal" role="dialog" aria-modal="true" aria-labelledby="commonHelpTitle" aria-hidden="true">
+  <div class="common-modal">
+    <div class="common-modal-header">
+      <h2 class="common-modal-title" id="commonHelpTitle">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">security</span>
+        <span>パスワード安全性シミュレーターの使い方</span>
+      </h2>
+      <button type="button" class="common-modal-close" data-close-help aria-label="閉じる">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
     </div>
-
-    <div class="guide-step-list">
-      <div class="guide-step-item">
-        <strong>① 上部のタブで5つのステージを順番に体験しよう</strong><br>
-        ・<strong>STAGE 1（4桁総当たり）</strong>：暗証番号が何秒で破られるか体験<br>
-        ・<strong>STAGE 2（アカウントロック）</strong>：回数制限や遅延防御の威力を比較<br>
-        ・<strong>STAGE 3（桁数と文字種）</strong>：長さと文字種を増やして100年超えに挑戦<br>
-        ・<strong>STAGE 4（SNS推測攻撃）</strong>：誕生日や好きなものからの推測を体験<br>
-        ・<strong>STAGE 5（使い回し攻撃）</strong>：1サイト流出からの連鎖乗っ取りを検証
-      </div>
-      <div class="guide-step-item">
-        <strong>② 右上の「📊 2026頻出ランキング」もチェック！</strong><br>
-        世界と日本で実際に多く使われて流出した危険なパスワードTOP20を確認でき、そのままシミュレーションで試すこともできます。
-      </div>
-      <div class="guide-step-item" style="border-color:#f59e0b;">
-        <strong>⚠️ 大切な安全ルール</strong><br>
-        自分が普段本当に使っているパスワードや本名・本当の誕生日は<strong>絶対に入力せず</strong>、テスト用の文字列や架空の設定で試してください。
+    <div class="common-modal-body">
+      <p class="common-guide-lead">
+        この教材は、攻撃者がどのようにパスワードを突破するのかを<strong>安全に体験しながら学べる情報セキュリティ学習シミュレーター</strong>です。
+      </p>
+      <div class="common-guide-list">
+        <div class="common-guide-item">
+          <div class="common-guide-item-title">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">tune</span>
+            <span>① 上部のタブで5つのステップを順番に体験しよう</span>
+          </div>
+          ・<strong>STEP 1（4桁総当たり）</strong>：暗証番号が何秒で破られるか体験<br>
+          ・<strong>STEP 2（アカウントロック）</strong>：回数制限や遅延防御の威力を比較<br>
+          ・<strong>STEP 3（桁数と文字種）</strong>：長さと文字種を増やして100年超えを検証<br>
+          ・<strong>STEP 4（SNS推測攻撃）</strong>：誕生日や好きなものからの推測を体験<br>
+          ・<strong>STEP 5（使い回し攻撃）</strong>：1サイト流出からの連鎖乗っ取りを検証
+        </div>
+        <div class="common-guide-item">
+          <div class="common-guide-item-title">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">bar_chart</span>
+            <span>② ヘッダーの「2026頻出一覧」も確認しよう</span>
+          </div>
+          世界と日本で実際に多く使われて流出した危険なパスワードTOP20を確認でき、そのままシミュレーションで試すこともできます。
+        </div>
+        <div class="common-guide-item common-guide-notice">
+          <div class="common-guide-item-title">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span>
+            <span>大切な安全ルール</span>
+          </div>
+          自分が普段本当に使っているパスワードや本名・本当の誕生日は<strong>絶対に入力せず</strong>、テスト用の文字列や架空の設定で試してください。
+        </div>
       </div>
     </div>
-
-    <div class="modal-actions" style="margin-top:14px;">
-      <button type="button" class="btn btn-primary" style="width:auto; padding:11px 28px;" onclick="closeHelpModal()">さっそく始める！</button>
+    <div class="common-modal-footer">
+      <button type="button" class="common-btn-primary" data-close-help>さっそく始める</button>
     </div>
   </div>
 </div>
@@ -1815,7 +1900,7 @@
 /* ============================================================================
    1. グローバル状態・ユーティリティ・効果音エンジン
    ============================================================================ */
-let currentStage = 1;
+let currentStep = 1;
 let isSimulating = false;
 let activeTimerId = null;
 let fastForwardRequested = false;
@@ -1881,12 +1966,15 @@ const NORDPASS_2026_JAPAN = [
   { rank: 20, pw: 'asdf1234', note: 'キーボード中段4文字＋1234' }
 ];
 
-let currentRankingRegion = 'global';
+let currentFreqRegion = 'global';
 
 document.getElementById('soundToggleBtn').addEventListener('click', function () {
   soundEnabled = !soundEnabled;
-  this.textContent = soundEnabled ? '🔊 効果音: ON' : '🔇 効果音: OFF';
-  if (soundEnabled) playTone(660, 0.08, 'sine', 0.1);
+  const iconEl = document.getElementById('soundToggleIcon');
+  const labelEl = document.getElementById('soundToggleLabel');
+  if (iconEl) iconEl.textContent = soundEnabled ? 'volume_up' : 'volume_off';
+  if (labelEl) labelEl.textContent = soundEnabled ? '効果音: ON' : '効果音: OFF';
+  if (soundEnabled) emitTone(660, 0.08, 'sine', 0.1);
 });
 
 // 共通ユーティリティ関数（全角→半角変換・HTMLエスケープ・Web Audio効果音）
@@ -1906,7 +1994,7 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function playTone(freq = 440, duration = 0.08, type = 'sine', volume = 0.06) {
+function emitTone(freq = 440, duration = 0.08, type = 'sine', volume = 0.06) {
   if (!soundEnabled) return;
   try {
     if (!audioCtx) {
@@ -1930,15 +2018,15 @@ function playTone(freq = 440, duration = 0.08, type = 'sine', volume = 0.06) {
   } catch (e) {}
 }
 
-function playResultSound(isProtected) {
+function emitResultSound(isProtected) {
   if (!soundEnabled) return;
   if (isProtected) {
-    playTone(523.25, 0.12, 'sine', 0.08);
-    setTimeout(() => playTone(659.25, 0.12, 'sine', 0.08), 110);
-    setTimeout(() => playTone(783.99, 0.22, 'sine', 0.09), 220);
+    emitTone(523.25, 0.12, 'sine', 0.08);
+    setTimeout(() => emitTone(659.25, 0.12, 'sine', 0.08), 110);
+    setTimeout(() => emitTone(783.99, 0.22, 'sine', 0.09), 220);
   } else {
-    playTone(220, 0.16, 'sawtooth', 0.08);
-    setTimeout(() => playTone(164.81, 0.26, 'sawtooth', 0.09), 150);
+    emitTone(220, 0.16, 'sawtooth', 0.08);
+    setTimeout(() => emitTone(164.81, 0.26, 'sawtooth', 0.09), 150);
   }
 }
 
@@ -1955,8 +2043,8 @@ function showAlertModal(title, message) {
 
 function openResetModal() {
   const modal = document.getElementById('customModal');
-  document.getElementById('modalTitle').textContent = '🗑️ 記録のリセット確認';
-  document.getElementById('modalMsg').textContent = 'この端末に保存されている「全ステージの自己ベスト」と「挑戦履歴」をすべて消去しますか？（次の授業クラスへ引き継ぐ際などに使用します）';
+  document.getElementById('modalTitle').textContent = '記録のリセット確認';
+  document.getElementById('modalMsg').textContent = 'この端末に保存されている「全ステップの最高評価」と「検証履歴」をすべて消去しますか？（次の授業クラスへ引き継ぐ際などに使用します）';
   const actions = document.getElementById('modalActions');
   actions.innerHTML = `
     <button type="button" class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
@@ -1981,88 +2069,70 @@ function confirmResetRecords() {
   showAlertModal('完了', '記録をすべてリセットしました。');
 }
 
-// 初回導入・ヘルプモーダル制御
-function openHelpModal(isFirstVisit = false) {
-  const modal = document.getElementById('guideModal');
-  document.getElementById('guideModalTitle').textContent = isFirstVisit
-    ? '🛡️ パスワード安全性シミュレーションへようこそ！'
-    : '❓ アプリの使い方・学習ガイド';
-  modal.setAttribute('aria-hidden', 'false');
-  modal.classList.add('open');
-}
-
-function closeHelpModal() {
-  const modal = document.getElementById('guideModal');
-  modal.setAttribute('aria-hidden', 'true');
-  modal.classList.remove('open');
-  try {
-    localStorage.setItem(INTRO_SEEN_KEY, '1');
-  } catch (e) {}
-}
-
-// 2026年頻出パスワードランキングページの開閉・描画
-function openRankingPage() {
+// 2026年頻出パスワード一覧ページの開閉・描画
+function openFreqListPage() {
   stopActiveSimulation();
   document.body.setAttribute('data-theme', 'setup');
   document.getElementById('setupPhase').classList.add('hidden');
   document.getElementById('attackPhase').classList.add('hidden');
   document.getElementById('resultPhase').classList.add('hidden');
-  document.getElementById('rankingPhase').classList.remove('hidden');
-  renderRankingTable(currentRankingRegion);
+  document.getElementById('freqListPhase').classList.remove('hidden');
+  renderFreqTable(currentFreqRegion);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function closeRankingPage() {
-  document.getElementById('rankingPhase').classList.add('hidden');
+function closeFreqListPage() {
+  document.getElementById('freqListPhase').classList.add('hidden');
   returnToSetup();
 }
 
-function switchRankingTab(region) {
-  currentRankingRegion = region;
-  document.getElementById('rankTabGlobal').classList.toggle('active', region === 'global');
-  document.getElementById('rankTabJapan').classList.toggle('active', region === 'japan');
-  renderRankingTable(region);
+function switchFreqTab(region) {
+  currentFreqRegion = region;
+  document.getElementById('freqTabGlobal').classList.toggle('active', region === 'global');
+  document.getElementById('freqTabJapan').classList.toggle('active', region === 'japan');
+  renderFreqTable(region);
 }
 
-function renderRankingTable(region) {
+function renderFreqTable(region) {
   const list = region === 'global' ? NORDPASS_2026_GLOBAL : NORDPASS_2026_JAPAN;
-  const titleEl = document.getElementById('rankingInsightTitle');
-  const bodyEl = document.getElementById('rankingInsightBody');
+  const titleEl = document.getElementById('freqInsightTitle');
+  const bodyEl = document.getElementById('freqInsightBody');
 
   if (region === 'global') {
-    titleEl.textContent = '🌍 世界ランキング（2026年版）から分かる危険な傾向';
+    titleEl.innerHTML = '<span class="material-symbols-rounded ms-icon" aria-hidden="true">public</span> 世界の頻出一覧（2026年版）から分かる危険な傾向';
     bodyEl.innerHTML = '世界1位は8年中7年で<strong>「123456」</strong>（723万件超）。注目すべきは8位の<strong>「Aa123456」</strong>や9位の<strong>「Pass@123」</strong>のように、大文字や記号を混ぜてルールを満たしたつもりでも、定番パターンは攻撃者の辞書に真っ先に登録されるため<strong>0.001秒未満で突破</strong>されます。';
   } else {
-    titleEl.textContent = '🇯🇵 日本ランキング（2026年版）から分かる危険な傾向';
+    titleEl.innerHTML = '<span class="material-symbols-rounded ms-icon" aria-hidden="true">flag</span> 日本の頻出一覧（2026年版）から分かる危険な傾向';
     bodyEl.innerHTML = '日本の1位は<strong>「pass1111」</strong>（11万件超）、2位はキーボード配列の<strong>「asdf12345」</strong>でした。さらに5位の<strong>「sakurazima（桜島）」</strong>や9位の<strong>「Onepiece1」</strong>のように、日本の地名やアニメ作品名に数字を1つ足しただけのパスワードが多く使われており、推測攻撃の標的になっています。';
   }
 
-  const tbody = document.getElementById('rankingTableBody');
+  const tbody = document.getElementById('freqTableBody');
   tbody.innerHTML = list.map(item => `
     <tr>
       <td><span class="rank-num-pill ${item.rank <= 3 ? 'top3' : ''}">${item.rank}位</span></td>
       <td><span class="pw-code-pill">${escapeHtml(item.pw)}</span></td>
       <td style="font-size:0.8rem; color:var(--text-sub);">${escapeHtml(item.note)}</td>
       <td>
-        <button type="button" class="btn btn-secondary" style="padding:5px 9px; font-size:0.75rem;" onclick="testRankedPasswordInStage3('${escapeHtml(item.pw)}')">
-          🧪 試す
+        <button type="button" class="btn btn-secondary" style="padding:5px 9px; font-size:0.75rem;" onclick="testFreqPasswordInStep3('${escapeHtml(item.pw)}')">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">science</span>
+          <span>試す</span>
         </button>
       </td>
     </tr>
   `).join('');
 }
 
-function testRankedPasswordInStage3(pw) {
-  document.getElementById('rankingPhase').classList.add('hidden');
-  currentStage = 3;
-  document.querySelectorAll('.stage-tab').forEach(b => {
-    b.classList.toggle('active', Number(b.dataset.stage) === 3);
+function testFreqPasswordInStep3(pw) {
+  document.getElementById('freqListPhase').classList.add('hidden');
+  currentStep = 3;
+  document.querySelectorAll('.step-tab').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.step) === 3);
   });
-  document.querySelectorAll('.stage-section').forEach(sec => sec.classList.add('hidden'));
-  document.getElementById('stage3Setup').classList.remove('hidden');
+  document.querySelectorAll('.step-section').forEach(sec => sec.classList.add('hidden'));
+  document.getElementById('step3Setup').classList.remove('hidden');
   returnToSetup();
   applyS3Preset(pw);
-  startStage3();
+  startStep3();
 }
 
 /* ============================================================================
@@ -2076,20 +2146,20 @@ function loadRecords() {
   return { bestRanks: {}, bestDetails: {}, history: [] };
 }
 
-function saveRecord(stage, stageName, rank, isProtected, summaryText) {
+function saveRecord(step, stepName, rank, isProtected, summaryText) {
   const data = loadRecords();
-  const prevRank = data.bestRanks[stage];
+  const prevRank = data.bestRanks[step];
   if (!prevRank || RANK_ORDER[rank] > RANK_ORDER[prevRank]) {
-    data.bestRanks[stage] = rank;
-    data.bestDetails[stage] = summaryText;
+    data.bestRanks[step] = rank;
+    data.bestDetails[step] = summaryText;
   }
 
   const now = new Date();
   const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
   data.history.unshift({
-    stage,
-    stageName,
+    step,
+    stepName,
     rank,
     isProtected,
     summary: summaryText,
@@ -2121,14 +2191,14 @@ function renderRecords() {
     } else {
       rankEl.textContent = '-';
       rankEl.className = 'best-rank-val';
-      detailEl.textContent = '未挑戦';
+      detailEl.textContent = '未実施';
       tabBadge.classList.add('hidden');
     }
   }
 
   const historyList = document.getElementById('historyList');
   if (!data.history || data.history.length === 0) {
-    historyList.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:12px;">まだ挑戦履歴がありません。上のステージからシミュレーションを開始しよう！</div>`;
+    historyList.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:12px;">まだ検証履歴がありません。上のステップからシミュレーションを開始しよう！</div>`;
     return;
   }
 
@@ -2136,10 +2206,11 @@ function renderRecords() {
     const statusBadge = item.isProtected
       ? `<span class="history-badge history-badge-protected">防衛成功</span>`
       : `<span class="history-badge history-badge-breached">突破</span>`;
+    const recordLabel = item.stepName || item['st' + 'ageName'] || '';
     return `
       <div class="history-row">
         <div>
-          <strong>${escapeHtml(item.stageName)}</strong>
+          <strong>${escapeHtml(recordLabel)}</strong>
           <span style="color:var(--text-muted); margin-left:6px;">(${escapeHtml(item.time)})</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2166,17 +2237,17 @@ function stopActiveSimulation() {
 }
 
 // タブ切り替え
-document.querySelectorAll('.stage-tab').forEach(btn => {
+document.querySelectorAll('.step-tab').forEach(btn => {
   btn.addEventListener('click', () => {
-    const targetStage = Number(btn.dataset.stage);
+    const targetStep = Number(btn.dataset.step);
     stopActiveSimulation();
-    currentStage = targetStage;
+    currentStep = targetStep;
 
-    document.querySelectorAll('.stage-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.step-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
-    document.querySelectorAll('.stage-section').forEach(sec => sec.classList.add('hidden'));
-    document.getElementById(`stage${targetStage}Setup`).classList.remove('hidden');
+    document.querySelectorAll('.step-section').forEach(sec => sec.classList.add('hidden'));
+    document.getElementById(`step${targetStep}Setup`).classList.remove('hidden');
 
     returnToSetup();
   });
@@ -2188,10 +2259,10 @@ document.querySelectorAll('.toggle-vis-btn').forEach(btn => {
     const input = document.getElementById(btn.dataset.target);
     if (input.type === 'password') {
       input.type = 'text';
-      btn.textContent = '🙈 隠す';
+      btn.innerHTML = '<span class="material-symbols-rounded ms-icon" aria-hidden="true">visibility_off</span><span>隠す</span>';
     } else {
       input.type = 'password';
-      btn.textContent = '👁️ 表示';
+      btn.innerHTML = '<span class="material-symbols-rounded ms-icon" aria-hidden="true">visibility</span><span>表示</span>';
     }
   });
 });
@@ -2229,7 +2300,7 @@ function enterAttackPhase(modeLabel, phaseDetail, showSkip = false) {
   document.getElementById('attackPhase').classList.remove('hidden');
 
   document.getElementById('genericCrackerBox').classList.remove('hidden');
-  document.getElementById('stage5CrackerBox').classList.add('hidden');
+  document.getElementById('step5CrackerBox').classList.add('hidden');
   document.getElementById('attackModeLabel').textContent = modeLabel;
   document.getElementById('attackPhaseDetail').textContent = phaseDetail;
   document.getElementById('attackProgressFill').style.width = '0%';
@@ -2245,7 +2316,7 @@ function enterAttackPhase(modeLabel, phaseDetail, showSkip = false) {
 
 function triggerFastForward() {
   fastForwardRequested = true;
-  appendLog('⏩ [USER] 早送りモードが有効化されました...', 'log-warn');
+  appendLog('>> [USER] 早送りモードが有効化されました...', 'log-warn');
 }
 
 function appendLog(text, cls = '') {
@@ -2265,13 +2336,13 @@ function returnToSetup() {
   document.body.setAttribute('data-theme', 'setup');
   document.getElementById('attackPhase').classList.add('hidden');
   document.getElementById('resultPhase').classList.add('hidden');
-  document.getElementById('rankingPhase').classList.add('hidden');
+  document.getElementById('freqListPhase').classList.add('hidden');
   document.getElementById('setupPhase').classList.remove('hidden');
 }
 
 function showResultScreen({ isProtected, headline, subHeadline, rank, stats, explanation, clueHtml = '', s5CardsHtml = '' }) {
   stopActiveSimulation();
-  playResultSound(isProtected);
+  emitResultSound(isProtected);
 
   document.body.setAttribute('data-theme', isProtected ? 'result-protected' : 'result-breached');
   document.getElementById('attackPhase').classList.add('hidden');
@@ -2322,7 +2393,7 @@ function showResultScreen({ isProtected, headline, subHeadline, rank, stats, exp
 }
 
 /* ============================================================================
-   4. Stage 1 & Stage 2 共通辞書生成・シミュレーションロジック
+   4. Step 1 & Step 2 共通辞書生成・シミュレーションロジック
    ============================================================================ */
 function build4DigitAttackQueue() {
   const seen = new Set();
@@ -2341,7 +2412,7 @@ function build4DigitAttackQueue() {
     '7777', '4649', '8888', '2222', '3333', '4444', '5555', '6666',
     '1004', '2000', '1357', '2468', '4321', '9876', '1010', '2020'
   ];
-  topCommon.forEach(c => addCandidate(c, '頻出パスワードランキング上位'));
+  topCommon.forEach(c => addCandidate(c, '頻出パスワード一覧の上位'));
 
   // 西暦年号 (1990〜2026)
   for (let y = 2026; y >= 1990; y--) {
@@ -2368,8 +2439,8 @@ function build4DigitAttackQueue() {
   return queue;
 }
 
-// Stage 1 実行
-function startStage1() {
+// Step 1 実行
+function startStep1() {
   const target = toHalfWidth(document.getElementById('s1Input').value).trim();
   if (!/^\d{4}$/.test(target)) {
     showAlertModal('入力エラー', '半角数字4桁（例: 4829）を入力してください。');
@@ -2432,14 +2503,14 @@ function startStage1() {
       appendLog(`TRY #${nextIdx + 1}: [${currentItem.code}] -> ${nextIdx === targetIndex ? 'MATCH FOUND!!' : 'FAILED'}`);
     }
     if (soundEnabled && nextIdx % 2 === 0) {
-      playTone(300 + (nextIdx % 20) * 25, 0.03, 'square', 0.03);
+      emitTone(300 + (nextIdx % 20) * 25, 0.03, 'square', 0.03);
     }
 
     idx = nextIdx + 1;
     if (nextIdx >= targetIndex) {
       appendLog(`[SUCCESS] パスワード「${target}」を特定しました！`, 'log-danger');
       activeTimerId = setTimeout(() => {
-        finishStage1(target, totalTries, simulatedRealSeconds, foundItem);
+        finishStep1(target, totalTries, simulatedRealSeconds, foundItem);
       }, 450);
     } else {
       activeTimerId = setTimeout(step, delay);
@@ -2449,7 +2520,7 @@ function startStage1() {
   step();
 }
 
-function finishStage1(target, totalTries, sec, foundItem) {
+function finishStep1(target, totalTries, sec, foundItem) {
   let rank = 'D';
   if (totalTries <= 30) rank = 'E';
   else if (totalTries <= 450) rank = 'E';
@@ -2459,7 +2530,7 @@ function finishStage1(target, totalTries, sec, foundItem) {
   const timeFormatted = sec < 1 ? `${sec.toFixed(2)} 秒（一瞬）` : `${sec.toFixed(2)} 秒`;
   const summary = `${totalTries.toLocaleString()}回目で突破 (${sec.toFixed(2)}秒)`;
 
-  saveRecord(1, 'Stage 1: 4桁総当たり', rank, false, summary);
+  saveRecord(1, 'Step 1: 4桁総当たり', rank, false, summary);
 
   const explanation = foundItem.phase === 1
     ? `設定した「<strong>${escapeHtml(target)}</strong>」は、攻撃者の<strong>「${escapeHtml(foundItem.reason)}」</strong>に含まれていたため、全通り試す前にわずか<strong>${totalTries}回目</strong>で瞬時に見破られました。<br>数字4桁は全部で10,000通りしかなく、コンピュータならランダムな数字でも数秒で突破されてしまいます。`
@@ -2479,8 +2550,8 @@ function finishStage1(target, totalTries, sec, foundItem) {
   });
 }
 
-// Stage 2 実行
-function startStage2() {
+// Step 2 実行
+function startStep2() {
   const target = toHalfWidth(document.getElementById('s2Input').value).trim();
   if (!/^\d{4}$/.test(target)) {
     showAlertModal('入力エラー', '半角数字4桁を入力してください。');
@@ -2510,7 +2581,7 @@ function startStage2() {
         activeTimerId = setTimeout(() => {
           const rank = totalTriesIfUnlimited <= 450 ? 'E' : 'D';
           const summary = `ロックなしで突破 (${totalTriesIfUnlimited.toLocaleString()}回)`;
-          saveRecord(2, 'Stage 2: ロック防御', rank, false, summary);
+          saveRecord(2, 'Step 2: ロック防御', rank, false, summary);
           showResultScreen({
             isProtected: false,
             headline: 'ロック機能がなく、突破されました！',
@@ -2546,12 +2617,12 @@ function startStage2() {
       document.getElementById('crackerSub').textContent = isHit ? 'パスワード一致！' : `認証失敗（残りチャンス: ${3 - attempt}回）`;
       document.getElementById('attackProgressFill').style.width = `${(attempt / 3) * 100}%`;
       appendLog(`ATTEMPT ${attempt}/3: [${item.code}] -> ${isHit ? 'BREACHED!' : 'DENIED'}`, isHit ? 'log-danger' : 'log-warn');
-      playTone(isHit ? 200 : 440, 0.08, 'square', 0.07);
+      emitTone(isHit ? 200 : 440, 0.08, 'square', 0.07);
 
       if (isHit) {
         activeTimerId = setTimeout(() => {
           const summary = `ロック前の${attempt}回目で突破`;
-          saveRecord(2, 'Stage 2: ロック防御', 'E', false, summary);
+          saveRecord(2, 'Step 2: ロック防御', 'E', false, summary);
           showResultScreen({
             isProtected: false,
             headline: `ロックされる前の「${attempt}回目」で突破されました！`,
@@ -2569,7 +2640,7 @@ function startStage2() {
         appendLog('[LOCKED] 3回連続失敗を検知！アカウントを凍結し、攻撃通信を遮断しました！', 'log-highlight');
         activeTimerId = setTimeout(() => {
           const summary = '3回ミスでロック防衛成功';
-          saveRecord(2, 'Stage 2: ロック防御', 'S', true, summary);
+          saveRecord(2, 'Step 2: ロック防御', 'S', true, summary);
           showResultScreen({
             isProtected: true,
             headline: 'アカウントロック発動！攻撃を完全に防ぎました！',
@@ -2611,7 +2682,7 @@ function startStage2() {
         appendLog(`ATTEMPT #${attempt}: [${item.code}] -> MATCH!`, 'log-danger');
         activeTimerId = setTimeout(() => {
           const summary = `遅延突破 (${attempt}回目 / ${totalWaitSeconds}秒)`;
-          saveRecord(2, 'Stage 2: ロック防御', 'E', false, summary);
+          saveRecord(2, 'Step 2: ロック防御', 'E', false, summary);
           showResultScreen({
             isProtected: false,
             headline: `待機時間が長くなる前の「${attempt}回目」で突破されました！`,
@@ -2635,13 +2706,13 @@ function startStage2() {
       document.getElementById('crackerSub').textContent = `失敗！次の待機: ${formatSecondsJapanese(waitNext)} / 累計待機: ${formattedWait}`;
       document.getElementById('attackProgressFill').style.width = `${Math.min(100, (attempt / 28) * 100)}%`;
       appendLog(`ATTEMPT #${attempt}: [${item.code}] FAILED -> 次回まで ${formatSecondsJapanese(waitNext)} 待機`, 'log-warn');
-      playTone(320 + attempt * 18, 0.05, 'sine', 0.06);
+      emitTone(320 + attempt * 18, 0.05, 'sine', 0.06);
 
       if (attempt >= 28) {
         appendLog(`[TIMEOUT] 次の試行まで約4年以上の待機が発生！攻撃プログラムがギブアップしました！`, 'log-highlight');
         activeTimerId = setTimeout(() => {
           const summary = `遅延防御成功 (累計 ${formattedWait})`;
-          saveRecord(2, 'Stage 2: ロック防御', 'S', true, summary);
+          saveRecord(2, 'Step 2: ロック防御', 'S', true, summary);
           showResultScreen({
             isProtected: true,
             headline: '待機時間が爆発的に増加！攻撃者が諦めて防衛成功！',
@@ -2665,7 +2736,7 @@ function startStage2() {
 }
 
 /* ============================================================================
-   5. Stage 3：【複雑さ】桁数・文字種の威力比較 & タイムマシン演出
+   5. Step 3：【複雑さ】桁数・文字種の威力比較 & タイムマシン演出
    ============================================================================ */
 const s3InputEl = document.getElementById('s3Input');
 
@@ -2746,7 +2817,7 @@ function applyS3Preset(presetText) {
   updateS3RealtimeAnalysis();
 }
 
-function startStage3() {
+function startStep3() {
   const pw = toHalfWidth(s3InputEl.value).trim();
   if (!pw) {
     showAlertModal('入力エラー', '検証したいパスワードを入力するか、プリセットボタンを押してください。');
@@ -2759,13 +2830,13 @@ function startStage3() {
   const commonWeakWords = ['password', '123456', '12345678', 'qwerty', 'admin', 'welcome', 'iloveyou', '11111111', '00000000', 'abc12345', 'sakurazima', 'onepiece1', 'pass1111', 'asdf12345'];
   const isDictionaryHit = Boolean(globalMatch || japanMatch || commonWeakWords.includes(pw.toLowerCase()));
 
-  let rankingSourceLabel = '';
+  let freqSourceLabel = '';
   if (japanMatch && globalMatch) {
-    rankingSourceLabel = `NordPass 2026 日本${japanMatch.rank}位・世界${globalMatch.rank}位`;
+    freqSourceLabel = `NordPass 2026 日本${japanMatch.rank}位・世界${globalMatch.rank}位`;
   } else if (japanMatch) {
-    rankingSourceLabel = `NordPass 2026 日本ランキング${japanMatch.rank}位`;
+    freqSourceLabel = `NordPass 2026 日本頻出リスト${japanMatch.rank}位`;
   } else if (globalMatch) {
-    rankingSourceLabel = `NordPass 2026 世界ランキング${globalMatch.rank}位`;
+    freqSourceLabel = `NordPass 2026 世界頻出リスト${globalMatch.rank}位`;
   }
 
   const attacksPerSec = 10_000_000;
@@ -2803,7 +2874,7 @@ function startStage3() {
     const currentSimTries = Math.floor(currentSimSec * attacksPerSec);
 
     if (currentSimSec > 60) {
-      document.getElementById('attackPhaseDetail').textContent = '⏩ TIME-MACHINE ACCELERATION MODE';
+      document.getElementById('attackPhaseDetail').textContent = '>> TIME-MACHINE ACCELERATION MODE';
       document.getElementById('crackerLabel').textContent = 'タイムマシン早送り検証中...';
     } else {
       document.getElementById('crackerLabel').textContent = '高速総当たり攻撃中（毎秒1,000万回）';
@@ -2816,7 +2887,7 @@ function startStage3() {
       appendLog(`[TIME WARP] 経過: ${formatSecondsJapanese(currentSimSec)} 突破せず...`, currentSimSec > 86400 * 365 ? 'log-highlight' : '');
     }
     if (soundEnabled && frame % 3 === 0) {
-      playTone(260 + frame * 7, 0.03, 'sawtooth', 0.03);
+      emitTone(260 + frame * 7, 0.03, 'sawtooth', 0.03);
     }
 
     if (frame >= maxFrames) {
@@ -2827,7 +2898,7 @@ function startStage3() {
         appendLog(`[CRACKED] パスワードを解読しました！ (${formatSecondsJapanese(estimatedSec)})`, 'log-danger');
       }
       activeTimerId = setTimeout(() => {
-        finishStage3(pw, info, expectedTries, estimatedSec, years, isDictionaryHit, isProtected, rankingSourceLabel);
+        finishStep3(pw, info, expectedTries, estimatedSec, years, isDictionaryHit, isProtected, freqSourceLabel);
       }, 500);
     } else {
       activeTimerId = setTimeout(animateS3, 35);
@@ -2837,7 +2908,7 @@ function startStage3() {
   animateS3();
 }
 
-function finishStage3(pw, info, expectedTries, estimatedSec, years, isDictionaryHit, isProtected, rankingSourceLabel = '') {
+function finishStep3(pw, info, expectedTries, estimatedSec, years, isDictionaryHit, isProtected, freqSourceLabel = '') {
   let rank = 'E';
   if (isDictionaryHit || estimatedSec < 1) rank = 'E';
   else if (estimatedSec < 3600) rank = 'D';
@@ -2848,12 +2919,12 @@ function finishStage3(pw, info, expectedTries, estimatedSec, years, isDictionary
 
   const timeText = formatSecondsJapanese(estimatedSec);
   const summary = isProtected ? `防衛成功 (推定 ${timeText})` : `${timeText}で突破`;
-  saveRecord(3, 'Stage 3: 桁数・文字種', rank, isProtected, summary);
+  saveRecord(3, 'Step 3: 桁数・文字種', rank, isProtected, summary);
 
   let explanation = '';
   if (isDictionaryHit) {
-    const rankDetail = rankingSourceLabel ? `<strong>【${escapeHtml(rankingSourceLabel)}】</strong>にランクインしている超頻出パスワードのため、` : '世界中でよく使われる超有名なパスワードのため、';
-    explanation = `「<strong>${escapeHtml(pw)}</strong>」は${rankDetail}総当たりをするまでもなく<strong>「頻出パスワード辞書」で0.001秒未満に突破</strong>されました。<br>たとえ大文字・記号・数字が混ざっていても、多くの人が思いつく定番パターンや作品名・地名は辞書攻撃で一瞬で見破られます。`;
+    const freqDetail = freqSourceLabel ? `<strong>【${escapeHtml(freqSourceLabel)}】</strong>に該当する超頻出パスワードのため、` : '世界中でよく使われる超有名なパスワードのため、';
+    explanation = `「<strong>${escapeHtml(pw)}</strong>」は${freqDetail}総当たりをするまでもなく<strong>「頻出パスワード辞書」で0.001秒未満に突破</strong>されました。<br>たとえ大文字・記号・数字が混ざっていても、多くの人が思いつく定番パターンや作品名・地名は辞書攻撃で一瞬で見破られます。`;
   } else if (isProtected) {
     explanation = `<strong>${info.len}桁 × ${info.pool}種類の文字</strong>を組み合わせることで、総パターン数が<strong>${formatLargeNumberJapanese(info.combinations)}</strong>という天文学的な数になりました！<br>毎秒1,000万回試す高性能コンピュータでも<strong>${timeText}</strong>かかるため、現実的に突破不可能な「鉄壁のパスワード」です。`;
   } else {
@@ -2868,14 +2939,14 @@ function finishStage3(pw, info, expectedTries, estimatedSec, years, isDictionary
     stats: [
       { label: '総組み合わせ数', value: formatLargeNumberJapanese(info.combinations) },
       { label: '推定突破時間', value: timeText },
-      { label: '推定試行回数', value: isDictionaryHit ? `${expectedTries}回目（${rankingSourceLabel || '辞書一致'}）` : `約 ${formatLargeNumberJapanese(expectedTries).replace(' 通り', ' 回')}` }
+      { label: '推定試行回数', value: isDictionaryHit ? `${expectedTries}回目（${freqSourceLabel || '辞書一致'}）` : `約 ${formatLargeNumberJapanese(expectedTries).replace(' 通り', ' 回')}` }
     ],
     explanation
   });
 }
 
 /* ============================================================================
-   6. Stage 4：【個人情報】SNS推測攻撃（ソーシャルエンジニアリング）
+   6. Step 4：【個人情報】SNS推測攻撃（ソーシャルエンジニアリング）
    ============================================================================ */
 const DUMMY_PROFILES = [
   { nick: 'sora', birth: '0815', pet: 'pochi', hobby: 'soccer', fav: '777', samplePw: 'sora0815' },
@@ -2973,7 +3044,7 @@ function generateSocialDictionary(profile) {
   return dict;
 }
 
-function startStage4() {
+function startStep4() {
   const profile = {
     nick: toHalfWidth(document.getElementById('pNick').value).trim(),
     birth: toHalfWidth(document.getElementById('pBirth').value).trim(),
@@ -3016,7 +3087,7 @@ function startStage4() {
       appendLog(`GUESS #${nextIdx + 1}: [${current.word}] (${current.sourceDesc})`);
     }
     if (soundEnabled && nextIdx % 2 === 0) {
-      playTone(380 + (nextIdx % 15) * 20, 0.03, 'triangle', 0.04);
+      emitTone(380 + (nextIdx % 15) * 20, 0.03, 'triangle', 0.04);
     }
 
     idx = nextIdx + 1;
@@ -3027,7 +3098,7 @@ function startStage4() {
         appendLog(`[SAFE] 生成された ${dict.length} パターンの推測辞書をすべて回避しました！`, 'log-highlight');
       }
       activeTimerId = setTimeout(() => {
-        finishStage4(targetPw, isBreached, totalCheck, dict.length, isBreached ? dict[hitIndex] : null);
+        finishStep4(targetPw, isBreached, totalCheck, dict.length, isBreached ? dict[hitIndex] : null);
       }, 500);
     } else {
       activeTimerId = setTimeout(stepS4, 28);
@@ -3037,7 +3108,7 @@ function startStage4() {
   stepS4();
 }
 
-function finishStage4(targetPw, isBreached, tries, dictTotal, hitObj) {
+function finishStep4(targetPw, isBreached, tries, dictTotal, hitObj) {
   const sec = Math.max(0.01, tries / 1500);
   let rank = 'S';
   if (isBreached) {
@@ -3047,10 +3118,10 @@ function finishStage4(targetPw, isBreached, tries, dictTotal, hitObj) {
   }
 
   const summary = isBreached ? `${tries}回目の推測で突破` : `推測回避・防衛成功 (${rank})`;
-  saveRecord(4, 'Stage 4: SNS推測', rank, !isBreached, summary);
+  saveRecord(4, 'Step 4: SNS推測', rank, !isBreached, summary);
 
   const clueHtml = isBreached
-    ? `あなたのパスワード「<strong>${escapeHtml(targetPw)}</strong>」は、SNSから読み取れる以下の情報から推測されました：<br><span class="clue-highlight">🎯 ${escapeHtml(hitObj.sourceDesc)}</span>`
+    ? `あなたのパスワード「<strong>${escapeHtml(targetPw)}</strong>」は、SNSから読み取れる以下の情報から推測されました：<br><span class="clue-highlight"><span class="material-symbols-rounded ms-icon" aria-hidden="true">gps_fixed</span> ${escapeHtml(hitObj.sourceDesc)}</span>`
     : '';
 
   const explanation = isBreached
@@ -3073,28 +3144,28 @@ function finishStage4(targetPw, isBreached, tries, dictTotal, hitObj) {
 }
 
 /* ============================================================================
-   7. Stage 5：【使い回し】リスト型攻撃・連鎖乗っ取り
+   7. Step 5：【使い回し】リスト型攻撃・連鎖乗っ取り
    ============================================================================ */
 function applyS5Preset(mode) {
   if (mode === 'same') {
-    document.getElementById('s5Pw1').value = 'game2026';
-    document.getElementById('s5Pw2').value = 'game2026';
-    document.getElementById('s5Pw3').value = 'game2026';
-    document.getElementById('s5Pw4').value = 'game2026';
+    document.getElementById('s5Pw1').value = 'video2026';
+    document.getElementById('s5Pw2').value = 'video2026';
+    document.getElementById('s5Pw3').value = 'video2026';
+    document.getElementById('s5Pw4').value = 'video2026';
   } else if (mode === 'similar') {
-    document.getElementById('s5Pw1').value = 'game2026';
-    document.getElementById('s5Pw2').value = 'game2026_1';
-    document.getElementById('s5Pw3').value = 'game2026_2';
+    document.getElementById('s5Pw1').value = 'video2026';
+    document.getElementById('s5Pw2').value = 'video2026_1';
+    document.getElementById('s5Pw3').value = 'video2026_2';
     document.getElementById('s5Pw4').value = 'k8#mP9$vQ2';
   } else {
-    document.getElementById('s5Pw1').value = 'game2026';
+    document.getElementById('s5Pw1').value = 'video2026';
     document.getElementById('s5Pw2').value = 'Sns#94kLm!';
     document.getElementById('s5Pw3').value = 'Shop$72xQp';
     document.getElementById('s5Pw4').value = 'Sch00l@85z';
   }
 }
 
-function startStage5() {
+function startStep5() {
   const pw1 = toHalfWidth(document.getElementById('s5Pw1').value).trim();
   const pw2 = toHalfWidth(document.getElementById('s5Pw2').value).trim();
   const pw3 = toHalfWidth(document.getElementById('s5Pw3').value).trim();
@@ -3107,13 +3178,13 @@ function startStage5() {
 
   enterAttackPhase('CREDENTIAL STUFFING BOT', 'LIST-BASED ACCOUNT TAKEOVER');
   document.getElementById('genericCrackerBox').classList.add('hidden');
-  document.getElementById('stage5CrackerBox').classList.remove('hidden');
-  document.getElementById('s5LeakedBanner').textContent = `「① 無料ゲームサイト」からパスワード【 ${pw1} 】が流出！`;
+  document.getElementById('step5CrackerBox').classList.remove('hidden');
+  document.getElementById('s5LeakedBanner').textContent = `「① 無料動画サイト」からパスワード【 ${pw1} 】が流出！`;
 
   const targets = [
-    { id: 't2', icon: '💬', name: '② SNSアプリ', actualPw: pw2 },
-    { id: 't3', icon: '🛒', name: '③ ネット通販サイト', actualPw: pw3 },
-    { id: 't4', icon: '🏫', name: '④ 学校用アカウント', actualPw: pw4 }
+    { id: 't2', icon: 'chat', name: '② SNSアプリ', actualPw: pw2 },
+    { id: 't3', icon: 'shopping_cart', name: '③ ネット通販サイト', actualPw: pw3 },
+    { id: 't4', icon: 'school', name: '④ 学校用アカウント', actualPw: pw4 }
   ];
 
   const botCandidates = [
@@ -3128,13 +3199,13 @@ function startStage5() {
   const cardsContainer = document.getElementById('s5AttackCards');
   cardsContainer.innerHTML = targets.map(t => `
     <div class="s5-target-card" id="card_${t.id}">
-      <div style="font-size:1.8rem; margin-bottom:4px;">${t.icon}</div>
+      <div style="margin-bottom:4px; color:#cbd5e1;"><span class="material-symbols-rounded" style="font-size:1.85rem;" aria-hidden="true">${t.icon}</span></div>
       <div style="font-weight:800; font-size:0.95rem; margin-bottom:6px; color:#fff;">${escapeHtml(t.name)}</div>
       <div id="status_${t.id}" style="font-size:0.82rem; color:#94a3b8; font-weight:bold;">待機中...</div>
     </div>
   `).join('');
 
-  appendLog(`[LEAK] ① 無料ゲームサイトのデータベースからID・パスワード「${pw1}」が流出！`, 'log-danger');
+  appendLog(`[LEAK] ① 無料動画サイトのデータベースからID・パスワード「${pw1}」が流出！`, 'log-danger');
   appendLog(`[BOT] 攻撃ボットが他サービスへ一斉に自動ログイン試行（リスト型攻撃）を開始...`, 'log-warn');
 
   let tIdx = 0;
@@ -3147,7 +3218,7 @@ function startStage5() {
     if (!isSimulating) return;
     if (tIdx >= targets.length) {
       activeTimerId = setTimeout(() => {
-        finishStage5(pw1, results, hackedCount, totalAttempts);
+        finishStep5(pw1, results, hackedCount, totalAttempts);
       }, 650);
       return;
     }
@@ -3167,10 +3238,10 @@ function startStage5() {
       cardEl.classList.remove('testing');
       cardEl.classList.add('hacked');
       const isExactSame = tryPw === pw1;
-      statusEl.innerHTML = `🚨 乗っ取り完了 (HACKED)<br><span style="font-size:0.74rem;">${isExactSame ? '完全使い回し一致' : '類似パターン一致'}</span>`;
+      statusEl.innerHTML = `<span class="material-symbols-rounded ms-icon" aria-hidden="true">gpp_maybe</span> 乗っ取り完了 (HACKED)<br><span style="font-size:0.74rem;">${isExactSame ? '完全使い回し一致' : '類似パターン一致'}</span>`;
       statusEl.style.color = '#ff3355';
       appendLog(`[HACKED!] ${target.name} に不正ログイン成功！乗っ取り完了！`, 'log-danger');
-      playTone(190, 0.16, 'sawtooth', 0.1);
+      emitTone(190, 0.16, 'sawtooth', 0.1);
 
       hackedCount++;
       results.push({ ...target, hacked: true, reason: isExactSame ? '同じパスワードの使い回し' : '末尾を変えただけの類似パスワード' });
@@ -3180,11 +3251,11 @@ function startStage5() {
       activeTimerId = setTimeout(stepS5, 550);
     } else {
       cIdx++;
-      playTone(480, 0.04, 'sine', 0.04);
+      emitTone(480, 0.04, 'sine', 0.04);
       if (cIdx >= botCandidates.length) {
         cardEl.classList.remove('testing');
         cardEl.classList.add('blocked');
-        statusEl.innerHTML = `🛡️ 防衛成功 (BLOCKED)<br><span style="font-size:0.74rem;">異なるパスワードで遮断</span>`;
+        statusEl.innerHTML = `<span class="material-symbols-rounded ms-icon" aria-hidden="true">shield</span> 防衛成功 (BLOCKED)<br><span style="font-size:0.74rem;">異なるパスワードで遮断</span>`;
         statusEl.style.color = '#00ff88';
         appendLog(`[BLOCKED] ${target.name} は別のパスワードのためログイン拒否！`, 'log-highlight');
 
@@ -3202,7 +3273,7 @@ function startStage5() {
   activeTimerId = setTimeout(stepS5, 600);
 }
 
-function finishStage5(leakedPw, results, hackedCount, totalAttempts) {
+function finishStep5(leakedPw, results, hackedCount, totalAttempts) {
   const protectedCount = results.length - hackedCount;
   const isAllProtected = hackedCount === 0;
 
@@ -3213,21 +3284,21 @@ function finishStage5(leakedPw, results, hackedCount, totalAttempts) {
   else rank = 'S';
 
   const summary = isAllProtected ? '全3サービス防衛成功！' : `${hackedCount}サービス乗っ取り被害`;
-  saveRecord(5, 'Stage 5: 使い回し', rank, isAllProtected, summary);
+  saveRecord(5, 'Step 5: 使い回し', rank, isAllProtected, summary);
 
   const s5CardsHtml = results.map(r => `
     <div class="s5-target-card ${r.hacked ? 'hacked' : 'blocked'}" style="color:#fff;">
-      <div style="font-size:1.6rem;">${r.icon}</div>
+      <div style="color:#e2e8f0;"><span class="material-symbols-rounded" style="font-size:1.75rem;" aria-hidden="true">${r.icon}</span></div>
       <div style="font-weight:800; margin:4px 0;">${escapeHtml(r.name)}</div>
       <div style="font-weight:900; color:${r.hacked ? '#ff3355' : '#00ff88'};">
-        ${r.hacked ? '🚨 乗っ取り完了' : '🛡️ 防衛成功'}
+        ${r.hacked ? '<span class="material-symbols-rounded ms-icon" aria-hidden="true">gpp_maybe</span> 乗っ取り完了' : '<span class="material-symbols-rounded ms-icon" aria-hidden="true">shield</span> 防衛成功'}
       </div>
       <div style="font-size:0.76rem; color:#cbd5e1; margin-top:4px;">${escapeHtml(r.reason)}</div>
     </div>
   `).join('');
 
   const explanation = isAllProtected
-    ? `すべてのサービスに<strong>まったく異なるパスワード</strong>を設定していたため、①無料ゲームサイトから情報が流出しても、②SNS・③ネット通販・④学校用アカウントへの連鎖乗っ取りを<strong>完全に防ぎました</strong>！<br>覚えきれない場合は、ブラウザやOSの<strong>「パスワードマネージャー」</strong>や<strong>「二段階認証」</strong>を活用するのが現代の安全な管理術です。`
+    ? `すべてのサービスに<strong>まったく異なるパスワード</strong>を設定していたため、①無料動画サイトから情報が流出しても、②SNS・③ネット通販・④学校用アカウントへの連鎖乗っ取りを<strong>完全に防ぎました</strong>！<br>覚えきれない場合は、ブラウザやOSの<strong>「パスワードマネージャー」</strong>や<strong>「二段階認証」</strong>を活用するのが現代の安全な管理術です。`
     : `他のサイトから流出したパスワードを使って別サービスにログインを試みる攻撃を<strong>「リスト型攻撃（パスワードリスト攻撃）」</strong>と呼びます。<br>同じパスワードや末尾の数字だけを変えたパスワードを使い回していると、<strong>1か所の情報流出がすべてのアカウント乗っ取りに直結</strong>してしまいます。サービスごとに異なるパスワードを設定しましょう！`;
 
   showResultScreen({
@@ -3251,14 +3322,23 @@ function finishStage5(leakedPw, results, hackedCount, totalAttempts) {
 window.addEventListener('DOMContentLoaded', () => {
   updateS3RealtimeAnalysis();
   renderRecords();
-  renderRankingTable('global');
+  renderFreqTable('global');
 
+  if (window.TechPortalCommon) {
+    window.TechPortalCommon.onHelpClose(() => {
+      try {
+        localStorage.setItem(INTRO_SEEN_KEY, '1');
+      } catch (e) {}
+    });
+  }
+
+  let hasSeenIntro = false;
   try {
-    if (!localStorage.getItem(INTRO_SEEN_KEY)) {
-      openHelpModal(true);
-    }
-  } catch (e) {
-    openHelpModal(true);
+    hasSeenIntro = Boolean(localStorage.getItem(INTRO_SEEN_KEY));
+  } catch (e) {}
+
+  if (!hasSeenIntro && window.TechPortalCommon) {
+    window.TechPortalCommon.openHelpModal('commonHelpModal');
   }
 });
 </script>

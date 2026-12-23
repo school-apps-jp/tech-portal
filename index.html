@@ -16,11 +16,15 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <!-- Google Material Symbols Rounded（ビジュアル・カバー用マテリアルアイコン） -->
+  <!-- Google Material Symbols Rounded（アイコン統一） -->
   <link
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=swap"
     rel="stylesheet"
   />
+
+  <!-- 共通スタイル・共通スクリプト（相対パス） -->
+  <link rel="stylesheet" href="./shared/common.css" />
+  <script src="./shared/common.js"></script>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -44,77 +48,68 @@
 </head>
 <body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-slate-200 dark:selection:bg-slate-700 selection:text-slate-900 dark:selection:text-white transition-colors duration-200">
 
-  <!-- ==================== ヘッダーエリア（タイトル・検索・分野タブを上部に固定） ==================== -->
-  <header class="bg-white/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-20 backdrop-blur-md transition-colors duration-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-3 sm:pt-4 sm:pb-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- タイトル・ロゴエリア -->
-        <div class="order-1 flex items-center gap-3 min-w-0 flex-1 md:flex-initial">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-800 dark:bg-slate-700 text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
-            <!-- 技術科を象徴するシンプルなギア＆スパークSVGアイコン -->
-            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
-              技術科 学習アプリポータル
-            </h1>
-            <p class="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
-              4つの技術分野から、授業や自主学習に使えるデジタル教材を探せます
-            </p>
-          </div>
-        </div>
-
-        <!-- リアルタイムキーワード検索ボックス -->
-        <div class="order-3 md:order-2 w-full md:w-72 lg:w-80 md:ml-auto">
-          <label for="search-input" class="sr-only">アプリ名・単元・説明文で検索</label>
-          <div class="relative">
-            <!-- 虫眼鏡アイコン -->
-            <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0010.6 10.6z" />
-              </svg>
+  <!-- ==================== 共通ヘッダーエリア（タイトル・検索・ユーティリティ・分野タブ） ==================== -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-header-row">
+        <!-- 左領域：ブランドアイコン＋タイトル -->
+        <div class="header-left">
+          <div class="header-brand">
+            <div class="header-brand-icon" aria-hidden="true">
+              <span class="material-symbols-rounded ms-icon-lg">settings</span>
             </div>
-            <input
-              id="search-input"
-              type="search"
-              autocomplete="off"
-              placeholder="キーワードで検索（例：製図、歯車、セキュリティ...）"
-              class="w-full min-h-[42px] pl-10 pr-10 py-2 bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400/40 dark:focus:ring-slate-500/40 focus:border-slate-400 dark:focus:border-slate-500 transition"
-            />
-            <!-- 検索クリアボタン（入力がある場合のみ表示） -->
-            <button
-              id="clear-search-btn"
-              type="button"
-              aria-label="検索キーワードをクリア"
-              class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition"
-            >
-              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+            <div class="header-title-block">
+              <h1 class="header-title">技術科 学習アプリポータル</h1>
+              <p class="header-subtitle">
+                4つの技術分野から、授業や自主学習に使えるデジタル教材を探せます
+              </p>
+            </div>
           </div>
         </div>
 
-        <!-- テーマ切り替えボタン（右上・控えめなサイズ：自動 / ライト / ダーク） -->
-        <div class="order-2 md:order-3 shrink-0 self-start md:self-center">
-          <button
-            id="theme-toggle-btn"
-            type="button"
-            aria-label="表示テーマを切り替え（現在：自動）"
-            title="表示テーマを切り替え（自動 / ライト / ダーク）"
-            class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-400/40 cursor-pointer select-none"
-          >
-            <span id="theme-toggle-icon" class="inline-flex items-center justify-center" aria-hidden="true"></span>
-            <span id="theme-toggle-label">自動</span>
+        <!-- 中央〜右領域：ポータル固有メニュー（リアルタイム検索） -->
+        <div class="header-app-menu">
+          <div class="w-full lg:w-72 xl:w-80">
+            <label for="search-input" class="sr-only">アプリ名・単元・説明文で検索</label>
+            <div class="relative">
+              <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-500">
+                <span class="material-symbols-rounded text-[20px]" aria-hidden="true">search</span>
+              </div>
+              <input
+                id="search-input"
+                type="search"
+                autocomplete="off"
+                placeholder="キーワードで検索（例：製図、歯車、セキュリティ...）"
+                class="w-full min-h-[40px] pl-10 pr-10 py-2 bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
+              />
+              <!-- 検索消去ボタン（入力がある場合のみ表示） -->
+              <button
+                id="reset-search-btn"
+                type="button"
+                aria-label="検索キーワードを消去"
+                class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition"
+              >
+                <span class="material-symbols-rounded text-[20px]" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右端領域：全アプリ共通ユーティリティ（ヘルプ・テーマ切替） -->
+        <div class="header-utils">
+          <button type="button" class="header-btn" data-open-help aria-label="ポータルの使い方を開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
+            <span>使い方</span>
+          </button>
+          <button type="button" class="header-btn" data-theme-toggle>
+            <span class="material-symbols-rounded ms-icon" data-theme-icon aria-hidden="true">brightness_auto</span>
+            <span data-theme-label>自動</span>
           </button>
         </div>
       </div>
 
       <!-- 分野タブ切り替えエリア（1行横スクロール・ヘッダー内固定） -->
-      <nav aria-label="分野フィルター" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+      <nav aria-label="分野フィルター" class="mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-slate-800/80">
         <div
           id="field-tabs"
           role="tablist"
@@ -158,10 +153,8 @@
         id="empty-state"
         class="hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 sm:p-14 text-center shadow-sm"
       >
-        <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-4">
-          <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0010.6 10.6z" />
-          </svg>
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-4" aria-hidden="true">
+          <span class="material-symbols-rounded text-[30px]">search_off</span>
         </div>
         <h2 class="text-base sm:text-lg font-semibold text-slate-800 dark:text-slate-100">
           条件に一致する学習アプリが見つかりませんでした
@@ -187,6 +180,52 @@
       <p>A 材料と加工 ／ B 生物育成 ／ C エネルギー変換 ／ D 情報の技術</p>
     </div>
   </footer>
+
+  <!-- ==================== 共通ヘルプモーダル ==================== -->
+  <div class="common-modal-backdrop" id="commonHelpModal" role="dialog" aria-modal="true" aria-labelledby="commonHelpTitle" aria-hidden="true">
+    <div class="common-modal">
+      <div class="common-modal-header">
+        <h2 class="common-modal-title" id="commonHelpTitle">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
+          <span>ポータルの使い方</span>
+        </h2>
+        <button type="button" class="common-modal-close" data-close-help aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="common-modal-body">
+        <p class="common-guide-lead">
+          中学校「技術・家庭科（技術分野）」の授業や自主学習で使える、体験・検証型のデジタル教材をまとめています。
+        </p>
+        <div class="common-guide-list">
+          <div class="common-guide-item">
+            <div class="common-guide-item-title">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">filter_list</span>
+              <span>1. 技術分野タブで絞り込む</span>
+            </div>
+            上部のタブから「A 材料と加工」「B 生物育成」「C エネルギー変換」「D 情報の技術」を選んで教材を切り替えられます。
+          </div>
+          <div class="common-guide-item">
+            <div class="common-guide-item-title">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+              <span>2. キーワードで探す</span>
+            </div>
+            検索欄に「製図」「歯車」「パスワード」などの言葉を入れると、タイトルや単元名・説明文から該当する教材をすぐに見つけられます。
+          </div>
+          <div class="common-guide-item">
+            <div class="common-guide-item-title">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">contrast</span>
+              <span>3. ライト／ダーク表示を切り替える</span>
+            </div>
+            右上のテーマ切替ボタンで「自動（端末設定に連動）／ライト／ダーク」を変更できます。選んだテーマは各学習アプリにも自動で引き継がれます。
+          </div>
+        </div>
+      </div>
+      <div class="common-modal-footer">
+        <button type="button" class="common-btn-primary" data-close-help>閉じる</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== JavaScript（データ管理・描画ロジック） ==================== -->
   <script>
@@ -234,8 +273,7 @@
           'bg-gradient-to-b from-amber-50/35 via-white to-white dark:from-amber-950/20 dark:via-slate-900 dark:to-slate-900',
         cardBodyPatternColor: 'text-amber-700/[0.06] dark:text-amber-400/[0.07]',
         defaultIcon: 'carpenter',
-        // 定規・工作モチーフのSVG
-        iconSvg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>`,
+        badgeIcon: 'carpenter',
       },
       'B 生物育成': {
         label: 'B 生物育成',
@@ -263,8 +301,7 @@
           'bg-gradient-to-b from-emerald-50/35 via-white to-white dark:from-emerald-950/20 dark:via-slate-900 dark:to-slate-900',
         cardBodyPatternColor: 'text-emerald-700/[0.09] dark:text-emerald-400/[0.09]',
         defaultIcon: 'eco',
-        // 葉・植物モチーフのSVG
-        iconSvg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21V9m0 0C12 5 8 3 4 4c0 4 2 8 8 5zm0 0c0-4 4-6 8-5 0 4-2 8-8 5z" /></svg>`,
+        badgeIcon: 'eco',
       },
       'C エネルギー変換': {
         label: 'C エネルギー変換',
@@ -292,8 +329,7 @@
           'bg-gradient-to-b from-sky-50/35 via-white to-white dark:from-sky-950/20 dark:via-slate-900 dark:to-slate-900',
         cardBodyPatternColor: 'text-sky-700/[0.06] dark:text-sky-400/[0.07]',
         defaultIcon: 'bolt',
-        // 電気・エネルギーモチーフのSVG
-        iconSvg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>`,
+        badgeIcon: 'bolt',
       },
       'D 情報の技術': {
         label: 'D 情報の技術',
@@ -321,31 +357,9 @@
           'bg-gradient-to-b from-indigo-50/35 via-white to-white dark:from-indigo-950/20 dark:via-slate-900 dark:to-slate-900',
         cardBodyPatternColor: 'text-indigo-700/[0.09] dark:text-indigo-400/[0.09]',
         defaultIcon: 'code',
-        // プログラム・情報モチーフのSVG
-        iconSvg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>`,
+        badgeIcon: 'code',
       },
     };
-
-    // テーマモードの定義（自動 → ライト → ダーク の順で切り替え）
-    const THEME_MODES = ['system', 'light', 'dark'];
-    const THEME_CONFIG = {
-      system: {
-        label: '自動',
-        ariaLabel: '表示テーマを切り替え（現在：端末に合わせる）',
-        iconSvg: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>`,
-      },
-      light: {
-        label: 'ライト',
-        ariaLabel: '表示テーマを切り替え（現在：ライトモード）',
-        iconSvg: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>`,
-      },
-      dark: {
-        label: 'ダーク',
-        ariaLabel: '表示テーマを切り替え（現在：ダークモード）',
-        iconSvg: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>`,
-      },
-    };
-    const THEME_STORAGE_KEY = 'tech-portal-theme-mode';
 
     // タブの表示順序
     const TAB_ORDER = [
@@ -443,81 +457,19 @@
     const state = {
       selectedField: 'すべて',
       searchQuery: '',
-      themeMode: 'system', // 'system' | 'light' | 'dark'
     };
 
     // DOM要素の参照を取得
     const elements = {
       fieldTabs: document.getElementById('field-tabs'),
       searchInput: document.getElementById('search-input'),
-      clearSearchBtn: document.getElementById('clear-search-btn'),
-      themeToggleBtn: document.getElementById('theme-toggle-btn'),
-      themeToggleIcon: document.getElementById('theme-toggle-icon'),
-      themeToggleLabel: document.getElementById('theme-toggle-label'),
+      resetSearchBtn: document.getElementById('reset-search-btn'),
       resultCount: document.getElementById('result-count'),
       resetInlineBtn: document.getElementById('reset-filters-inline'),
       resetEmptyBtn: document.getElementById('reset-filters-empty'),
       appGrid: document.getElementById('app-grid'),
       emptyState: document.getElementById('empty-state'),
     };
-
-    // OSのダークモード設定を監視するメディアクエリ
-    const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
-
-    /**
-     * =========================================================================
-     * 3.5. テーマ管理ロジック（自動 / ライト / ダーク）
-     * =========================================================================
-     */
-
-    /**
-     * 保存済みのテーマ設定を読み込む（未保存・エラー時は 'system'）
-     * @returns {'system'|'light'|'dark'}
-     */
-    function loadSavedThemeMode() {
-      try {
-        const saved = localStorage.getItem(THEME_STORAGE_KEY);
-        if (THEME_MODES.includes(saved)) {
-          return saved;
-        }
-      } catch (e) {
-        // プライベートブラウズ等でストレージ利用不可の場合は無視
-      }
-      return 'system';
-    }
-
-    /**
-     * 現在の themeMode に応じて html 要素へ dark クラスを適用し、ボタン表示を更新する
-     */
-    function applyTheme() {
-      const shouldBeDark =
-        state.themeMode === 'dark' ||
-        (state.themeMode === 'system' && systemDarkMedia.matches);
-
-      document.documentElement.classList.toggle('dark', shouldBeDark);
-
-      const themeMeta = THEME_CONFIG[state.themeMode] || THEME_CONFIG.system;
-      elements.themeToggleIcon.innerHTML = themeMeta.iconSvg;
-      elements.themeToggleLabel.textContent = themeMeta.label;
-      elements.themeToggleBtn.setAttribute('aria-label', themeMeta.ariaLabel);
-    }
-
-    /**
-     * テーマを 自動 → ライト → ダーク の順に切り替える
-     */
-    function cycleThemeMode() {
-      const currentIndex = THEME_MODES.indexOf(state.themeMode);
-      const nextIndex = (currentIndex + 1) % THEME_MODES.length;
-      state.themeMode = THEME_MODES[nextIndex];
-
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, state.themeMode);
-      } catch (e) {
-        // ストレージ書き込み不可環境でもそのまま動作させる
-      }
-
-      applyTheme();
-    }
 
     /**
      * =========================================================================
@@ -638,7 +590,7 @@
       return (
         /^https?:\/\//i.test(trimmed) ||
         /^data:image\//i.test(trimmed) ||
-        /^(\/|\.\/|\.\.\/)/.test(trimmed) ||
+        /^(\.\/|\.\.\/)/.test(trimmed) ||
         !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)
       );
     }
@@ -752,7 +704,7 @@
         card.className =
           'group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-300/90 dark:hover:border-slate-700 transition-all duration-200 flex flex-col h-full overflow-hidden';
 
-        // 任意のサムネイル画像（読み込み失敗時は自動的に背面の絵文字カバーへフォールバック）
+        // 任意のサムネイル画像（読み込み失敗時は自動的に背面のアイコンカバーへフォールバック）
         const thumbnailImgMarkup = imageSrc
           ? `<img
                src="${escapeHtml(imageSrc)}"
@@ -780,9 +732,7 @@
                  aria-controls="${descId}"
                >
                  <span class="desc-toggle-label">説明を見る</span>
-                 <svg class="desc-toggle-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                 </svg>
+                 <span class="desc-toggle-chevron material-symbols-rounded text-[16px] transition-transform duration-200" aria-hidden="true">expand_more</span>
                </button>
                <p id="${descId}" class="hidden md:block text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-1 md:mt-0">
                  ${escapeHtml(app.description.trim())}
@@ -819,7 +769,7 @@
               <!-- バッジ行（分野バッジ ＋ 任意の単元タグ） -->
               <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${config.badgeClass}">
-                  ${config.iconSvg}
+                  <span class="material-symbols-rounded text-[14px]" aria-hidden="true">${escapeHtml(config.badgeIcon || config.defaultIcon || 'apps')}</span>
                   <span>${escapeHtml(app.field)}</span>
                 </span>
                 ${unitTagMarkup}
@@ -837,14 +787,10 @@
               <div class="mt-auto pt-3 border-t border-slate-200/60 dark:border-slate-800/80">
                 <a
                   href="${escapeHtml(app.url)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   class="w-full min-h-[42px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white/85 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors duration-150 ${config.buttonHover} focus:outline-none focus:ring-2 focus:ring-slate-400/50"
                 >
                   <span>アプリを開く</span>
-                  <svg class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
+                  <span class="material-symbols-rounded text-[18px] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
                 </a>
               </div>
             </div>
@@ -881,13 +827,13 @@
     }
 
     /**
-     * 検索クリアボタンの表示状態を更新する
+     * 検索消去ボタンの表示状態を更新する
      */
-    function updateClearSearchButton() {
+    function updateResetSearchButton() {
       if (state.searchQuery.length > 0) {
-        elements.clearSearchBtn.classList.remove('hidden');
+        elements.resetSearchBtn.classList.remove('hidden');
       } else {
-        elements.clearSearchBtn.classList.add('hidden');
+        elements.resetSearchBtn.classList.add('hidden');
       }
     }
 
@@ -898,7 +844,7 @@
       try {
         renderTabs();
         renderAppGrid();
-        updateClearSearchButton();
+        updateResetSearchButton();
       } catch (error) {
         console.error('ポータルの描画中にエラーが発生しました:', error);
       }
@@ -921,30 +867,20 @@
      */
     function init() {
       try {
-        // テーマの初期化とOS設定変更のリアルタイム追従
-        state.themeMode = loadSavedThemeMode();
-        applyTheme();
-        elements.themeToggleBtn.addEventListener('click', cycleThemeMode);
-        systemDarkMedia.addEventListener('change', () => {
-          if (state.themeMode === 'system') {
-            applyTheme();
-          }
-        });
-
         // リアルタイムキーワード検索
         elements.searchInput.addEventListener('input', (event) => {
           state.searchQuery = event.target.value;
           renderAppGrid();
-          updateClearSearchButton();
+          updateResetSearchButton();
         });
 
-        // 検索ボックス内のクリアボタン
-        elements.clearSearchBtn.addEventListener('click', () => {
+        // 検索ボックス内の消去ボタン
+        elements.resetSearchBtn.addEventListener('click', () => {
           state.searchQuery = '';
           elements.searchInput.value = '';
           elements.searchInput.focus();
           renderAppGrid();
-          updateClearSearchButton();
+          updateResetSearchButton();
         });
 
         // 絞り込み解除ボタン（ステータスバー＆エンプティステート）

@@ -1,0 +1,608 @@
+/* ==========================================================================
+   中学校技術科 学習ポータル＆シミュレーター群 共通スタイルシート
+   - デジタル庁デザインシステムを参考にした高視認性・高コントラスト設計
+   - OS連動＋手動切替のライト／ダークモード（html.dark）
+   - 共通ヘッダー（左：戻る＋タイトル / 中央〜右：.header-app-menu / 右端：.header-utils）
+   - 共通ヘルプモーダル
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --bg-color: #f4f7fb;
+  --surface-color: #ffffff;
+  --surface-sub-color: #edf2f8;
+  --text-color: #1a1a1c;
+  --text-sub-color: #3f4b5b;
+  --text-muted-color: #5b6778;
+  --border-color: #cbd5e1;
+  --border-strong-color: #94a3b8;
+
+  --accent-color: #0052cc;
+  --accent-hover-color: #003d99;
+  --accent-soft-color: #e6f0ff;
+  --accent-text-color: #003d99;
+
+  --success-color: #15803d;
+  --success-soft-color: #dcfce7;
+  --warning-color: #b45309;
+  --warning-soft-color: #fef3c7;
+  --danger-color: #c81e1e;
+  --danger-soft-color: #fee2e2;
+
+  --focus-ring-color: #d97706;
+  --header-bg: rgba(255, 255, 255, 0.96);
+  --header-border: rgba(203, 213, 225, 0.9);
+  --modal-backdrop: rgba(15, 23, 42, 0.6);
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 18px 38px rgba(15, 23, 42, 0.18);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --font-sans: "Noto Sans JP", "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "Consolas", "Monaco", "Courier New", monospace;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-color: #0b1120;
+  --surface-color: #162032;
+  --surface-sub-color: #1e293b;
+  --text-color: #f1f5f9;
+  --text-sub-color: #cbd5e1;
+  --text-muted-color: #94a3b8;
+  --border-color: #334155;
+  --border-strong-color: #475569;
+
+  --accent-color: #60a5fa;
+  --accent-hover-color: #93c5fd;
+  --accent-soft-color: rgba(59, 130, 246, 0.22);
+  --accent-text-color: #93c5fd;
+
+  --success-color: #4ade80;
+  --success-soft-color: rgba(34, 197, 94, 0.2);
+  --warning-color: #fbbf24;
+  --warning-soft-color: rgba(245, 158, 11, 0.2);
+  --danger-color: #f87171;
+  --danger-soft-color: rgba(239, 68, 68, 0.22);
+
+  --focus-ring-color: #fbbf24;
+  --header-bg: rgba(15, 23, 42, 0.95);
+  --header-border: rgba(51, 65, 85, 0.9);
+  --modal-backdrop: rgba(2, 6, 23, 0.75);
+
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+   Google Material Symbols 共通スタイル
+   ========================================================================== */
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.ms-icon {
+  font-size: 1.25em;
+  vertical-align: -0.18em;
+}
+
+.ms-icon-lg {
+  font-size: 1.65rem;
+}
+
+/* ==========================================================================
+   フォーカス視認性（アクセシビリティ配慮）
+   ========================================================================== */
+.site-header a:focus-visible,
+.site-header button:focus-visible,
+.site-header input:focus-visible,
+.common-modal button:focus-visible,
+.common-modal a:focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   共通ヘッダー構造
+   - 左領域（.header-left）：ポータルへ戻るリンク ＋ アプリタイトル
+   - 中央〜右領域（.header-app-menu）：アプリ固有メニュー枠
+   - 右端領域（.header-utils）：ヘルプ・テーマ切替（将来「学習記録」追加余白あり）
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text-color);
+  font-family: var(--font-sans);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.site-header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 16px;
+}
+
+.site-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+/* 左領域 */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.header-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-sub-color);
+  color: var(--text-color);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.header-back-link:hover {
+  border-color: var(--accent-color);
+  background: var(--accent-soft-color);
+  color: var(--accent-text-color);
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.header-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-color);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+html.dark .header-brand-icon {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.header-title-block {
+  min-width: 0;
+}
+
+.site-header .header-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-color);
+  letter-spacing: -0.01em;
+}
+
+.site-header .header-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted-color);
+  line-height: 1.3;
+}
+
+/* 中央〜右領域：アプリ固有メニュー枠 */
+.header-app-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.header-app-menu:empty {
+  display: none;
+}
+
+/* 右端領域：共通ユーティリティ枠（将来「学習記録」ボタンを1つ追加できる余白・拡張性を確保） */
+.header-utils {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-left: 12px;
+  margin-left: 4px;
+  border-left: 1px solid var(--border-color);
+  min-width: fit-content;
+}
+
+/* 共通ヘッダーボタン */
+.header-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-color);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+
+.header-btn:hover {
+  border-color: var(--accent-color);
+  background: var(--accent-soft-color);
+  color: var(--accent-text-color);
+}
+
+.header-btn:active {
+  transform: scale(0.98);
+}
+
+.header-btn-accent {
+  background: var(--accent-soft-color);
+  border-color: var(--accent-color);
+  color: var(--accent-text-color);
+}
+
+/* ==========================================================================
+   共通ヘルプモーダル
+   ========================================================================== */
+body.common-modal-open {
+  overflow: hidden;
+}
+
+.common-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  padding: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.common-modal-backdrop.is-open {
+  display: flex;
+}
+
+.common-modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-color);
+  color: var(--text-color);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+.common-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--surface-sub-color);
+}
+
+.common-modal-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.common-modal-close {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-sub-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.common-modal-close:hover {
+  background: var(--accent-soft-color);
+  color: var(--accent-text-color);
+  border-color: var(--accent-color);
+}
+
+.common-modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-sub-color);
+}
+
+.common-guide-lead {
+  margin: 0 0 14px;
+  color: var(--text-color);
+}
+
+.common-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.common-guide-item {
+  background: var(--surface-sub-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-color);
+}
+
+.common-guide-item-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  color: var(--text-color);
+}
+
+.common-guide-notice {
+  border-left: 4px solid var(--warning-color);
+  background: var(--warning-soft-color);
+}
+
+.common-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-color);
+  background: var(--surface-sub-color);
+}
+
+.common-btn-primary {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--accent-color);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.08s ease;
+}
+
+html.dark .common-btn-primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.common-btn-primary:hover {
+  background: var(--accent-hover-color);
+}
+
+html.dark .common-btn-primary:hover {
+  background: #3b82f6;
+}
+
+.common-btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   レスポンシブ調整（PC中幅・タブレット・スマートフォン）
+   - 十分な幅がない場合は、1行目に「ポータルへ」「ヘルプ」「テーマ切替」を並べ、
+     2行目に横幅いっぱいでアプリ名・説明、3行目にアプリ固有メニューを配置する
+   ========================================================================== */
+@media (max-width: 1120px) {
+  .site-header-row:has(.header-back-link) .header-utils {
+    border-left: none;
+    padding-left: 0;
+    margin-left: auto;
+  }
+
+  .site-header-row:has(.header-back-link) .header-app-menu {
+    order: 4;
+    flex: 1 0 100%;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+@media (max-width: 1023px) {
+  .header-utils {
+    border-left: none;
+    padding-left: 0;
+    margin-left: auto;
+  }
+
+  .header-app-menu {
+    order: 4;
+    flex: 1 0 100%;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+/* アプリページ（戻るボタンあり）：中幅〜スマホでは1行目にナビ・共通ボタン、2行目にタイトル */
+@media (max-width: 860px) {
+  .site-header-row:has(.header-back-link) .header-left {
+    display: contents;
+  }
+
+  .site-header-row:has(.header-back-link) .header-back-link {
+    order: 1;
+  }
+
+  .site-header-row:has(.header-back-link) .header-utils {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .site-header-row:has(.header-back-link) .header-brand {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+/* ポータルなど戻るボタンなしページ：スマホ幅では1行目に共通ボタン、2行目にタイトル */
+@media (max-width: 640px) {
+  .site-header-row:not(:has(.header-back-link)) .header-left {
+    display: contents;
+  }
+
+  .site-header-row:not(:has(.header-back-link)) .header-utils {
+    order: 1;
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+
+  .site-header-row:not(:has(.header-back-link)) .header-brand {
+    order: 2;
+    flex: 1 0 100%;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .site-header-row:not(:has(.header-back-link)) .header-app-menu {
+    order: 3;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-header-inner {
+    padding: 8px 12px;
+  }
+
+  .site-header-row {
+    gap: 8px 10px;
+  }
+
+  .header-utils {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .header-back-link,
+  .header-btn {
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+
+  .header-back-text-long {
+    display: none;
+  }
+
+  .site-header .header-title {
+    font-size: 0.98rem;
+  }
+
+  .site-header .header-subtitle {
+    font-size: 0.72rem;
+  }
+
+  .header-brand-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .common-modal-header,
+  .common-modal-body,
+  .common-modal-footer {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
