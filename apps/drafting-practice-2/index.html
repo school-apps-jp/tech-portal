@@ -2,11 +2,18 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>3Dブロック立体復元クラフト＆空間認識バトル（第三角法・製図学習）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>3Dブロック立体復元ラボ（三面図の読み取り演習）｜中学校 技術科 製図教材</title>
+  <meta name="description" content="中学校「技術・家庭科（技術分野）」A 材料と加工の技術（製図の応用・空間把握）向け立体復元演習ツール。第三角法の三面図を読み取り、3D空間に立体を復元して確認できます。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/common.css" />
+  <script src="../../shared/common.js"></script>
   <style>
     /* ==========================================================================
-       1. CSS変数・テーマ定義（自動 / ライト / ダーク）
+       1. CSS変数・テーマ定義（共通テーマ html.dark 連動）
        ========================================================================== */
     :root {
       --bg-app: #f1f5f9;
@@ -38,7 +45,7 @@
       --radius-lg: 16px;
     }
 
-    html[data-theme="dark"] {
+    html.dark {
       --bg-app: #0b1120;
       --bg-surface: #1e293b;
       --bg-surface-2: #0f172a;
@@ -65,6 +72,11 @@
       --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
 
+    .site-header {
+      --border-color: var(--header-border);
+      flex-shrink: 0;
+    }
+
     /* ==========================================================================
        2. リセット＆ベースレイアウト
        ========================================================================== */
@@ -77,15 +89,21 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
       background-color: var(--bg-app);
       color: var(--text-main);
-      overflow-x: hidden;
+      overflow-x: clip;
       line-height: 1.45;
     }
 
-    button {
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell button,
+    .modal-backdrop button {
       font-family: inherit;
       cursor: pointer;
       border: 1px solid var(--border-color);
@@ -96,85 +114,30 @@
       user-select: none;
     }
 
-    button:active {
+    .app-shell button:active,
+    .modal-backdrop button:active {
       transform: scale(0.97);
     }
 
-    button:disabled {
+    .app-shell button:disabled,
+    .modal-backdrop button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
       transform: none;
     }
 
     /* ==========================================================================
-       3. アプリシェル＆ヘッダー
+       3. アプリシェル＆下部ツールバー
        ========================================================================== */
     .app-shell {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      min-height: 100dvh;
+      width: 100%;
       max-width: 1440px;
       margin: 0 auto;
     }
 
-    .app-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: nowrap;
-      gap: 8px;
-      padding: 8px 12px;
-      background-color: var(--bg-surface);
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .app-title-wrap {
-      min-width: 0;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .app-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .title-short {
-      display: none;
-    }
-
-    .app-subtitle {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-help {
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      background-color: var(--primary-soft);
-      color: var(--primary-text);
-      border-color: var(--primary);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
     /* 操作ツールバー（下部ドック：中学1年生にも分かりやすい2段構成） */
     .tool-dock {
       display: flex;
@@ -196,14 +159,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 8px 11px;
-      font-size: 12.5px;
+      gap: 5px;
+      padding: 8px 12px;
+      font-size: 13px;
       font-weight: 800;
       border-radius: var(--radius-md);
       border: 2px solid var(--border-color);
       background-color: var(--bg-surface-2);
-      min-height: 40px;
+      min-height: 42px;
     }
 
     .tool-btn.active {
@@ -240,45 +203,8 @@
       display: none;
     }
 
-    .theme-switcher {
-      display: inline-flex;
-      flex-shrink: 0;
-      background-color: var(--bg-surface-2);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .theme-btn {
-      border: none;
-      background: transparent;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-sub);
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .theme-btn {
-      border: none;
-      background: transparent;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-sub);
-      border-radius: 6px;
-    }
-
-    .theme-btn.active {
-      background-color: var(--primary);
-      color: #ffffff;
-      box-shadow: var(--shadow-sm);
-    }
-
     /* ==========================================================================
-       4. 上部モード切替バー（練習モード / 挑戦モード）
+       4. 上部モード切替バー（練習モード / スピード演習モード）
        ========================================================================== */
     .mode-nav-bar {
       display: flex;
@@ -304,6 +230,7 @@
       border: none;
       background: transparent;
       padding: 7px 14px;
+      min-height: 40px;
       font-size: 13px;
       font-weight: 700;
       color: var(--text-sub);
@@ -341,6 +268,7 @@
 
     .btn-reset-records {
       padding: 5px 10px;
+      min-height: 36px;
       font-size: 12px;
       font-weight: 600;
       color: var(--danger);
@@ -354,7 +282,7 @@
     }
 
     /* ==========================================================================
-       5. 練習問題セレクタ＆バトルHUDバー
+       5. 練習問題セレクタ＆演習HUDバー
        ========================================================================== */
     .sub-bar {
       padding: 8px 12px;
@@ -374,6 +302,7 @@
     .prob-chip {
       flex-shrink: 0;
       padding: 6px 11px;
+      min-height: 36px;
       font-size: 12px;
       font-weight: 700;
       border-radius: 999px;
@@ -389,18 +318,18 @@
       border-color: var(--primary);
     }
 
-    .prob-chip.cleared {
+    .prob-chip.solved {
       border-color: var(--success-border);
       background-color: var(--success-bg);
       color: var(--text-main);
     }
 
-    .prob-chip.active.cleared {
+    .prob-chip.active.solved {
       background-color: var(--success);
       color: #ffffff;
     }
 
-    .level-badge {
+    .tier-badge {
       font-size: 10px;
       padding: 1px 5px;
       border-radius: 4px;
@@ -435,7 +364,11 @@
     }
 
     .btn-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       padding: 5px 10px;
+      min-height: 36px;
       font-size: 12px;
       font-weight: 700;
       background-color: var(--warning-bg);
@@ -452,13 +385,16 @@
       font-size: 12.5px;
       font-weight: 600;
       display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .hint-banner.visible {
-      display: block;
+      display: flex;
     }
 
-    /* 鑑賞モードバナー */
+    /* 観察モードバナー */
     .inspect-banner {
       display: none;
       align-items: center;
@@ -478,8 +414,14 @@
       display: flex;
     }
 
-    /* バトルHUD */
-    .battle-hud {
+    .inspect-banner-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 演習HUD */
+    .drill-hud {
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -487,11 +429,11 @@
       gap: 8px;
     }
 
-    .battle-hud.visible {
+    .drill-hud.visible {
       display: flex;
     }
 
-    .battle-hud-group {
+    .drill-hud-group {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -499,6 +441,9 @@
     }
 
     .hud-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       padding: 4px 10px;
       border-radius: var(--radius-sm);
       background-color: var(--bg-surface-2);
@@ -521,7 +466,7 @@
       gap: 10px;
       padding: 10px 12px;
       /* PC・タブレット横置き（900px以上）：左に三面図上下2段、右に大きく3Dクラフト */
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 360px minmax(0, 1fr);
       grid-template-rows: 1fr;
       align-items: stretch;
     }
@@ -535,6 +480,7 @@
 
     .ortho-card {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       background-color: var(--bg-surface);
@@ -555,16 +501,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 4px 6px;
       margin-bottom: 6px;
     }
 
     .ortho-card-title {
       font-size: 13px;
       font-weight: 800;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .match-pills {
@@ -575,6 +522,9 @@
     }
 
     .view-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
       font-size: 11px;
       font-weight: 800;
       padding: 2px 6px;
@@ -599,6 +549,7 @@
       border-radius: var(--radius-sm);
       overflow: hidden;
       background-color: var(--bg-surface-2);
+      cursor: pointer;
     }
 
     .canvas-box canvas {
@@ -650,7 +601,12 @@
     }
 
     .btn-cam {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       padding: 5px 10px;
+      min-height: 36px;
       font-size: 12px;
       font-weight: 700;
       background-color: var(--bg-surface-2);
@@ -665,6 +621,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      max-width: 100%;
       padding: 4px 10px;
       border-radius: 999px;
       background-color: var(--primary-soft);
@@ -714,27 +671,27 @@
       pointer-events: none;
     }
 
-    /* 4択問題パネル（空間認識ミックスバトルの偶数問：上の3D回転立体を見せるため独立表示） */
-    #main-workspace.quiz-mode {
+    /* 4択問題パネル（空間把握ミックス演習の偶数問：上の3D回転立体を見せるため独立表示） */
+    #main-workspace.choice-mode {
       grid-template-columns: 1fr;
       grid-template-rows: 1fr;
       padding-bottom: 12px;
     }
 
-    #main-workspace.quiz-mode .ortho-column,
-    #main-workspace.quiz-mode .craft-top-bar,
-    #main-workspace.quiz-mode .tool-dock,
-    #main-workspace.quiz-mode #craft-guide-text {
+    #main-workspace.choice-mode .ortho-column,
+    #main-workspace.choice-mode .craft-top-bar,
+    #main-workspace.choice-mode .tool-dock,
+    #main-workspace.choice-mode #craft-guide-text {
       display: none !important;
     }
 
-    #main-workspace.quiz-mode .craft-canvas-wrap {
+    #main-workspace.choice-mode .craft-canvas-wrap {
       min-height: 210px;
       max-height: 260px;
       flex: 0 0 auto;
     }
 
-    .quiz-overlay {
+    .choice-overlay {
       background-color: var(--bg-surface);
       display: none;
       flex-direction: column;
@@ -742,11 +699,11 @@
       flex: 1;
     }
 
-    .quiz-overlay.visible {
+    .choice-overlay.visible {
       display: flex;
     }
 
-    .quiz-prompt {
+    .choice-prompt {
       font-size: 15px;
       font-weight: 800;
       margin-bottom: 10px;
@@ -754,14 +711,14 @@
       color: var(--primary);
     }
 
-    .quiz-grid {
+    .choice-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       flex: 1;
     }
 
-    .quiz-choice-card {
+    .choice-card {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -770,70 +727,30 @@
       border: 2px solid var(--border-color);
       border-radius: var(--radius-md);
       background-color: var(--bg-surface-2);
+      min-width: 0;
     }
 
-    .quiz-choice-card:hover {
+    .choice-card:hover {
       border-color: var(--primary);
       background-color: var(--primary-soft);
     }
 
-    .quiz-choice-label {
+    .choice-card-label {
       font-size: 13px;
       font-weight: 800;
       margin-bottom: 4px;
     }
 
-    .quiz-choice-canvas {
+    .choice-card-canvas {
       width: 100%;
       height: 115px;
       display: block;
     }
 
-    /* 操作ツールバー（下部ドック） */
-    .tool-dock {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding-top: 4px;
-    }
-
-    .tool-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 9px 13px;
-      font-size: 13px;
-      font-weight: 800;
-      border-radius: var(--radius-md);
-      border: 2px solid var(--border-color);
-      background-color: var(--bg-surface-2);
-      min-height: 42px;
-    }
-
-    .tool-btn.active {
-      background-color: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .tool-btn.danger-tool.active {
-      background-color: var(--danger);
-      border-color: var(--danger);
-      color: #ffffff;
-    }
-
-    .tool-btn.wedge-tool {
-      border-color: var(--accent);
-    }
-
     /* ==========================================================================
-       7. 挑戦モード：スタートメニュー＆結果・復習パネル
+       7. スピード演習モード：スタートメニュー＆結果・復習パネル
        ========================================================================== */
-    .battle-lobby {
+    .drill-lobby {
       display: none;
       max-width: 960px;
       margin: 14px auto;
@@ -841,18 +758,18 @@
       width: 100%;
     }
 
-    .battle-lobby.visible {
+    .drill-lobby.visible {
       display: block;
     }
 
-    .battle-cards {
+    .drill-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
       margin-bottom: 16px;
     }
 
-    .battle-mode-card {
+    .drill-mode-card {
       background-color: var(--bg-surface);
       border: 2px solid var(--border-color);
       border-radius: var(--radius-lg);
@@ -864,21 +781,25 @@
       gap: 12px;
     }
 
-    .battle-mode-card h3 {
+    .drill-mode-card h3 {
       margin: 0 0 6px;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .battle-mode-card p {
+    .drill-mode-card p {
       margin: 0;
       font-size: 13px;
       color: var(--text-sub);
     }
 
-    .btn-start-battle {
+    .btn-start-drill {
       width: 100%;
       padding: 11px 16px;
+      min-height: 44px;
       font-size: 14px;
       font-weight: 800;
       background-color: var(--primary);
@@ -887,7 +808,7 @@
       border-radius: var(--radius-md);
     }
 
-    .btn-start-battle:hover {
+    .btn-start-drill:hover {
       background-color: var(--primary-hover);
     }
 
@@ -897,6 +818,15 @@
       border-radius: var(--radius-lg);
       padding: 16px;
       box-shadow: var(--shadow-sm);
+    }
+
+    .records-heading {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .records-grid {
@@ -928,6 +858,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       padding: 7px 10px;
       border-radius: var(--radius-sm);
@@ -937,7 +868,7 @@
     }
 
     /* ==========================================================================
-       8. モーダル共通スタイル（alert / confirm 不使用）
+       8. アプリ固有モーダルスタイル（alert / confirm 不使用）
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -981,36 +912,21 @@
       margin: 0;
       font-size: 17px;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .btn-close-modal {
-      padding: 4px 10px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .help-step {
-      display: flex;
-      gap: 10px;
-      padding: 10px;
-      border-radius: var(--radius-md);
-      background-color: var(--bg-surface-2);
-      border: 1px solid var(--border-color);
-      margin-bottom: 10px;
-    }
-
-    .help-step-num {
-      flex-shrink: 0;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background-color: var(--primary);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 14px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
     .modal-footer {
@@ -1025,7 +941,12 @@
     }
 
     .btn-primary-lg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       padding: 10px 20px;
+      min-height: 42px;
       font-size: 14px;
       font-weight: 800;
       background-color: var(--primary);
@@ -1035,7 +956,12 @@
     }
 
     .btn-danger-lg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       padding: 10px 18px;
+      min-height: 42px;
       font-size: 14px;
       font-weight: 800;
       background-color: var(--danger);
@@ -1056,6 +982,7 @@
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #ffffff;
       box-shadow: var(--shadow-md);
+      flex-shrink: 0;
     }
 
     .review-canvas-box {
@@ -1075,12 +1002,24 @@
       touch-action: none;
     }
 
+    .help-footer-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--text-sub-color);
+      cursor: pointer;
+      margin-right: auto;
+    }
+
     /* トースト通知 */
     .toast-msg {
       position: fixed;
-      top: 62px;
+      top: 76px;
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
+      max-width: calc(100vw - 24px);
+      text-align: center;
       padding: 8px 16px;
       border-radius: 999px;
       background-color: #0f172a;
@@ -1100,9 +1039,9 @@
     }
 
     /* ==========================================================================
-       9. タブレット縦置き（600px〜899px）
+       9. タブレット縦置き・中幅（601px〜899px）
        ========================================================================== */
-    @media (max-width: 899px) and (min-width: 600px) {
+    @media (max-width: 899px) and (min-width: 601px) {
       .workspace {
         grid-template-columns: 1fr;
         grid-template-rows: auto 1fr;
@@ -1121,36 +1060,41 @@
       }
     }
 
+    @media (max-width: 860px) {
+      .toast-msg {
+        top: 112px;
+      }
+    }
+
     /* ==========================================================================
-       10. スマートフォン縦画面（599px以下）
+       10. スマートフォン縦画面（600px以下）
        ========================================================================== */
-    @media (max-width: 599px) {
-      .app-header {
-        padding: 6px 8px;
+    @media (max-width: 600px) {
+      .mode-nav-bar {
+        padding: 8px 10px;
         gap: 6px;
       }
 
-      .title-full, .app-subtitle {
-        display: none;
+      .mode-tabs {
+        width: 100%;
       }
 
-      .title-short {
-        display: inline;
-        font-size: 13.5px;
-      }
-
-      .header-right {
+      .mode-tab {
+        flex: 1 1 0;
+        justify-content: center;
+        padding: 7px 8px;
+        font-size: 12px;
         gap: 4px;
       }
 
-      .theme-btn {
-        padding: 4px 5px;
-        font-size: 11px;
+      .status-strip {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
       }
 
-      .btn-help {
-        padding: 4px 7px;
-        font-size: 11px;
+      .sub-bar {
+        padding: 8px 10px;
       }
 
       .workspace {
@@ -1167,12 +1111,15 @@
       }
 
       .ortho-card {
+        flex: 1 1 0;
+        min-width: 0;
         padding: 6px;
         min-height: 165px;
       }
 
       .ortho-card-title {
         font-size: 11px;
+        gap: 3px;
       }
 
       .view-badge {
@@ -1186,6 +1133,11 @@
 
       .craft-column {
         padding: 6px;
+      }
+
+      .active-block-indicator {
+        font-size: 11px;
+        padding: 4px 8px;
       }
 
       .craft-canvas-wrap {
@@ -1220,8 +1172,10 @@
 
       .tool-btn {
         flex: 1 1 0;
-        padding: 6px 4px;
-        font-size: 11.5px;
+        min-width: 0;
+        padding: 6px 3px;
+        font-size: 11px;
+        gap: 2px;
         min-height: 40px;
         white-space: nowrap;
       }
@@ -1229,34 +1183,60 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- ==================== ヘッダー ==================== -->
-    <header class="app-header">
-      <div class="app-title-wrap">
-        <h1 class="app-title">
-          <span class="title-full">3Dブロック立体復元クラフト＆空間認識バトル</span>
-          <span class="title-short">3D製図クラフト</span>
-        </h1>
-        <span class="app-subtitle">中学校 技術科・製図（第三角法による正投影図からの立体復元）</span>
-      </div>
-      <div class="header-right">
-        <div class="theme-switcher" role="group" aria-label="テーマ切替">
-          <button type="button" class="theme-btn active" data-theme-choice="auto">自動</button>
-          <button type="button" class="theme-btn" data-theme-choice="light">ライト</button>
-          <button type="button" class="theme-btn" data-theme-choice="dark">ダーク</button>
+  <!-- ==================== 全アプリ共通ヘッダー ==================== -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-header-row">
+        <!-- 左領域：ポータルへ戻る ＋ アプリタイトル -->
+        <div class="header-left">
+          <a href="../../index.html" class="header-back-link" aria-label="ポータルへ戻る">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_back</span>
+            <span>ポータルへ<span class="header-back-text-long">戻る</span></span>
+          </a>
+          <div class="header-brand">
+            <div class="header-brand-icon" aria-hidden="true">
+              <span class="material-symbols-rounded ms-icon-lg">deployed_code</span>
+            </div>
+            <div class="header-title-block">
+              <h1 class="header-title">3Dブロック立体復元ラボ（三面図の読み取り演習）</h1>
+              <p class="header-subtitle">中学校 技術科｜A 材料と加工の技術（第三角法による正投影図からの立体復元）</p>
+            </div>
+          </div>
         </div>
-        <button type="button" id="btn-open-help" class="btn-help" aria-label="使い方ヘルプを開く">？ ヘルプ</button>
-      </div>
-    </header>
 
+        <!-- 中央〜右領域：アプリ固有メニュー -->
+        <div class="header-app-menu"></div>
+
+        <!-- 右端領域：共通ユーティリティ（使い方・テーマ切替） -->
+        <div class="header-utils">
+          <button type="button" class="header-btn" data-open-help aria-label="使い方・学習ガイドを開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
+            <span>使い方</span>
+          </button>
+          <button type="button" class="header-btn" data-theme-toggle>
+            <span class="material-symbols-rounded ms-icon" data-theme-icon aria-hidden="true">brightness_auto</span>
+            <span data-theme-label>自動</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
     <!-- ==================== モード切替バー ==================== -->
     <div class="mode-nav-bar">
       <div class="mode-tabs" role="tablist">
-        <button type="button" id="tab-practice" class="mode-tab active" role="tab" aria-selected="true">🧩 練習モード（全10問）</button>
-        <button type="button" id="tab-battle" class="mode-tab" role="tab" aria-selected="false">⚡ 挑戦モード（バトル）</button>
+        <button type="button" id="tab-practice" class="mode-tab active" role="tab" aria-selected="true">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">view_in_ar</span>
+          <span>練習モード（全10問）</span>
+        </button>
+        <button type="button" id="tab-drill" class="mode-tab" role="tab" aria-selected="false">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">bolt</span>
+          <span>スピード演習モード</span>
+        </button>
       </div>
       <div class="status-strip">
-        <span class="stat-pill" id="pill-progress">練習クリア: 0 / 10</span>
+        <span class="stat-pill" id="pill-progress">練習達成: 0 / 10</span>
         <span class="stat-pill" id="pill-best">最高ランク: -</span>
         <button type="button" id="btn-open-reset" class="btn-reset-records">記録リセット</button>
       </div>
@@ -1271,68 +1251,92 @@
           <span id="prob-desc" class="problem-desc-text">（初級・立方体のみ）</span>
         </div>
         <div class="hint-buttons">
-          <button type="button" id="btn-hint-1" class="btn-hint">💡 ヒント1：目標数</button>
-          <button type="button" id="btn-hint-2" class="btn-hint">🔍 ヒント2：ズレ診断</button>
-          <button type="button" id="btn-hint-3" class="btn-hint">👻 ヒント3：3秒透視</button>
+          <button type="button" id="btn-hint-1" class="btn-hint">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">lightbulb</span>
+            <span>ヒント1：目標数</span>
+          </button>
+          <button type="button" id="btn-hint-2" class="btn-hint">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+            <span>ヒント2：ズレ診断</span>
+          </button>
+          <button type="button" id="btn-hint-3" class="btn-hint">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">visibility</span>
+            <span>ヒント3：3秒透視</span>
+          </button>
         </div>
       </div>
       <div id="hint-banner" class="hint-banner"></div>
       <div id="inspect-banner" class="inspect-banner">
-        <span>🎉 正解クリア！360度自由に回転して立体を観察できます。</span>
-        <button type="button" id="btn-next-from-inspect" class="btn-primary-lg" style="padding:6px 14px;font-size:12px;">次の問題へ ➔</button>
+        <span class="inspect-banner-msg">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">celebration</span>
+          <span>正解達成！360度自由に回転して立体を観察できます。</span>
+        </span>
+        <button type="button" id="btn-next-from-inspect" class="btn-primary-lg" style="padding:6px 14px;min-height:36px;font-size:12px;">
+          <span>次の問題へ</span>
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_forward</span>
+        </button>
       </div>
     </div>
 
-    <!-- ==================== バトルHUDサブバー ==================== -->
-    <div id="battle-subbar" class="sub-bar" style="display:none;">
-      <div id="battle-hud" class="battle-hud">
-        <div class="battle-hud-group">
-          <span class="hud-box" id="hud-rule-name">スピード復元アタック</span>
+    <!-- ==================== 演習HUDサブバー ==================== -->
+    <div id="drill-subbar" class="sub-bar" style="display:none;">
+      <div id="drill-hud" class="drill-hud">
+        <div class="drill-hud-group">
+          <span class="hud-box" id="hud-rule-name">スピード復元演習</span>
           <span class="hud-box">問題 <strong id="hud-q-num">1 / 5</strong></span>
-          <span class="hud-box">スコア <strong id="hud-score">0</strong></span>
-          <span class="hud-box">コンボ <strong id="hud-combo">×1.0</strong></span>
+          <span class="hud-box">評価点 <strong id="hud-points">0</strong></span>
+          <span class="hud-box">連続倍率 <strong id="hud-combo">×1.0</strong></span>
           <span class="hud-box">残り時間 <strong id="hud-timer">180秒</strong></span>
         </div>
-        <div class="battle-hud-group">
-          <button type="button" id="btn-battle-skip" class="btn-cam">パス（次へ）</button>
-          <button type="button" id="btn-battle-quit" class="btn-reset-records">中断</button>
+        <div class="drill-hud-group">
+          <button type="button" id="btn-drill-skip" class="btn-cam">パス（次へ）</button>
+          <button type="button" id="btn-drill-quit" class="btn-reset-records">中断</button>
         </div>
       </div>
     </div>
 
-    <!-- ==================== 挑戦モードロビー ==================== -->
-    <section id="battle-lobby" class="battle-lobby">
-      <div class="battle-cards">
-        <div class="battle-mode-card">
+    <!-- ==================== スピード演習メニュー ==================== -->
+    <section id="drill-lobby" class="drill-lobby">
+      <div class="drill-cards">
+        <div class="drill-mode-card">
           <div>
-            <h3>🔥 ルール1：スピード復元アタック（全5問）</h3>
-            <p>制限時間180秒でお題の三面図から次々と立体を復元！連続クリアでコンボ倍率アップ、最小ブロック数達成でボーナス点が入ります。</p>
+            <h3>
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">timer</span>
+              <span>コース1：スピード復元演習（全5問）</span>
+            </h3>
+            <p>制限時間180秒でお題の三面図から次々と立体を復元！連続正解で倍率アップ、最小ブロック数達成でボーナス点が入ります。</p>
           </div>
-          <button type="button" id="btn-start-speed" class="btn-start-battle">スピード復元アタックを開始</button>
+          <button type="button" id="btn-start-speed" class="btn-start-drill">スピード復元演習を開始</button>
         </div>
-        <div class="battle-mode-card">
+        <div class="drill-mode-card">
           <div>
-            <h3>⚡ ルール2：空間認識ミックスバトル（全6問）</h3>
-            <p>「間違いブロック修正（1〜2個だけズレた立体を素早く直す）」と「4択・視点スピード判定」が交互に出題されるテンポ重視バトル！</p>
+            <h3>
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">bolt</span>
+              <span>コース2：空間把握ミックス演習（全6問）</span>
+            </h3>
+            <p>「間違いブロック修正（1〜2個だけズレた立体を素早く直す）」と「4択・視点スピード判定」が交互に出題されるテンポ重視の演習！</p>
           </div>
-          <button type="button" id="btn-start-mix" class="btn-start-battle">空間認識ミックスバトルを開始</button>
+          <button type="button" id="btn-start-mix" class="btn-start-drill">空間把握ミックス演習を開始</button>
         </div>
       </div>
 
       <div class="records-panel">
-        <h3 style="margin:0 0 6px;font-size:15px;">🏆 この端末の自己ベスト＆対戦履歴</h3>
+        <h3 class="records-heading">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">emoji_events</span>
+          <span>この端末の自己ベスト＆演習履歴</span>
+        </h3>
         <div class="records-grid">
           <div class="record-box">
-            <div style="font-size:11px;color:var(--text-muted);">最高ランク / ハイスコア</div>
-            <div style="font-size:18px;font-weight:800;" id="rec-best-score">ランク - / 0 pt</div>
+            <div style="font-size:11px;color:var(--text-muted);">最高ランク / 最高評価点</div>
+            <div style="font-size:18px;font-weight:800;" id="rec-best-points">ランク - / 0 pt</div>
           </div>
           <div class="record-box">
-            <div style="font-size:11px;color:var(--text-muted);">最速クリアタイム</div>
+            <div style="font-size:11px;color:var(--text-muted);">最速達成タイム</div>
             <div style="font-size:18px;font-weight:800;" id="rec-best-time">-- 秒</div>
           </div>
         </div>
         <ul id="history-list" class="history-list">
-          <li class="history-item" style="color:var(--text-muted);">まだバトル履歴がありません。上のボタンから挑戦しよう！</li>
+          <li class="history-item" style="color:var(--text-muted);">まだ演習履歴がありません。上のボタンから始めましょう！</li>
         </ul>
       </div>
     </section>
@@ -1344,7 +1348,10 @@
         <!-- お題の三面図 -->
         <div class="ortho-card" id="card-target-ortho">
           <div class="ortho-card-header">
-            <span class="ortho-card-title">📐 お題の三面図（目標）</span>
+            <span class="ortho-card-title">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">architecture</span>
+              <span>お題の三面図（目標）</span>
+            </span>
             <span style="font-size:11px;color:var(--text-muted);">第三角法</span>
           </div>
           <div class="canvas-box" id="wrap-target-ortho" title="タップで拡大表示">
@@ -1356,7 +1363,10 @@
         <!-- 自分のリアルタイム三面図 -->
         <div class="ortho-card" id="card-user-ortho">
           <div class="ortho-card-header">
-            <span class="ortho-card-title">🛠️ 自分の三面図</span>
+            <span class="ortho-card-title">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">construction</span>
+              <span>自分の三面図</span>
+            </span>
             <div class="match-pills">
               <span id="badge-front" class="view-badge">正面</span>
               <span id="badge-top" class="view-badge">平面</span>
@@ -1380,7 +1390,8 @@
             <button type="button" class="btn-cam" data-cam="iso">等角リセット</button>
           </div>
           <div class="active-block-indicator" id="active-block-label">
-            選択中：立方体ブロック（使用数: 0個）
+            <span class="material-symbols-rounded ms-icon" id="active-block-icon" aria-hidden="true">deployed_code</span>
+            <span id="active-block-text">選択中：立方体ブロック（使用数: 0個）</span>
           </div>
         </div>
 
@@ -1392,26 +1403,53 @@
           </div>
         </div>
 
-        <!-- 4択クイズパネル（ミックスバトル用） -->
-        <div id="quiz-overlay" class="quiz-overlay">
-          <div class="quiz-prompt" id="quiz-prompt-text">上の3D立体を「右側面（右横）」から見た正しい図はどれ？</div>
-          <div class="quiz-grid" id="quiz-choices-grid"></div>
+        <!-- 4択視点確認パネル（ミックス演習用） -->
+        <div id="choice-overlay" class="choice-overlay">
+          <div class="choice-prompt" id="choice-prompt-text">上の3D立体を「右側面（右横）」から見た正しい図はどれ？</div>
+          <div class="choice-grid" id="choice-cards-grid"></div>
         </div>
 
         <!-- 操作ツールバー（1段目：操作モード / 2段目：ブロックの形と向き） -->
         <div class="tool-dock" role="toolbar" aria-label="ブロック操作ツール">
           <div class="tool-row">
-            <button type="button" id="tool-rotate" class="tool-btn active">🔄 回転</button>
-            <button type="button" id="tool-place" class="tool-btn">🧱 置く</button>
-            <button type="button" id="tool-erase" class="tool-btn danger-tool">🗑️ 消す</button>
-            <button type="button" id="tool-undo" class="tool-btn sub-action">↩️ 戻す</button>
-            <button type="button" id="tool-clear" class="tool-btn sub-action">🧹 全消去</button>
+            <button type="button" id="tool-rotate" class="tool-btn active">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">autorenew</span>
+              <span>回転</span>
+            </button>
+            <button type="button" id="tool-place" class="tool-btn">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">add_box</span>
+              <span>置く</span>
+            </button>
+            <button type="button" id="tool-erase" class="tool-btn danger-tool">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">delete</span>
+              <span>消す</span>
+            </button>
+            <button type="button" id="tool-undo" class="tool-btn sub-action">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">undo</span>
+              <span>戻す</span>
+            </button>
+            <button type="button" id="tool-erase-all" class="tool-btn sub-action">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">delete_sweep</span>
+              <span>全消去</span>
+            </button>
           </div>
           <div class="tool-row">
-            <button type="button" id="shape-cube" class="tool-btn shape-btn active">⬛ 立方体</button>
-            <button type="button" id="shape-wedge" class="tool-btn shape-btn wedge-shape">📐 斜めブロック</button>
-            <button type="button" id="tool-wedge-dir" class="tool-btn sub-action">↻ 向き：右</button>
-            <button type="button" id="tool-flip" class="tool-btn sub-action">↕️ 上下反転</button>
+            <button type="button" id="shape-cube" class="tool-btn shape-btn active">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">deployed_code</span>
+              <span>立方体</span>
+            </button>
+            <button type="button" id="shape-wedge" class="tool-btn shape-btn wedge-shape">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">change_history</span>
+              <span>斜めブロック</span>
+            </button>
+            <button type="button" id="tool-wedge-dir" class="tool-btn sub-action">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">rotate_right</span>
+              <span id="label-wedge-dir">向き：右</span>
+            </button>
+            <button type="button" id="tool-flip" class="tool-btn sub-action">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">swap_vert</span>
+              <span id="label-flip">上下反転</span>
+            </button>
           </div>
         </div>
       </section>
@@ -1421,77 +1459,103 @@
   <!-- トースト通知 -->
   <div id="toast-msg" class="toast-msg"></div>
 
-  <!-- ==================== モーダル1：初回起動＆ヘルプ ==================== -->
-  <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h2 id="help-modal-title" class="modal-title">📐 3Dブロック立体復元クラフトの使い方</h2>
-        <button type="button" id="btn-close-help-x" class="btn-close-modal" aria-label="閉じる">✕</button>
+  <!-- ==================== 共通ヘルプ・初回導入ガイドモーダル ==================== -->
+  <div class="common-modal-backdrop" id="commonHelpModal" role="dialog" aria-modal="true" aria-labelledby="commonHelpTitle" aria-hidden="true">
+    <div class="common-modal">
+      <div class="common-modal-header">
+        <h2 class="common-modal-title" id="commonHelpTitle">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">deployed_code</span>
+          <span>3Dブロック立体復元ラボの使い方</span>
+        </h2>
+        <button type="button" class="common-modal-close" data-close-help aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
-      <div>
-        <div class="help-step">
-          <div class="help-step-num">1</div>
-          <div>
-            <strong>お題の「第三角法の三面図」を読み取ろう！</strong><br />
-            <span style="font-size:13px;color:var(--text-sub);">
-              画面の<strong>「お題の三面図」</strong>（正面図・平面図・右側面図）を見て、元の3×3×3空間の立体をイメージします。実線は<strong>外形線</strong>、破線（点線）は見えない奥の辺を表す<strong>かくれ線</strong>です。
-            </span>
+      <div class="common-modal-body">
+        <p class="common-guide-lead">
+          第三角法の三面図（正面図・平面図・右側面図）を読み取り、3×3×3空間にブロックを組み立てて元の立体を復元する製図学習ツールです。
+        </p>
+        <div class="common-guide-list">
+          <div class="common-guide-item">
+            <div class="common-guide-item-title">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">architecture</span>
+              <span>1. お題の「第三角法の三面図」を読み取ろう</span>
+            </div>
+            画面の<strong>「お題の三面図」</strong>（正面図・平面図・右側面図）を見て、元の3×3×3空間の立体をイメージします。実線は<strong>外形線</strong>、破線（点線）は見えない奥の辺を表す<strong>かくれ線</strong>です。
           </div>
-        </div>
-        <div class="help-step">
-          <div class="help-step-num">2</div>
-          <div>
-            <strong>「すること」と「ブロックの形」を選んで組み立てよう！</strong><br />
-            <span style="font-size:13px;color:var(--text-sub);">
-              下のボタン上段で<strong>[🔄 回転] [🧱 置く] [🗑️ 消す]</strong>を選び、下段で<strong>[⬛ 立方体]</strong>か<strong>[📐 斜めブロック]</strong>・<strong>[↻ 向き]</strong>を選びます（形を選ぶと自動で「置く」に切り替わります）。
-            </span>
+          <div class="common-guide-item">
+            <div class="common-guide-item-title">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">construction</span>
+              <span>2. 「すること」と「ブロックの形」を選んで組み立てよう</span>
+            </div>
+            下のボタン上段で<strong>[回転] [置く] [消す]</strong>を選び、下段で<strong>[立方体]</strong>か<strong>[斜めブロック]</strong>・<strong>[向き]</strong>を選びます（形を選ぶと自動で「置く」に切り替わります）。
           </div>
-        </div>
-        <div class="help-step">
-          <div class="help-step-num">3</div>
-          <div>
-            <strong>三面図が一致すると緑色に光って <span style="color:var(--success);">✓ OK!</span> が点灯！</strong><br />
-            <span style="font-size:13px;color:var(--text-sub);">
-              正面・平面・右側面のそれぞれがお題と完全一致すると緑色に光ります。3面すべて一致すればクリア！（見え方が完全一致する別解も正解になります）
-            </span>
+          <div class="common-guide-item">
+            <div class="common-guide-item-title">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">check_circle</span>
+              <span>3. 三面図が一致すると緑色に光って OK! が点灯</span>
+            </div>
+            正面・平面・右側面のそれぞれがお題と完全一致すると緑色に光ります。3面すべて一致すれば達成！（見え方が完全一致する別解も正解になります）
           </div>
         </div>
       </div>
-      <div class="modal-footer">
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+      <div class="common-modal-footer">
+        <label class="help-footer-check">
           <input type="checkbox" id="chk-dont-show-help" />
           次回から自動で表示しない
         </label>
-        <button type="button" id="btn-start-app" class="btn-primary-lg">はじめる</button>
+        <button type="button" id="btn-start-app" class="common-btn-primary" data-close-help>
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">check</span>
+          <span>はじめる</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== モーダル2：練習クリア結果 ==================== -->
-  <div id="modal-clear" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- ==================== モーダル2：練習達成結果 ==================== -->
+  <div id="modal-complete" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 class="modal-title">🎉 立体復元クリア！</h2>
-        <button type="button" id="btn-close-clear-x" class="btn-close-modal">✕</button>
+        <h2 class="modal-title">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">celebration</span>
+          <span>立体復元 達成！</span>
+        </h2>
+        <button type="button" id="btn-close-complete-x" class="btn-close-modal" aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
-      <div id="clear-modal-body" style="font-size:14px;"></div>
+      <div id="complete-modal-body" style="font-size:14px;"></div>
       <div class="modal-footer">
-        <button type="button" id="btn-inspect-360" class="btn-cam" style="padding:10px 14px;">🔄 360度じっくり眺める</button>
-        <button type="button" id="btn-next-problem" class="btn-primary-lg">次の問題へ ➔</button>
+        <button type="button" id="btn-inspect-360" class="btn-cam" style="padding:10px 14px;">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">360</span>
+          <span>360度じっくり眺める</span>
+        </button>
+        <button type="button" id="btn-next-problem" class="btn-primary-lg">
+          <span>次の問題へ</span>
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_forward</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== モーダル3：挑戦モード結果＆3D復習 ==================== -->
-  <div id="modal-battle-result" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- ==================== モーダル3：スピード演習結果＆3D復習 ==================== -->
+  <div id="modal-drill-result" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-dialog" style="max-width:640px;">
       <div class="modal-header">
-        <h2 class="modal-title">🏆 バトル結果＆3D立体復習</h2>
-        <button type="button" id="btn-close-result-x" class="btn-close-modal">✕</button>
+        <h2 class="modal-title">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">emoji_events</span>
+          <span>演習結果＆3D立体復習</span>
+        </h2>
+        <button type="button" id="btn-close-result-x" class="btn-close-modal" aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
-      <div id="battle-result-summary"></div>
+      <div id="drill-result-summary"></div>
       <div style="margin-top:12px;">
-        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">🔍 問題の正解立体を3D回転して復習（問題ボタンをタップ）：</div>
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:5px;">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+          <span>問題の正解立体を3D回転して復習（問題ボタンをタップ）：</span>
+        </div>
         <div id="review-btn-list" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         <div class="review-canvas-box">
           <canvas id="canvas-review-3d"></canvas>
@@ -1501,7 +1565,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" id="btn-result-to-lobby" class="btn-primary-lg" style="width:100%;">挑戦ロビーへ戻る</button>
+        <button type="button" id="btn-result-to-lobby" class="btn-primary-lg" style="width:100%;">演習メニューへ戻る</button>
       </div>
     </div>
   </div>
@@ -1511,7 +1575,9 @@
     <div class="modal-dialog" style="max-width:520px;">
       <div class="modal-header">
         <h2 id="zoom-modal-title" class="modal-title">三面図 拡大表示</h2>
-        <button type="button" id="btn-close-zoom-x" class="btn-close-modal">✕</button>
+        <button type="button" id="btn-close-zoom-x" class="btn-close-modal" aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
       <div style="width:100%;height:340px;background:var(--bg-surface-2);border-radius:var(--radius-md);overflow:hidden;">
         <canvas id="canvas-zoom-ortho" style="width:100%;height:100%;display:block;"></canvas>
@@ -1523,11 +1589,16 @@
   <div id="modal-reset-confirm" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-dialog" style="max-width:420px;">
       <div class="modal-header">
-        <h2 class="modal-title">⚠️ 学習記録のリセット確認</h2>
-        <button type="button" id="btn-close-reset-x" class="btn-close-modal">✕</button>
+        <h2 class="modal-title">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span>
+          <span>学習記録のリセット確認</span>
+        </h2>
+        <button type="button" id="btn-close-reset-x" class="btn-close-modal" aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
       <p style="font-size:14px;margin:0 0 12px;">
-        共有端末用に、このブラウザに保存されている<strong>練習クリア状況・自己ベスト・バトル履歴</strong>をすべて初期化しますか？
+        共有端末用に、このブラウザに保存されている<strong>練習達成状況・自己ベスト・演習履歴</strong>をすべて初期化しますか？
       </p>
       <div class="modal-footer">
         <button type="button" id="btn-cancel-reset" class="btn-cam" style="padding:10px 16px;">キャンセル</button>
@@ -1541,7 +1612,7 @@
       'use strict';
 
       /* ========================================================================
-         1. 安全なストレージ＆テーマ管理（サンドボックスiframe完全対応）
+         1. 安全なストレージ＆共通テーマ参照（サンドボックスiframe完全対応）
          ======================================================================== */
       const STORAGE_KEY = 'tech_edu_3d_ortho_craft_v1';
       let memoryStore = {};
@@ -1574,12 +1645,11 @@
 
       function getDefaultState() {
         return {
-          themeChoice: 'auto', // 'auto' | 'light' | 'dark'
           hideHelpOnStart: false,
-          clearedProblems: [], // [0, 1, ...]
-          battleBest: {
+          solvedProblems: [], // [1, 2, ...]
+          drillBest: {
             rank: '-',
-            score: 0,
+            points: 0,
             bestTimeSec: null,
             history: []
           }
@@ -1587,57 +1657,21 @@
       }
 
       let savedData = Object.assign(getDefaultState(), safeReadStorage());
-      if (!Array.isArray(savedData.clearedProblems)) savedData.clearedProblems = [];
-      if (!savedData.battleBest || typeof savedData.battleBest !== 'object') {
-        savedData.battleBest = getDefaultState().battleBest;
+      if (!Array.isArray(savedData.solvedProblems)) savedData.solvedProblems = [];
+      if (!savedData.drillBest || typeof savedData.drillBest !== 'object') {
+        savedData.drillBest = getDefaultState().drillBest;
       }
-      if (!Array.isArray(savedData.battleBest.history)) savedData.battleBest.history = [];
+      if (!Array.isArray(savedData.drillBest.history)) savedData.drillBest.history = [];
 
       function persistData() {
         safeWriteStorage(savedData);
       }
 
-      let mediaQueryDark = null;
-      try {
-        if (window.matchMedia) {
-          mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)');
-        }
-      } catch (e) {
-        mediaQueryDark = null;
-      }
-
       function isDarkMode() {
-        if (savedData.themeChoice === 'dark') return true;
-        if (savedData.themeChoice === 'light') return false;
-        return !!(mediaQueryDark && mediaQueryDark.matches);
-      }
-
-      function applyTheme(choice) {
-        if (choice) {
-          savedData.themeChoice = choice;
-          persistData();
+        if (window.TechPortalCommon && typeof window.TechPortalCommon.isDark === 'function') {
+          return window.TechPortalCommon.isDark();
         }
-        const dark = isDarkMode();
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-        document.querySelectorAll('.theme-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-theme-choice') === savedData.themeChoice);
-        });
-      }
-
-      if (mediaQueryDark) {
-        const onSchemeChange = () => {
-          if (savedData.themeChoice === 'auto') {
-            applyTheme('auto');
-            redrawAllCanvases();
-          }
-        };
-        try {
-          if (mediaQueryDark.addEventListener) {
-            mediaQueryDark.addEventListener('change', onSchemeChange);
-          } else if (mediaQueryDark.addListener) {
-            mediaQueryDark.addListener(onSchemeChange);
-          }
-        } catch (e) {}
+        return document.documentElement.classList.contains('dark');
       }
 
       /* ========================================================================
@@ -2075,28 +2109,28 @@
       const PRACTICE_PROBLEMS = [
         {
           id: 1,
-          level: '初級',
+          tier: '初級',
           title: '第1問：L字ステップ',
           desc: '立方体のみ・奥行きと段差の基本を読み取ろう',
           blocks: [C(0,0,2), C(1,0,2), C(2,0,2), C(0,1,2), C(0,0,1)]
         },
         {
           id: 2,
-          level: '初級',
+          tier: '初級',
           title: '第2問：3段階段タワー',
           desc: '立方体のみ・正面図と右側面図の高さ対応を確認しよう',
           blocks: [C(0,0,1), C(1,0,1), C(2,0,1), C(1,1,1), C(2,1,1), C(2,2,1)]
         },
         {
           id: 3,
-          level: '初級',
+          tier: '初級',
           title: '第3問：凸（とつ）型ブリッジ',
           desc: '立方体のみ・平面図で前後の飛び出し位置を見極めよう',
           blocks: [C(0,0,1), C(1,0,1), C(2,0,1), C(1,1,1), C(1,0,2)]
         },
         {
           id: 4,
-          level: '中級',
+          tier: '中級',
           title: '第4問：門型ゲート（貫通穴）',
           desc: '平面図に「かくれ線（破線）」が現れるトンネル構造！',
           blocks: [
@@ -2107,7 +2141,7 @@
         },
         {
           id: 5,
-          level: '中級',
+          tier: '中級',
           title: '第5問：コの字ウォール',
           desc: '手前の高い壁に隠れた背後の窪みが正面図のかくれ線になる',
           blocks: [
@@ -2118,9 +2152,9 @@
         },
         {
           id: 6,
-          level: '中級',
+          tier: '中級',
           title: '第6問：段違いポケット',
-          desc: '正面図と右側面図の両方にかくれ線が出る中級パズル',
+          desc: '正面図と右側面図の両方にかくれ線が出る中級課題',
           blocks: [
             C(0,0,2), C(1,0,2), C(2,0,2),
             C(2,1,2), C(2,2,2),
@@ -2129,7 +2163,7 @@
         },
         {
           id: 7,
-          level: '中級',
+          tier: '中級',
           title: '第7問：L字トンネル台座',
           desc: '床面の奥行きと上部の張り出しによるかくれ線を完全復元しよう',
           blocks: [
@@ -2140,7 +2174,7 @@
         },
         {
           id: 8,
-          level: '上級',
+          tier: '上級',
           title: '第8問：片流れスロープ',
           desc: '斜めカットブロック登場！斜面の投影線を見分けよう',
           blocks: [
@@ -2151,7 +2185,7 @@
         },
         {
           id: 9,
-          level: '上級',
+          tier: '上級',
           title: '第9問：切妻（きりづま）屋根ハウス',
           desc: '左右対称の斜め屋根と土台を組み合わせた建築形状',
           blocks: [
@@ -2162,7 +2196,7 @@
         },
         {
           id: 10,
-          level: '上級',
+          tier: '上級',
           title: '第10問：複合カットマスター',
           desc: '立方体・斜めブロック・かくれ線が融合した技術科製図の集大成！',
           blocks: [
@@ -2301,7 +2335,7 @@
           ctx.fillStyle = sl.matched ? okColor : labelColor;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'bottom';
-          const labelTxt = sl.matched ? `${sl.title} ✓OK` : sl.title;
+          const labelTxt = sl.matched ? `${sl.title} [OK]` : sl.title;
           ctx.fillText(labelTxt, sl.x, sl.y - 4);
           ctx.restore();
 
@@ -2732,10 +2766,10 @@
       }
 
       /* ========================================================================
-         7. アプリケーション状態＆ゲームロジック
+         7. アプリケーション状態＆演習ロジック
          ======================================================================== */
       const state = {
-        appMode: 'practice', // 'practice' | 'battle'
+        appMode: 'practice', // 'practice' | 'drill'
         toolMode: 'rotate',  // 'rotate' | 'place' | 'erase'
         blockShape: 'cube',  // 'cube' | 'wedge'
         wedgeDir: 1,         // 0..3（初期向き：右）
@@ -2749,7 +2783,7 @@
         problemStartTime: Date.now(),
         problemSolved: false,
         inspectMode: false,
-        hintLevelUsed: 0,
+        hintStepUsed: 0,
         hintTimerId: null,
 
         // ターゲット立体＆キャッシュ済み三面図
@@ -2758,21 +2792,21 @@
         userOrtho: null,
         matchFlags: { front: false, top: false, right: false },
 
-        // 挑戦モード状態
-        battleActive: false,
-        battleRule: 'speed', // 'speed' | 'mix'
-        battleQuestions: [],
-        battleQIdx: 0,
-        battleScore: 0,
-        battleCombo: 1.0,
-        battleMaxCombo: 1.0,
-        battleCorrectCount: 0,
-        battleMistakeCount: 0,
-        battleMinBlockBonusCount: 0,
-        battleTimeLeft: 180,
-        battleElapsedSec: 0,
-        battleTimerId: null,
-        battleHistoryItems: [],
+        // スピード演習モード状態
+        drillActive: false,
+        drillRule: 'speed', // 'speed' | 'mix'
+        drillQuestions: [],
+        drillQIdx: 0,
+        drillPoints: 0,
+        drillCombo: 1.0,
+        drillMaxCombo: 1.0,
+        drillCorrectCount: 0,
+        drillMistakeCount: 0,
+        drillMinBlockBonusCount: 0,
+        drillTimeLeft: 180,
+        drillElapsedSec: 0,
+        drillTimerId: null,
+        drillHistoryItems: [],
 
         // 拡大モーダル状態
         zoomTargetType: 'target' // 'target' | 'user'
@@ -2811,8 +2845,8 @@
       function updateStatsPills() {
         const pEl = document.getElementById('pill-progress');
         const bEl = document.getElementById('pill-best');
-        if (pEl) pEl.textContent = `練習クリア: ${savedData.clearedProblems.length} / ${PRACTICE_PROBLEMS.length}`;
-        if (bEl) bEl.textContent = `最高ランク: ${savedData.battleBest.rank || '-'}`;
+        if (pEl) pEl.textContent = `練習達成: ${savedData.solvedProblems.length} / ${PRACTICE_PROBLEMS.length}`;
+        if (bEl) bEl.textContent = `最高ランク: ${savedData.drillBest.rank || '-'}`;
       }
 
       function updateToolUI() {
@@ -2832,19 +2866,23 @@
         const dirNames = ['手前', '右', '奥', '左'];
         const flipTxt = state.wedgeFlip ? '逆傾斜' : '下広';
         const shapeTxt = isCube
-          ? '⬛ 立方体ブロック'
-          : `📐 斜めブロック（斜面:${dirNames[state.wedgeDir]}・${flipTxt}）`;
+          ? '立方体ブロック'
+          : `斜めブロック（斜面:${dirNames[state.wedgeDir]}・${flipTxt}）`;
 
-        document.getElementById('active-block-label').textContent =
-          `選択中：${shapeTxt}（使用数: ${state.userBlocks.length}個）`;
+        const blockIconEl = document.getElementById('active-block-icon');
+        const blockTextEl = document.getElementById('active-block-text');
+        if (blockIconEl) blockIconEl.textContent = isCube ? 'deployed_code' : 'change_history';
+        if (blockTextEl) blockTextEl.textContent = `選択中：${shapeTxt}（使用数: ${state.userBlocks.length}個）`;
 
         const dirBtn = document.getElementById('tool-wedge-dir');
+        const dirLabel = document.getElementById('label-wedge-dir');
         dirBtn.disabled = isCube;
-        dirBtn.textContent = isCube ? '↻ 向き回転' : `↻ 向き：${dirNames[state.wedgeDir]}`;
+        if (dirLabel) dirLabel.textContent = isCube ? '向き回転' : `向き：${dirNames[state.wedgeDir]}`;
 
         const flipBtn = document.getElementById('tool-flip');
+        const flipLabel = document.getElementById('label-flip');
         flipBtn.disabled = isCube;
-        flipBtn.textContent = state.wedgeFlip ? '↕️ 逆傾斜中' : '↕️ 上下反転';
+        if (flipLabel) flipLabel.textContent = state.wedgeFlip ? '逆傾斜中' : '上下反転';
 
         document.getElementById('tool-undo').disabled = state.undoStack.length === 0;
       }
@@ -2899,7 +2937,7 @@
         showToast('1手戻しました');
       }
 
-      function clearAllUserBlocks() {
+      function eraseAllUserBlocks() {
         if (state.userBlocks.length === 0) return;
         pushUndoState();
         state.userBlocks = [];
@@ -2922,7 +2960,9 @@
         const updateBadge = (id, label, ok) => {
           const el = document.getElementById(id);
           if (!el) return;
-          el.textContent = ok ? `${label} ✓ OK!` : label;
+          el.innerHTML = ok
+            ? `<span class="material-symbols-rounded ms-icon" aria-hidden="true">check</span><span>${label} OK</span>`
+            : label;
           el.classList.toggle('ok', ok);
         };
         updateBadge('badge-front', '正面', mFront);
@@ -2946,8 +2986,8 @@
           state.problemSolved = true;
 
           const prob = PRACTICE_PROBLEMS[state.practiceIdx];
-          if (!savedData.clearedProblems.includes(prob.id)) {
-            savedData.clearedProblems.push(prob.id);
+          if (!savedData.solvedProblems.includes(prob.id)) {
+            savedData.solvedProblems.push(prob.id);
             persistData();
             updateStatsPills();
             renderPracticeProblemChips();
@@ -2958,7 +2998,7 @@
           const minCount = prob.blocks.length;
           const isMinBonus = usedCount === minCount;
 
-          const body = document.getElementById('clear-modal-body');
+          const body = document.getElementById('complete-modal-body');
           body.innerHTML = `
             <p style="margin:0 0 10px;"><strong>${prob.title}</strong> の三面図と完全一致しました！</p>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
@@ -2971,15 +3011,15 @@
                 <div style="font-size:16px;font-weight:800;">${state.moveCount} 手</div>
               </div>
               <div class="record-box">
-                <div style="font-size:11px;color:var(--text-muted);">クリアタイム</div>
+                <div style="font-size:11px;color:var(--text-muted);">達成タイム</div>
                 <div style="font-size:16px;font-weight:800;">${elapsed} 秒</div>
               </div>
             </div>
-            ${isMinBonus ? '<div style="margin-top:10px;padding:8px;border-radius:8px;background:var(--success-bg);color:var(--success);font-weight:800;text-align:center;">⭐ 見本と同じ最小ブロック数で達成！</div>' : ''}
+            ${isMinBonus ? '<div style="margin-top:10px;padding:8px;border-radius:8px;background:var(--success-bg);color:var(--success);font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;"><span class="material-symbols-rounded ms-icon" aria-hidden="true">star</span><span>見本と同じ最小ブロック数で達成！</span></div>' : ''}
           `;
-          openModal('modal-clear');
-        } else if (state.appMode === 'battle' && state.battleActive) {
-          handleBattleQuestionCleared();
+          openModal('modal-complete');
+        } else if (state.appMode === 'drill' && state.drillActive) {
+          handleDrillQuestionSolved();
         }
       }
 
@@ -2992,11 +3032,11 @@
         PRACTICE_PROBLEMS.forEach((p, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          const isCleared = savedData.clearedProblems.includes(p.id);
+          const isSolved = savedData.solvedProblems.includes(p.id);
           btn.className = 'prob-chip' +
             (idx === state.practiceIdx ? ' active' : '') +
-            (isCleared ? ' cleared' : '');
-          btn.innerHTML = `<span class="level-badge">${p.level}</span>第${p.id}問${isCleared ? ' ✓' : ''}`;
+            (isSolved ? ' solved' : '');
+          btn.innerHTML = `<span class="tier-badge">${p.tier}</span><span>第${p.id}問</span>${isSolved ? '<span class="material-symbols-rounded ms-icon" aria-hidden="true">check</span>' : ''}`;
           btn.addEventListener('click', () => loadPracticeProblem(idx));
           scroller.appendChild(btn);
         });
@@ -3013,7 +3053,7 @@
         state.problemStartTime = Date.now();
         state.problemSolved = false;
         state.inspectMode = false;
-        state.hintLevelUsed = 0;
+        state.hintStepUsed = 0;
 
         clearTimeout(state.hintTimerId);
         main3DRenderer.hintGhostBlocks = null;
@@ -3022,35 +3062,35 @@
         main3DRenderer.setCameraPreset('iso');
 
         document.getElementById('prob-title').textContent = prob.title;
-        document.getElementById('prob-desc').textContent = `（${prob.level}・${prob.desc}）`;
+        document.getElementById('prob-desc').textContent = `（${prob.tier}・${prob.desc}）`;
         const hb = document.getElementById('hint-banner');
         hb.classList.remove('visible');
-        hb.textContent = '';
+        hb.innerHTML = '';
         document.getElementById('inspect-banner').classList.remove('visible');
 
         renderPracticeProblemChips();
         onBlocksChanged();
       }
 
-      function triggerHint(level) {
+      function triggerHint(step) {
         const prob = PRACTICE_PROBLEMS[state.practiceIdx];
         const hb = document.getElementById('hint-banner');
         hb.classList.add('visible');
 
-        if (level === 1) {
-          hb.textContent = `💡 ヒント1：見本の立体は全部で「${prob.blocks.length} 個」のブロックで構成されています（現在 ${state.userBlocks.length} 個）。`;
-        } else if (level === 2) {
+        if (step === 1) {
+          hb.innerHTML = `<span class="material-symbols-rounded ms-icon" aria-hidden="true">lightbulb</span><span>ヒント1：見本の立体は全部で「${prob.blocks.length} 個」のブロックで構成されています（現在 ${state.userBlocks.length} 個）。</span>`;
+        } else if (step === 2) {
           const dFront = diagnoseViewDiff(state.userOrtho.front, state.targetOrtho.front);
           const dTop   = diagnoseViewDiff(state.userOrtho.top,   state.targetOrtho.top);
           const dRight = diagnoseViewDiff(state.userOrtho.right, state.targetOrtho.right);
           const parts = [
-            `正面図：${dFront || 'OK ✓'}`,
-            `平面図：${dTop || 'OK ✓'}`,
-            `右側面図：${dRight || 'OK ✓'}`
+            `正面図：${dFront || 'OK'}`,
+            `平面図：${dTop || 'OK'}`,
+            `右側面図：${dRight || 'OK'}`
           ];
-          hb.textContent = `🔍 ヒント2（ズレ診断）：${parts.join(' ／ ')}`;
-        } else if (level === 3) {
-          hb.textContent = '👻 ヒント3：正解の半透明シルエットを3秒間だけ3D空間に表示します！';
+          hb.innerHTML = `<span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span><span>ヒント2（ズレ診断）：${parts.join(' ／ ')}</span>`;
+        } else if (step === 3) {
+          hb.innerHTML = '<span class="material-symbols-rounded ms-icon" aria-hidden="true">visibility</span><span>ヒント3：正解の半透明シルエットを3秒間だけ3D空間に表示します！</span>';
           main3DRenderer.hintGhostBlocks = cloneBlocks(prob.blocks);
           redrawAllCanvases();
           clearTimeout(state.hintTimerId);
@@ -3062,7 +3102,7 @@
       }
 
       /* ========================================================================
-         11. 挑戦モード（スピード復元アタック / 空間認識ミックスバトル）
+         11. スピード演習モード（スピード復元演習 / 空間把握ミックス演習）
          ======================================================================== */
       function shuffleArray(arr) {
         const a = arr.slice();
@@ -3073,7 +3113,7 @@
         return a;
       }
 
-      function generateBattleQuestions(rule) {
+      function generateDrillQuestions(rule) {
         const pool = shuffleArray(PRACTICE_PROBLEMS);
         if (rule === 'speed') {
           return pool.slice(0, 5).map(p => ({
@@ -3084,7 +3124,7 @@
           }));
         }
 
-        // mixバトル：全6問（奇数：間違いブロック修正 / 偶数：4択・視点スピード判定）
+        // ミックス演習：全6問（奇数：間違いブロック修正 / 偶数：4択・視点スピード判定）
         const questions = [];
         for (let i = 0; i < 6; i++) {
           const baseProb = pool[i % pool.length];
@@ -3147,7 +3187,7 @@
             ]);
 
             questions.push({
-              kind: 'quiz',
+              kind: 'choice',
               title: `${baseProb.title}（視点4択）`,
               targetBlocks,
               askView,
@@ -3158,63 +3198,64 @@
         return questions;
       }
 
-      function startBattle(rule) {
-        state.battleActive = true;
-        state.battleRule = rule;
-        state.battleQuestions = generateBattleQuestions(rule);
-        state.battleQIdx = 0;
-        state.battleScore = 0;
-        state.battleCombo = 1.0;
-        state.battleMaxCombo = 1.0;
-        state.battleCorrectCount = 0;
-        state.battleMistakeCount = 0;
-        state.battleMinBlockBonusCount = 0;
-        state.battleTimeLeft = rule === 'speed' ? 180 : 150;
-        state.battleElapsedSec = 0;
-        state.battleHistoryItems = [];
+      function startDrill(rule) {
+        state.drillActive = true;
+        state.drillRule = rule;
+        state.drillQuestions = generateDrillQuestions(rule);
+        state.drillQIdx = 0;
+        state.drillPoints = 0;
+        state.drillCombo = 1.0;
+        state.drillMaxCombo = 1.0;
+        state.drillCorrectCount = 0;
+        state.drillMistakeCount = 0;
+        state.drillMinBlockBonusCount = 0;
+        state.drillTimeLeft = rule === 'speed' ? 180 : 150;
+        state.drillElapsedSec = 0;
+        state.drillHistoryItems = [];
 
-        document.getElementById('battle-lobby').classList.remove('visible');
+        document.getElementById('drill-lobby').classList.remove('visible');
         document.getElementById('main-workspace').style.display = '';
-        document.getElementById('battle-hud').classList.add('visible');
-        document.getElementById('hud-rule-name').textContent =
-          rule === 'speed' ? '🔥 スピード復元アタック' : '⚡ 空間認識ミックスバトル';
+        document.getElementById('drill-hud').classList.add('visible');
+        document.getElementById('hud-rule-name').innerHTML = rule === 'speed'
+          ? '<span class="material-symbols-rounded ms-icon" aria-hidden="true">timer</span><span>スピード復元演習</span>'
+          : '<span class="material-symbols-rounded ms-icon" aria-hidden="true">bolt</span><span>空間把握ミックス演習</span>';
 
-        clearInterval(state.battleTimerId);
-        state.battleTimerId = setInterval(() => {
-          if (!state.battleActive) return;
-          state.battleTimeLeft--;
-          state.battleElapsedSec++;
-          updateBattleHud();
-          if (state.battleTimeLeft <= 0) {
-            finishBattle();
+        clearInterval(state.drillTimerId);
+        state.drillTimerId = setInterval(() => {
+          if (!state.drillActive) return;
+          state.drillTimeLeft--;
+          state.drillElapsedSec++;
+          updateDrillHud();
+          if (state.drillTimeLeft <= 0) {
+            finishDrill();
           }
         }, 1000);
 
-        loadBattleQuestion(0);
+        loadDrillQuestion(0);
       }
 
-      function updateBattleHud() {
-        document.getElementById('hud-q-num').textContent = `${state.battleQIdx + 1} / ${state.battleQuestions.length}`;
-        document.getElementById('hud-score').textContent = `${Math.round(state.battleScore)} pt`;
-        document.getElementById('hud-combo').textContent = `×${state.battleCombo.toFixed(1)}`;
-        document.getElementById('hud-timer').textContent = `${Math.max(0, state.battleTimeLeft)}秒`;
+      function updateDrillHud() {
+        document.getElementById('hud-q-num').textContent = `${state.drillQIdx + 1} / ${state.drillQuestions.length}`;
+        document.getElementById('hud-points').textContent = `${Math.round(state.drillPoints)} pt`;
+        document.getElementById('hud-combo').textContent = `×${state.drillCombo.toFixed(1)}`;
+        document.getElementById('hud-timer').textContent = `${Math.max(0, state.drillTimeLeft)}秒`;
       }
 
-      function loadBattleQuestion(idx) {
-        state.battleQIdx = idx;
-        const q = state.battleQuestions[idx];
-        updateBattleHud();
+      function loadDrillQuestion(idx) {
+        state.drillQIdx = idx;
+        const q = state.drillQuestions[idx];
+        updateDrillHud();
 
         const workspaceEl = document.getElementById('main-workspace');
-        const quizOverlay = document.getElementById('quiz-overlay');
+        const choiceOverlay = document.getElementById('choice-overlay');
         main3DRenderer.autoSpin = false;
         main3DRenderer.ghostBlock = null;
         main3DRenderer.eraseTarget = null;
         main3DRenderer.setCameraPreset('iso');
 
-        if (q.kind === 'quiz') {
+        if (q.kind === 'choice') {
           // 4択視点問題（前問の三面図を隠し、上部に回転する3D立体・下部に4択を表示）
-          workspaceEl.classList.add('quiz-mode');
+          workspaceEl.classList.add('choice-mode');
           state.targetBlocks = cloneBlocks(q.targetBlocks);
           state.targetOrtho = computeOrthoData(state.targetBlocks);
           state.userBlocks = cloneBlocks(q.targetBlocks);
@@ -3225,20 +3266,20 @@
           main3DRenderer.blocks = state.userBlocks;
           main3DRenderer.autoSpin = true;
 
-          quizOverlay.classList.add('visible');
+          choiceOverlay.classList.add('visible');
           const viewName = q.askView === 'right' ? '右側面図（右横から見た図）' : '平面図（真上から見た図）';
-          document.getElementById('quiz-prompt-text').textContent =
+          document.getElementById('choice-prompt-text').textContent =
             `回転している3D立体の正しい「${viewName}」はどれ？（指で回転も可）`;
 
-          const grid = document.getElementById('quiz-choices-grid');
+          const grid = document.getElementById('choice-cards-grid');
           grid.innerHTML = '';
           const labels = ['A', 'B', 'C', 'D'];
           q.choices.forEach((ch, cIdx) => {
             const card = document.createElement('button');
             card.type = 'button';
-            card.className = 'quiz-choice-card';
-            card.innerHTML = `<span class="quiz-choice-label">選択肢 ${labels[cIdx]}</span><canvas class="quiz-choice-canvas"></canvas>`;
-            card.addEventListener('click', () => handleQuizChoice(ch.isCorrect, q));
+            card.className = 'choice-card';
+            card.innerHTML = `<span class="choice-card-label">選択肢 ${labels[cIdx]}</span><canvas class="choice-card-canvas"></canvas>`;
+            card.addEventListener('click', () => handleViewChoice(ch.isCorrect, q));
             grid.appendChild(card);
 
             const cCanvas = card.querySelector('canvas');
@@ -3247,8 +3288,8 @@
           requestAnimationFrame(() => main3DRenderer.render());
         } else {
           // 復元または間違い修正
-          workspaceEl.classList.remove('quiz-mode');
-          quizOverlay.classList.remove('visible');
+          workspaceEl.classList.remove('choice-mode');
+          choiceOverlay.classList.remove('visible');
           state.targetBlocks = cloneBlocks(q.targetBlocks);
           state.targetOrtho = computeOrthoData(state.targetBlocks);
           state.userBlocks = cloneBlocks(q.initialBlocks);
@@ -3299,127 +3340,127 @@
         }
       }
 
-      function handleQuizChoice(isCorrect, q) {
-        if (!state.battleActive) return;
+      function handleViewChoice(isCorrect, q) {
+        if (!state.drillActive) return;
         if (isCorrect) {
-          const pts = Math.round(600 * state.battleCombo);
-          state.battleScore += pts;
-          state.battleCorrectCount++;
-          state.battleCombo = Math.min(2.5, state.battleCombo + 0.2);
-          state.battleMaxCombo = Math.max(state.battleMaxCombo, state.battleCombo);
-          state.battleHistoryItems.push({ title: q.title, correct: true, blocks: q.targetBlocks });
-          showToast(`⭕ 正解！ +${pts} pt`);
+          const pts = Math.round(600 * state.drillCombo);
+          state.drillPoints += pts;
+          state.drillCorrectCount++;
+          state.drillCombo = Math.min(2.5, state.drillCombo + 0.2);
+          state.drillMaxCombo = Math.max(state.drillMaxCombo, state.drillCombo);
+          state.drillHistoryItems.push({ title: q.title, correct: true, blocks: q.targetBlocks });
+          showToast(`正解！ +${pts} pt`);
         } else {
-          state.battleMistakeCount++;
-          state.battleCombo = 1.0;
-          state.battleHistoryItems.push({ title: q.title, correct: false, blocks: q.targetBlocks });
-          showToast('❌ 不正解…コンボリセット');
+          state.drillMistakeCount++;
+          state.drillCombo = 1.0;
+          state.drillHistoryItems.push({ title: q.title, correct: false, blocks: q.targetBlocks });
+          showToast('不正解…連続倍率リセット');
         }
-        advanceBattleQuestion();
+        advanceDrillQuestion();
       }
 
-      function handleBattleQuestionCleared() {
-        const q = state.battleQuestions[state.battleQIdx];
+      function handleDrillQuestionSolved() {
+        const q = state.drillQuestions[state.drillQIdx];
         const isMin = state.userBlocks.length === q.targetBlocks.length;
         const minBonus = isMin ? 300 : 0;
-        if (isMin) state.battleMinBlockBonusCount++;
+        if (isMin) state.drillMinBlockBonusCount++;
 
-        const pts = Math.round(1000 * state.battleCombo) + minBonus;
-        state.battleScore += pts;
-        state.battleCorrectCount++;
-        state.battleCombo = Math.min(2.5, state.battleCombo + 0.2);
-        state.battleMaxCombo = Math.max(state.battleMaxCombo, state.battleCombo);
-        state.battleHistoryItems.push({ title: q.title, correct: true, blocks: q.targetBlocks });
+        const pts = Math.round(1000 * state.drillCombo) + minBonus;
+        state.drillPoints += pts;
+        state.drillCorrectCount++;
+        state.drillCombo = Math.min(2.5, state.drillCombo + 0.2);
+        state.drillMaxCombo = Math.max(state.drillMaxCombo, state.drillCombo);
+        state.drillHistoryItems.push({ title: q.title, correct: true, blocks: q.targetBlocks });
 
-        showToast(`🎉 クリア！ +${pts} pt${isMin ? '（最小ブロックボーナス！）' : ''}`);
-        advanceBattleQuestion();
+        showToast(`達成！ +${pts} pt${isMin ? '（最小ブロックボーナス！）' : ''}`);
+        advanceDrillQuestion();
       }
 
-      function skipBattleQuestion() {
-        if (!state.battleActive) return;
-        const q = state.battleQuestions[state.battleQIdx];
-        state.battleMistakeCount++;
-        state.battleCombo = 1.0;
-        state.battleHistoryItems.push({ title: q.title, correct: false, blocks: q.targetBlocks });
+      function skipDrillQuestion() {
+        if (!state.drillActive) return;
+        const q = state.drillQuestions[state.drillQIdx];
+        state.drillMistakeCount++;
+        state.drillCombo = 1.0;
+        state.drillHistoryItems.push({ title: q.title, correct: false, blocks: q.targetBlocks });
         showToast('パスしました');
-        advanceBattleQuestion();
+        advanceDrillQuestion();
       }
 
-      function advanceBattleQuestion() {
-        if (state.battleQIdx + 1 >= state.battleQuestions.length) {
-          finishBattle();
+      function advanceDrillQuestion() {
+        if (state.drillQIdx + 1 >= state.drillQuestions.length) {
+          finishDrill();
         } else {
-          loadBattleQuestion(state.battleQIdx + 1);
+          loadDrillQuestion(state.drillQIdx + 1);
         }
       }
 
-      function calcBattleRank(score, correctCount, totalCount) {
+      function calcDrillRank(points, correctCount, totalCount) {
         const ratio = correctCount / Math.max(1, totalCount);
-        if (ratio >= 1 && score >= 6500) return 'S';
-        if (ratio >= 0.8 && score >= 4500) return 'A';
-        if (ratio >= 0.6 && score >= 3000) return 'B';
-        if (ratio >= 0.4 && score >= 1500) return 'C';
+        if (ratio >= 1 && points >= 6500) return 'S';
+        if (ratio >= 0.8 && points >= 4500) return 'A';
+        if (ratio >= 0.6 && points >= 3000) return 'B';
+        if (ratio >= 0.4 && points >= 1500) return 'C';
         if (correctCount >= 1) return 'D';
         return 'E';
       }
 
-      function finishBattle() {
-        state.battleActive = false;
-        clearInterval(state.battleTimerId);
+      function finishDrill() {
+        state.drillActive = false;
+        clearInterval(state.drillTimerId);
         main3DRenderer.autoSpin = false;
-        document.getElementById('main-workspace').classList.remove('quiz-mode');
-        document.getElementById('quiz-overlay').classList.remove('visible');
+        document.getElementById('main-workspace').classList.remove('choice-mode');
+        document.getElementById('choice-overlay').classList.remove('visible');
 
         // 残り時間ボーナス
-        const timeBonus = Math.max(0, state.battleTimeLeft) * 10;
-        const finalScore = Math.round(state.battleScore + timeBonus);
-        const totalQ = state.battleQuestions.length;
-        const rank = calcBattleRank(finalScore, state.battleCorrectCount, totalQ);
-        const totalAttempts = state.battleCorrectCount + state.battleMistakeCount;
-        const accuracy = totalAttempts > 0 ? Math.round((state.battleCorrectCount / totalAttempts) * 100) : 0;
+        const timeBonus = Math.max(0, state.drillTimeLeft) * 10;
+        const finalPoints = Math.round(state.drillPoints + timeBonus);
+        const totalQ = state.drillQuestions.length;
+        const rank = calcDrillRank(finalPoints, state.drillCorrectCount, totalQ);
+        const totalAttempts = state.drillCorrectCount + state.drillMistakeCount;
+        const accuracy = totalAttempts > 0 ? Math.round((state.drillCorrectCount / totalAttempts) * 100) : 0;
 
         // 自己ベスト更新
         const rankOrder = { S: 6, A: 5, B: 4, C: 3, D: 2, E: 1, '-': 0 };
-        if (rankOrder[rank] > rankOrder[savedData.battleBest.rank || '-']) {
-          savedData.battleBest.rank = rank;
+        if (rankOrder[rank] > rankOrder[savedData.drillBest.rank || '-']) {
+          savedData.drillBest.rank = rank;
         }
-        if (finalScore > (savedData.battleBest.score || 0)) {
-          savedData.battleBest.score = finalScore;
+        if (finalPoints > (savedData.drillBest.points || 0)) {
+          savedData.drillBest.points = finalPoints;
         }
-        if (state.battleCorrectCount === totalQ) {
-          if (savedData.battleBest.bestTimeSec === null || state.battleElapsedSec < savedData.battleBest.bestTimeSec) {
-            savedData.battleBest.bestTimeSec = state.battleElapsedSec;
+        if (state.drillCorrectCount === totalQ) {
+          if (savedData.drillBest.bestTimeSec === null || state.drillElapsedSec < savedData.drillBest.bestTimeSec) {
+            savedData.drillBest.bestTimeSec = state.drillElapsedSec;
           }
         }
 
         const now = new Date();
         const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        savedData.battleBest.history.unshift({
+        savedData.drillBest.history.unshift({
           date: dateStr,
-          rule: state.battleRule === 'speed' ? 'スピード復元' : 'ミックスバトル',
+          rule: state.drillRule === 'speed' ? 'スピード復元' : 'ミックス演習',
           rank,
-          score: finalScore,
-          timeSec: state.battleElapsedSec
+          points: finalPoints,
+          timeSec: state.drillElapsedSec
         });
-        if (savedData.battleBest.history.length > 10) savedData.battleBest.history.length = 10;
+        if (savedData.drillBest.history.length > 10) savedData.drillBest.history.length = 10;
         persistData();
         updateStatsPills();
-        renderBattleLobbyRecords();
+        renderDrillLobbyRecords();
 
         // 結果モーダル描画
-        const summaryEl = document.getElementById('battle-result-summary');
+        const summaryEl = document.getElementById('drill-result-summary');
         summaryEl.innerHTML = `
           <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
             <div class="rank-badge-lg">${rank}</div>
             <div>
-              <div style="font-size:20px;font-weight:900;">総合スコア：${finalScore} pt</div>
-              <div style="font-size:12px;color:var(--text-sub);">残り時間ボーナス +${timeBonus} pt ／ 経過タイム ${state.battleElapsedSec}秒</div>
+              <div style="font-size:20px;font-weight:900;">総合評価点：${finalPoints} pt</div>
+              <div style="font-size:12px;color:var(--text-sub);">残り時間ボーナス +${timeBonus} pt ／ 経過タイム ${state.drillElapsedSec}秒</div>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
             <div class="record-box">
               <div style="font-size:11px;color:var(--text-muted);">正解数</div>
-              <div style="font-size:15px;font-weight:800;">${state.battleCorrectCount} / ${totalQ} 問</div>
+              <div style="font-size:15px;font-weight:800;">${state.drillCorrectCount} / ${totalQ} 問</div>
             </div>
             <div class="record-box">
               <div style="font-size:11px;color:var(--text-muted);">ノーミス率</div>
@@ -3427,7 +3468,7 @@
             </div>
             <div class="record-box">
               <div style="font-size:11px;color:var(--text-muted);">最小手数ボーナス</div>
-              <div style="font-size:15px;font-weight:800;">${state.battleMinBlockBonusCount} 回</div>
+              <div style="font-size:15px;font-weight:800;">${state.drillMinBlockBonusCount} 回</div>
             </div>
           </div>
         `;
@@ -3435,10 +3476,11 @@
         // 3D復習リスト生成（未記録問題も補完）
         const revList = document.getElementById('review-btn-list');
         revList.innerHTML = '';
-        const allReviewItems = state.battleQuestions.map((q, idx) => {
-          const hist = state.battleHistoryItems[idx];
+        const allReviewItems = state.drillQuestions.map((q, idx) => {
+          const hist = state.drillHistoryItems[idx];
           return {
-            label: `第${idx + 1}問 ${hist && hist.correct ? '⭕' : '❌'}`,
+            numLabel: `第${idx + 1}問`,
+            isCorrect: !!(hist && hist.correct),
             title: q.title,
             blocks: q.targetBlocks
           };
@@ -3448,7 +3490,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'prob-chip' + (idx === 0 ? ' active' : '');
-          btn.textContent = item.label;
+          btn.innerHTML = `<span>${item.numLabel}</span><span class="material-symbols-rounded ms-icon" aria-hidden="true">${item.isCorrect ? 'check_circle' : 'cancel'}</span>`;
           btn.addEventListener('click', () => {
             revList.querySelectorAll('.prob-chip').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
@@ -3464,19 +3506,19 @@
           document.getElementById('review-caption').textContent = `${allReviewItems[0].title} の正解立体（ドラッグで360度回転）`;
         }
 
-        openModal('modal-battle-result');
+        openModal('modal-drill-result');
         requestAnimationFrame(() => review3DRenderer.render());
       }
 
-      function renderBattleLobbyRecords() {
-        const best = savedData.battleBest;
-        document.getElementById('rec-best-score').textContent = `ランク ${best.rank || '-'} / ${best.score || 0} pt`;
+      function renderDrillLobbyRecords() {
+        const best = savedData.drillBest;
+        document.getElementById('rec-best-points').textContent = `ランク ${best.rank || '-'} / ${best.points || 0} pt`;
         document.getElementById('rec-best-time').textContent = best.bestTimeSec !== null ? `${best.bestTimeSec} 秒` : '-- 秒';
 
         const list = document.getElementById('history-list');
         list.innerHTML = '';
         if (!best.history || best.history.length === 0) {
-          list.innerHTML = '<li class="history-item" style="color:var(--text-muted);">まだバトル履歴がありません。上のボタンから挑戦しよう！</li>';
+          list.innerHTML = '<li class="history-item" style="color:var(--text-muted);">まだ演習履歴がありません。上のボタンから始めましょう！</li>';
           return;
         }
         for (const h of best.history) {
@@ -3484,7 +3526,7 @@
           li.className = 'history-item';
           li.innerHTML = `
             <span><strong>[${h.rank}ランク]</strong> ${h.rule}（${h.date}）</span>
-            <span><strong>${h.score} pt</strong> / ${h.timeSec}秒</span>
+            <span><strong>${h.points || 0} pt</strong> / ${h.timeSec}秒</span>
           `;
           list.appendChild(li);
         }
@@ -3496,28 +3538,28 @@
 
         document.getElementById('tab-practice').classList.toggle('active', isPractice);
         document.getElementById('tab-practice').setAttribute('aria-selected', String(isPractice));
-        document.getElementById('tab-battle').classList.toggle('active', !isPractice);
-        document.getElementById('tab-battle').setAttribute('aria-selected', String(!isPractice));
+        document.getElementById('tab-drill').classList.toggle('active', !isPractice);
+        document.getElementById('tab-drill').setAttribute('aria-selected', String(!isPractice));
 
         if (isPractice) {
-          state.battleActive = false;
-          clearInterval(state.battleTimerId);
+          state.drillActive = false;
+          clearInterval(state.drillTimerId);
           main3DRenderer.autoSpin = false;
-          document.getElementById('main-workspace').classList.remove('quiz-mode');
-          document.getElementById('quiz-overlay').classList.remove('visible');
+          document.getElementById('main-workspace').classList.remove('choice-mode');
+          document.getElementById('choice-overlay').classList.remove('visible');
           document.getElementById('practice-subbar').style.display = '';
-          document.getElementById('battle-subbar').style.display = 'none';
-          document.getElementById('battle-lobby').classList.remove('visible');
+          document.getElementById('drill-subbar').style.display = 'none';
+          document.getElementById('drill-lobby').classList.remove('visible');
           document.getElementById('main-workspace').style.display = '';
           loadPracticeProblem(state.practiceIdx);
         } else {
-          document.getElementById('main-workspace').classList.remove('quiz-mode');
+          document.getElementById('main-workspace').classList.remove('choice-mode');
           document.getElementById('practice-subbar').style.display = 'none';
-          document.getElementById('battle-subbar').style.display = '';
-          document.getElementById('battle-hud').classList.remove('visible');
+          document.getElementById('drill-subbar').style.display = '';
+          document.getElementById('drill-hud').classList.remove('visible');
           document.getElementById('main-workspace').style.display = 'none';
-          document.getElementById('battle-lobby').classList.add('visible');
-          renderBattleLobbyRecords();
+          document.getElementById('drill-lobby').classList.add('visible');
+          renderDrillLobbyRecords();
         }
       }
 
@@ -3584,7 +3626,7 @@
                 // PCマウスは直感操作としてクリック配置も許可
                 if (hit && hit.placeCell) placeBlockAt(hit.placeCell);
               } else {
-                showToast('ブロックを置くには下の「🧱 置く」を押してください');
+                showToast('ブロックを置くには下の「置く」を押してください');
               }
             } else if (state.toolMode === 'place') {
               if (hit && hit.placeCell) {
@@ -3642,6 +3684,17 @@
         drawOrthoCanvas(document.getElementById('canvas-user-ortho'), state.userOrtho, state.matchFlags);
         main3DRenderer.render();
 
+        const choiceOverlay = document.getElementById('choice-overlay');
+        if (choiceOverlay && choiceOverlay.classList.contains('visible') && state.drillActive) {
+          const q = state.drillQuestions[state.drillQIdx];
+          if (q && q.kind === 'choice' && Array.isArray(q.choices)) {
+            const canvases = choiceOverlay.querySelectorAll('.choice-card-canvas');
+            q.choices.forEach((ch, idx) => {
+              if (canvases[idx]) drawSingleChoiceCanvas(canvases[idx], ch.segs);
+            });
+          }
+        }
+
         const zoomModal = document.getElementById('modal-ortho-zoom');
         if (zoomModal && zoomModal.classList.contains('open')) {
           const ortho = state.zoomTargetType === 'target' ? state.targetOrtho : state.userOrtho;
@@ -3649,7 +3702,7 @@
           drawOrthoCanvas(document.getElementById('canvas-zoom-ortho'), ortho, flags);
         }
 
-        const revModal = document.getElementById('modal-battle-result');
+        const revModal = document.getElementById('modal-drill-result');
         if (revModal && revModal.classList.contains('open')) {
           review3DRenderer.render();
         }
@@ -3675,56 +3728,45 @@
          14. イベント結線＆初期化ブートストラップ
          ======================================================================== */
       function initApp() {
-        // 1. テーマ適用＆切替イベント
-        applyTheme(savedData.themeChoice);
-        document.querySelectorAll('.theme-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            applyTheme(btn.getAttribute('data-theme-choice'));
-            redrawAllCanvases();
-          });
+        // 1. 共通テーマ変更イベントに連動して全キャンバスを再描画
+        document.addEventListener('techportal:themechange', () => {
+          redrawAllCanvases();
         });
 
-        // 2. 初回ヘルプモーダル＆左上ヘルプボタン
+        // 2. 共通ヘルプモーダル＆初回表示設定
         const chkHide = document.getElementById('chk-dont-show-help');
         chkHide.checked = !!savedData.hideHelpOnStart;
 
-        const closeHelpAndSave = () => {
-          savedData.hideHelpOnStart = chkHide.checked;
-          persistData();
-          closeModal('modal-help');
-        };
-
-        document.getElementById('btn-open-help').addEventListener('click', () => {
-          chkHide.checked = !!savedData.hideHelpOnStart;
-          openModal('modal-help');
+        document.querySelectorAll('[data-open-help]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            chkHide.checked = !!savedData.hideHelpOnStart;
+          });
         });
-        document.getElementById('btn-close-help-x').addEventListener('click', closeHelpAndSave);
-        document.getElementById('btn-start-app').addEventListener('click', closeHelpAndSave);
 
-        if (!savedData.hideHelpOnStart) {
-          openModal('modal-help');
+        if (window.TechPortalCommon) {
+          window.TechPortalCommon.onHelpClose((modalId) => {
+            if (modalId === 'commonHelpModal') {
+              savedData.hideHelpOnStart = chkHide.checked;
+              persistData();
+            }
+          });
+          if (!savedData.hideHelpOnStart) {
+            window.TechPortalCommon.openHelpModal('commonHelpModal');
+          }
         }
 
-        // 3. モーダル外タップ＆Escキーで閉じる
+        // 3. アプリ固有モーダル外タップ＆Escキーで閉じる
         document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
           backdrop.addEventListener('click', e => {
             if (e.target === backdrop) {
-              if (backdrop.id === 'modal-help') {
-                closeHelpAndSave();
-              } else {
-                backdrop.classList.remove('open');
-              }
+              backdrop.classList.remove('open');
             }
           });
         });
 
         document.addEventListener('keydown', e => {
           if (e.key === 'Escape') {
-            if (document.getElementById('modal-help').classList.contains('open')) {
-              closeHelpAndSave();
-            } else {
-              closeAllModals();
-            }
+            closeAllModals();
           }
         });
 
@@ -3733,12 +3775,10 @@
         document.getElementById('btn-close-reset-x').addEventListener('click', () => closeModal('modal-reset-confirm'));
         document.getElementById('btn-cancel-reset').addEventListener('click', () => closeModal('modal-reset-confirm'));
         document.getElementById('btn-confirm-reset').addEventListener('click', () => {
-          const keepTheme = savedData.themeChoice;
           savedData = getDefaultState();
-          savedData.themeChoice = keepTheme;
           persistData();
           updateStatsPills();
-          renderBattleLobbyRecords();
+          renderDrillLobbyRecords();
           loadPracticeProblem(0);
           closeModal('modal-reset-confirm');
           showToast('学習記録をすべてリセットしました');
@@ -3746,22 +3786,22 @@
 
         // 5. モード切替タブ
         document.getElementById('tab-practice').addEventListener('click', () => switchAppMode('practice'));
-        document.getElementById('tab-battle').addEventListener('click', () => switchAppMode('battle'));
+        document.getElementById('tab-drill').addEventListener('click', () => switchAppMode('drill'));
 
-        // 6. 練習モードのヒント＆クリアモーダルボタン
+        // 6. 練習モードのヒント＆達成モーダルボタン
         document.getElementById('btn-hint-1').addEventListener('click', () => triggerHint(1));
         document.getElementById('btn-hint-2').addEventListener('click', () => triggerHint(2));
         document.getElementById('btn-hint-3').addEventListener('click', () => triggerHint(3));
 
         const goNextPractice = () => {
-          closeModal('modal-clear');
+          closeModal('modal-complete');
           const nextIdx = (state.practiceIdx + 1) % PRACTICE_PROBLEMS.length;
           loadPracticeProblem(nextIdx);
         };
 
-        document.getElementById('btn-close-clear-x').addEventListener('click', () => closeModal('modal-clear'));
+        document.getElementById('btn-close-complete-x').addEventListener('click', () => closeModal('modal-complete'));
         document.getElementById('btn-inspect-360').addEventListener('click', () => {
-          closeModal('modal-clear');
+          closeModal('modal-complete');
           state.inspectMode = true;
           document.getElementById('inspect-banner').classList.add('visible');
         });
@@ -3769,6 +3809,13 @@
         document.getElementById('btn-next-from-inspect').addEventListener('click', goNextPractice);
 
         // 7. 視点ショートカットボタン
+        document.querySelectorAll('.btn-cam[data-cam]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            main3DRenderer.setCameraPreset(btn.getAttribute('data-cam'));
+            main3DRenderer.render();
+          });
+        });
+
         // 8. 操作ツールバー（1段目：操作モード / 2段目：ブロックの形と向き）
         document.getElementById('tool-rotate').addEventListener('click', () => {
           state.toolMode = 'rotate';
@@ -3809,39 +3856,39 @@
           }
         });
         document.getElementById('tool-undo').addEventListener('click', undoLastMove);
-        document.getElementById('tool-clear').addEventListener('click', clearAllUserBlocks);
+        document.getElementById('tool-erase-all').addEventListener('click', eraseAllUserBlocks);
 
         // 9. 三面図タップ拡大表示
         document.getElementById('wrap-target-ortho').addEventListener('click', () => {
           state.zoomTargetType = 'target';
-          document.getElementById('zoom-modal-title').textContent = '📐 お題の三面図（拡大）';
+          document.getElementById('zoom-modal-title').innerHTML = '<span class="material-symbols-rounded ms-icon" aria-hidden="true">architecture</span><span>お題の三面図（拡大）</span>';
           openModal('modal-ortho-zoom');
           requestAnimationFrame(() => redrawAllCanvases());
         });
         document.getElementById('wrap-user-ortho').addEventListener('click', () => {
           state.zoomTargetType = 'user';
-          document.getElementById('zoom-modal-title').textContent = '🛠️ 自分の三面図（拡大）';
+          document.getElementById('zoom-modal-title').innerHTML = '<span class="material-symbols-rounded ms-icon" aria-hidden="true">construction</span><span>自分の三面図（拡大）</span>';
           openModal('modal-ortho-zoom');
           requestAnimationFrame(() => redrawAllCanvases());
         });
         document.getElementById('btn-close-zoom-x').addEventListener('click', () => closeModal('modal-ortho-zoom'));
 
-        // 10. 挑戦モードイベント
-        document.getElementById('btn-start-speed').addEventListener('click', () => startBattle('speed'));
-        document.getElementById('btn-start-mix').addEventListener('click', () => startBattle('mix'));
-        document.getElementById('btn-battle-skip').addEventListener('click', skipBattleQuestion);
-        document.getElementById('btn-battle-quit').addEventListener('click', () => {
-          state.battleActive = false;
-          clearInterval(state.battleTimerId);
-          switchAppMode('battle');
+        // 10. スピード演習モードイベント
+        document.getElementById('btn-start-speed').addEventListener('click', () => startDrill('speed'));
+        document.getElementById('btn-start-mix').addEventListener('click', () => startDrill('mix'));
+        document.getElementById('btn-drill-skip').addEventListener('click', skipDrillQuestion);
+        document.getElementById('btn-drill-quit').addEventListener('click', () => {
+          state.drillActive = false;
+          clearInterval(state.drillTimerId);
+          switchAppMode('drill');
         });
         document.getElementById('btn-close-result-x').addEventListener('click', () => {
-          closeModal('modal-battle-result');
-          switchAppMode('battle');
+          closeModal('modal-drill-result');
+          switchAppMode('drill');
         });
         document.getElementById('btn-result-to-lobby').addEventListener('click', () => {
-          closeModal('modal-battle-result');
-          switchAppMode('battle');
+          closeModal('modal-drill-result');
+          switchAppMode('drill');
         });
 
         // 11. 3Dキャンバスポインター操作結線

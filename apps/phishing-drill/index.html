@@ -2,8 +2,15 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>偽メール・フィッシング詐欺見抜きタイムアタック｜情報セキュリティ学習</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>偽メール・不審メッセージ判別演習｜中学校 技術科 情報セキュリティ教材</title>
+  <meta name="description" content="中学校「技術・家庭科（技術分野）」D 情報の技術で活用できる情報セキュリティ演習教材。メールやSMSの差出人・URL・文面を確認してフィッシング詐欺を見抜く実践力を養います。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/common.css" />
+  <script src="../../shared/common.js"></script>
   <style>
     /* ==========================================================================
        1. デザイントークン & リセット
@@ -30,13 +37,17 @@
       --ios-blue: #007aff;
       --ios-gray-bg: #f2f2f7;
       --ios-bubble: #e9e9eb;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
-      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.18);
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --app-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --app-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+      --app-shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.18);
+      --app-radius-md: 14px;
+      --app-radius-lg: 20px;
+      --font-app-sans: "Noto Sans JP", "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      --font-app-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .site-header {
+      --border-color: var(--header-border);
     }
 
     * {
@@ -49,11 +60,11 @@
     html, body {
       width: 100%;
       min-height: 100dvh;
-      font-family: var(--font-sans);
+      font-family: var(--font-app-sans);
       background: linear-gradient(160deg, #e6effa 0%, #f4f8fc 50%, #e9f2fb 100%);
       color: var(--text-main);
       line-height: 1.55;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     button {
@@ -74,74 +85,20 @@
     }
 
     /* ==========================================================================
-       2. 共通トップナビゲーション
-       ========================================================================== */
-    .top-bar {
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .brand-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border-light);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .top-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .icon-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-sub);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .icon-pill-btn:hover {
-      background: #f8fafc;
-      transform: translateY(-1px);
-    }
-
-    /* ==========================================================================
-       3. 画面1：スタート画面（学習ツール風デザイン）
+       2. 画面1：スタート画面（学習ツール風デザイン）
        ========================================================================== */
     .container {
       width: 100%;
       max-width: 880px;
       margin: 0 auto;
-      padding: 8px 16px 36px;
+      padding: 16px 16px 36px;
     }
 
     .hero-card {
       background: var(--bg-card);
-      border-radius: var(--radius-lg);
+      border-radius: var(--app-radius-lg);
       padding: 28px 24px;
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--app-shadow-md);
       border: 1px solid rgba(255, 255, 255, 0.9);
       text-align: center;
       margin-bottom: 18px;
@@ -196,7 +153,7 @@
     .tip-item {
       background: #f8fafc;
       border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
+      border-radius: var(--app-radius-md);
       padding: 14px;
     }
 
@@ -271,9 +228,9 @@
     /* スタート画面の自己ベストサマリー */
     .best-banner {
       background: var(--bg-card);
-      border-radius: var(--radius-lg);
+      border-radius: var(--app-radius-lg);
       padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--app-shadow-sm);
       border: 1px solid var(--border-light);
     }
 
@@ -327,23 +284,23 @@
     }
 
     /* ==========================================================================
-       4. 画面2：プレイ画面（iPhone風フレーム完全再現）
+       3. 画面2：演習画面（iPhone風フレーム完全再現）
        ========================================================================== */
-    .play-wrapper {
+    .drill-wrapper {
       width: 100%;
-      min-height: calc(100dvh - 54px);
+      min-height: calc(100dvh - 70px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 4px 12px 14px;
+      padding: 10px 12px 20px;
     }
 
     /* iPhone本体筐体 */
     .iphone-chassis {
       width: 100%;
       max-width: 430px;
-      height: min(760px, calc(100dvh - 68px));
+      height: min(760px, calc(100dvh - 88px));
       min-height: 540px;
       background: #1c1c1e;
       border-radius: 46px;
@@ -425,8 +382,8 @@
       gap: 5px;
     }
 
-    /* ゲーム進行HUDバー */
-    .game-hud {
+    /* 演習進行HUDバー */
+    .drill-hud {
       background: #f8fafc;
       border-bottom: 1px solid #e2e8f0;
       padding: 7px 12px;
@@ -453,7 +410,7 @@
     }
 
     .hud-pill.timer {
-      font-family: var(--font-mono);
+      font-family: var(--font-app-mono);
       background: #0f172a;
       color: #ffffff;
       font-size: 0.8rem;
@@ -624,7 +581,7 @@
     .mail-real-address code {
       display: block;
       margin-top: 2px;
-      font-family: var(--font-mono);
+      font-family: var(--font-app-mono);
       font-size: 0.82rem;
       font-weight: 700;
       background: #ffffff;
@@ -734,7 +691,7 @@
       margin-top: 6px;
       color: #0066cc;
       text-decoration: underline;
-      font-family: var(--font-mono);
+      font-family: var(--font-app-mono);
       font-size: 0.82rem;
       word-break: break-all;
     }
@@ -745,8 +702,9 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      min-height: 40px;
       margin-top: 8px;
-      padding: 7px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
       background: #ffffff;
       border: 1.5px solid var(--ios-blue);
@@ -817,7 +775,7 @@
       border: 1.5px solid #94a3b8;
       border-radius: 10px;
       padding: 10px 12px;
-      font-family: var(--font-mono);
+      font-family: var(--font-app-mono);
       font-size: 0.85rem;
       word-break: break-all;
       color: #334155;
@@ -840,6 +798,7 @@
 
     .sheet-close-btn {
       width: 100%;
+      min-height: 44px;
       padding: 10px;
       border-radius: 12px;
       background: #0f172a;
@@ -959,9 +918,15 @@
     }
 
     .fb-icon {
-      font-size: 3rem;
-      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
       line-height: 1;
+    }
+
+    .fb-icon .material-symbols-rounded {
+      font-size: 3.2rem;
     }
 
     .fb-title {
@@ -998,24 +963,33 @@
       font-weight: 600;
       line-height: 1.5;
       margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--app-shadow-sm);
       text-align: left;
       width: 100%;
     }
 
     .fb-pause-note {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       font-size: 0.72rem;
-      opacity: 0.8;
+      opacity: 0.85;
       margin-bottom: 10px;
     }
 
     .fb-next-btn {
       width: 100%;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       padding: 13px 18px;
       border-radius: 999px;
       font-size: 0.98rem;
       font-weight: 800;
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--app-shadow-md);
       transition: transform 0.12s ease;
     }
 
@@ -1039,13 +1013,13 @@
     }
 
     /* ==========================================================================
-       8. 画面3：結果画面（スコア・振り返り・実在ニュース事例カード）
+       7. 画面3：結果画面（評価点・振り返り・実在ニュース事例カード）
        ========================================================================== */
     .result-section {
       background: var(--bg-card);
-      border-radius: var(--radius-lg);
+      border-radius: var(--app-radius-lg);
       padding: 22px 20px;
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--app-shadow-md);
       border: 1px solid var(--border-light);
       margin-bottom: 18px;
     }
@@ -1061,12 +1035,14 @@
     }
 
     .new-record-badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #ffffff;
       font-size: 0.8rem;
       font-weight: 800;
-      padding: 4px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
       margin-bottom: 8px;
       box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
@@ -1118,7 +1094,7 @@
       margin-bottom: 4px;
     }
 
-    .rank-score-line {
+    .rank-points-line {
       font-size: 0.95rem;
       font-weight: 700;
       color: var(--primary);
@@ -1223,9 +1199,12 @@
     }
 
     .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 0.72rem;
       font-weight: 800;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
     }
 
@@ -1274,6 +1253,7 @@
     }
 
     .news-tab-btn {
+      min-height: 40px;
       padding: 8px 12px;
       border-radius: 10px;
       font-size: 0.8rem;
@@ -1341,6 +1321,9 @@
     }
 
     .news-defense-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       border-radius: 10px;
@@ -1350,8 +1333,22 @@
       color: #1e3a8a;
     }
 
+    .news-tab-warn-icon {
+      color: var(--danger-color);
+    }
+
+    .history-damage-bad {
+      font-weight: 700;
+      color: var(--danger-color);
+    }
+
+    .history-damage-ok {
+      font-weight: 700;
+      color: var(--success-color);
+    }
+
     /* ==========================================================================
-       9. モーダル（自己ベスト・履歴 / 共有端末用リセット確認）
+       8. モーダル（自己ベスト・履歴 / 共有端末用リセット確認）
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -1371,7 +1368,7 @@
       max-width: 560px;
       max-height: 86dvh;
       border-radius: 20px;
-      box-shadow: var(--shadow-lg);
+      box-shadow: var(--app-shadow-lg);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -1386,18 +1383,22 @@
     }
 
     .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 1.05rem;
       font-weight: 800;
       color: #0f172a;
     }
 
     .modal-close-x {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: #f1f5f9;
+      color: #334155;
       font-weight: 800;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
     }
@@ -1438,6 +1439,11 @@
     }
 
     .btn-danger-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
       padding: 8px 14px;
       border-radius: 10px;
       border: 1.5px solid #fca5a5;
@@ -1448,6 +1454,7 @@
     }
 
     .btn-danger-solid {
+      min-height: 40px;
       padding: 10px 18px;
       border-radius: 10px;
       background: #dc2626;
@@ -1457,6 +1464,7 @@
     }
 
     .btn-neutral {
+      min-height: 40px;
       padding: 10px 18px;
       border-radius: 10px;
       background: #e2e8f0;
@@ -1466,7 +1474,7 @@
     }
 
     /* ==========================================================================
-       10. 初回導入・ヘルプモーダル用スタイル
+       9. 初回導入・ヘルプモーダル用スタイル
        ========================================================================== */
     .tutorial-lead {
       font-size: 0.9rem;
@@ -1477,6 +1485,15 @@
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid rgba(37, 99, 235, 0.2);
+    }
+
+    .tutorial-lead-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
     }
 
     .tutorial-steps {
@@ -1511,6 +1528,10 @@
     }
 
     .tutorial-step-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
       font-size: 0.9rem;
       font-weight: 800;
       color: var(--text-main);
@@ -1541,367 +1562,473 @@
       cursor: pointer;
     }
 
+    .help-modal-footer {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
     /* ==========================================================================
-       11. システム上のダークモード対応（prefers-color-scheme: dark）
+       10. モバイル・中幅レスポンシブ調整（共通ヘッダー下での崩れ防止）
        ========================================================================== */
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg-app: #0b1120;
-        --bg-card: #162033;
-        --primary: #3b82f6;
-        --primary-dark: #93c5fd;
-        --primary-light: #1e2d4a;
-        --text-main: #f1f5f9;
-        --text-sub: #cbd5e1;
-        --text-muted: #94a3b8;
-        --border-light: #2b3a55;
-        --ios-blue: #3898ff;
-        --ios-gray-bg: #1c1c1e;
-        --ios-bubble: #2c2c2e;
-        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-        --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.65);
+    @media (max-width: 860px) {
+      .container {
+        padding: 12px 12px 32px;
       }
 
-      html, body {
-        background: linear-gradient(160deg, #090e1a 0%, #11192c 50%, #0d1526 100%);
-        color: var(--text-main);
+      .drill-wrapper {
+        min-height: auto;
+        justify-content: flex-start;
+        padding: 10px 10px 24px;
       }
 
-      .brand-chip {
-        background: rgba(22, 32, 51, 0.9);
-        border-color: var(--border-light);
-        color: #93c5fd;
-      }
-
-      .icon-pill-btn {
-        background: #1e293b;
-        border-color: var(--border-light);
-        color: #e2e8f0;
-      }
-
-      .icon-pill-btn:hover {
-        background: #283548;
-      }
-
-      .hero-card,
-      .best-banner,
-      .result-section {
-        border-color: var(--border-light);
-      }
-
-      .hero-title,
-      .rank-title,
-      .sec-heading,
-      .review-title,
-      .news-card-title,
-      .modal-title {
-        color: #f8fafc;
-      }
-
-      .tip-item,
-      .best-mini-box,
-      .stat-card,
-      .history-row,
-      .tutorial-step-card {
-        background: #1e293b;
-        border-color: var(--border-light);
-      }
-
-      .btn-secondary-lg {
-        background: #1e293b;
-        color: #93c5fd;
-        border-color: #334155;
-      }
-
-      .btn-secondary-lg:hover {
-        background: #26354d;
-        border-color: #3b82f6;
-      }
-
-      /* iPhone画面内のダークモード再現 */
       .iphone-chassis {
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 2px #48484a;
+        height: min(720px, calc(100dvh - 150px));
+        min-height: 520px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-card {
+        padding: 20px 14px;
       }
 
-      .iphone-screen,
-      .ios-statusbar,
-      .ios-content-scroll,
-      .sms-view {
-        background: #000000;
-        color: #f2f2f7;
+      .result-section {
+        padding: 16px 14px;
       }
 
-      .ios-status-icons svg rect[stroke="#000000"] {
-        stroke: #ffffff;
-      }
-      .ios-status-icons svg rect[fill="#000000"],
-      .ios-status-icons svg path[fill="#000000"] {
-        fill: #ffffff;
+      .best-banner {
+        padding: 16px 14px;
       }
 
-      .game-hud {
-        background: #141821;
-        border-bottom-color: #2c3342;
+      .btn-primary-lg,
+      .btn-secondary-lg {
+        width: 100%;
+        min-width: 0;
+        padding: 13px 18px;
+        font-size: 0.96rem;
       }
 
-      .hud-pill.progress {
-        background: #1e3a8a;
-        color: #dbeafe;
+      .iphone-chassis {
+        border-radius: 30px;
+        padding: 8px;
+        height: min(680px, calc(100dvh - 140px));
+        min-height: 500px;
       }
 
-      .hud-pill.timer {
-        background: #27272a;
-        color: #f4f4f5;
+      .iphone-screen {
+        border-radius: 24px;
       }
 
-      .hud-pill.damage {
-        background: #1f2937;
-        color: #e2e8f0;
+      .drill-hud {
+        padding: 6px 8px;
+        gap: 4px;
       }
 
-      .hud-pill.damage.has-damage {
-        background: #450a0a;
-        color: #fecaca;
-        border-color: #b91c1c;
+      .hud-pill {
+        font-size: 0.7rem;
+        padding: 3px 7px;
       }
 
-      .ios-app-nav {
-        background: rgba(28, 28, 30, 0.95);
-        border-bottom-color: #38383a;
+      .history-row {
+        flex-direction: column;
+        align-items: flex-start;
       }
 
-      .ios-app-title {
-        color: #ffffff;
+      .history-row > div:last-child {
+        text-align: left !important;
       }
+    }
 
-      .ios-app-badge {
-        background: #2c2c2e;
-        color: #d1d1d6;
-      }
+    /* ==========================================================================
+       11. ダークモード対応（html.dark 連動：OS自動＋手動切替）
+       ========================================================================== */
+    html.dark {
+      --bg-app: #0b1120;
+      --bg-card: #162033;
+      --primary: #3b82f6;
+      --primary-dark: #93c5fd;
+      --primary-light: #1e2d4a;
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-light: #2b3a55;
+      --ios-blue: #3898ff;
+      --ios-gray-bg: #1c1c1e;
+      --ios-bubble: #2c2c2e;
+      --app-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --app-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --app-shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
 
-      .mail-subject,
-      .mail-sender-name,
-      .sms-sender-id {
-        color: #ffffff;
-      }
+    html.dark,
+    html.dark body {
+      background: linear-gradient(160deg, #090e1a 0%, #11192c 50%, #0d1526 100%);
+      color: var(--text-main);
+    }
 
-      .mail-sender-box {
-        background: #1c1c1e;
-        border-color: #38383a;
-      }
+    html.dark .hero-card,
+    html.dark .best-banner,
+    html.dark .result-section {
+      border-color: var(--border-light);
+    }
 
-      .mail-sender-box:hover {
-        background: #242936;
-        border-color: #3b82f6;
-      }
+    html.dark .hero-title,
+    html.dark .rank-title,
+    html.dark .sec-heading,
+    html.dark .review-title,
+    html.dark .news-card-title,
+    html.dark .modal-title {
+      color: #f8fafc;
+    }
 
-      .sender-tap-hint {
-        background: #172554;
-        color: #60a5fa;
-      }
+    html.dark .tip-item,
+    html.dark .best-mini-box,
+    html.dark .stat-card,
+    html.dark .history-row,
+    html.dark .tutorial-step-card {
+      background: #1e293b;
+      border-color: var(--border-light);
+    }
 
-      .mail-real-address {
-        border-top-color: #475569;
-        color: #cbd5e1;
-      }
+    html.dark .btn-secondary-lg {
+      background: #1e293b;
+      color: #93c5fd;
+      border-color: #334155;
+    }
 
-      .mail-real-address code {
-        background: #0f172a;
-        border-color: #475569;
-        color: #f8fafc;
-      }
+    html.dark .btn-secondary-lg:hover {
+      background: #26354d;
+      border-color: #3b82f6;
+    }
 
-      .mail-body {
-        color: #e5e5ea;
-      }
+    /* iPhone画面内のダークモード再現 */
+    html.dark .iphone-chassis {
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 2px #48484a;
+    }
 
-      .mail-action-card {
-        background: #1c1c1e;
-        border-color: #38383a;
-      }
+    html.dark .iphone-screen,
+    html.dark .ios-statusbar,
+    html.dark .ios-content-scroll,
+    html.dark .sms-view {
+      background: #000000;
+      color: #f2f2f7;
+    }
 
-      .sms-contact-header {
-        border-bottom-color: #2c2c2e;
-      }
+    html.dark .ios-status-icons svg rect[stroke="#000000"] {
+      stroke: #ffffff;
+    }
+    html.dark .ios-status-icons svg rect[fill="#000000"],
+    html.dark .ios-status-icons svg path[fill="#000000"] {
+      fill: #ffffff;
+    }
 
-      .sms-bubble {
-        background: #2c2c2e;
-        color: #f2f2f7;
-      }
+    html.dark .drill-hud {
+      background: #141821;
+      border-bottom-color: #2c3342;
+    }
 
-      .sms-display-url {
-        color: #60a5fa;
-      }
+    html.dark .hud-pill.progress {
+      background: #1e3a8a;
+      color: #dbeafe;
+    }
 
-      .url-inspect-btn {
-        background: #1c1c1e;
-        border-color: #3898ff;
-        color: #60a5fa;
-      }
+    html.dark .hud-pill.timer {
+      background: #27272a;
+      color: #f4f4f5;
+    }
 
-      .url-inspect-btn:hover,
-      .url-inspect-btn.inspected {
-        background: #172554;
-      }
+    html.dark .hud-pill.damage {
+      background: #1f2937;
+      color: #e2e8f0;
+    }
 
-      .url-sheet {
-        background: #1c1c1e;
-        color: #f2f2f7;
-      }
+    html.dark .hud-pill.damage.has-damage {
+      background: #450a0a;
+      color: #fecaca;
+      border-color: #b91c1c;
+    }
 
-      .sheet-title {
-        color: #ffffff;
-      }
+    html.dark .ios-app-nav {
+      background: rgba(28, 28, 30, 0.95);
+      border-bottom-color: #38383a;
+    }
 
-      .url-preview-box {
-        background: #0f172a;
-        border-color: #475569;
-        color: #e2e8f0;
-      }
+    html.dark .ios-app-title {
+      color: #ffffff;
+    }
 
-      .url-domain-highlight {
-        background: #fde047;
-        color: #0f172a;
-      }
+    html.dark .ios-app-badge {
+      background: #2c2c2e;
+      color: #d1d1d6;
+    }
 
-      .sheet-close-btn {
-        background: #3b82f6;
-        color: #ffffff;
-      }
+    html.dark .mail-subject,
+    html.dark .mail-sender-name,
+    html.dark .sms-sender-id {
+      color: #ffffff;
+    }
 
-      .action-dock {
-        background: #141821;
-        border-top-color: #2c3342;
-      }
+    html.dark .mail-sender-box {
+      background: #1c1c1e;
+      border-color: #38383a;
+    }
 
-      .home-indicator {
-        background: #ffffff;
-        opacity: 0.35;
-      }
+    html.dark .mail-sender-box:hover {
+      background: #242936;
+      border-color: #3b82f6;
+    }
 
-      /* フィードバックオーバーレイ */
-      .feedback-overlay.type-correct {
-        background: rgba(6, 78, 59, 0.96);
-        color: #ecfdf5;
-      }
+    html.dark .sender-tap-hint {
+      background: #172554;
+      color: #60a5fa;
+    }
 
-      .feedback-overlay.type-false-positive {
-        background: rgba(120, 53, 15, 0.96);
-        color: #fef3c7;
-      }
+    html.dark .mail-real-address {
+      border-top-color: #475569;
+      color: #cbd5e1;
+    }
 
-      .fb-point-box {
-        background: rgba(15, 23, 42, 0.92);
-        color: #f1f5f9;
-      }
+    html.dark .mail-real-address code {
+      background: #0f172a;
+      border-color: #475569;
+      color: #f8fafc;
+    }
 
-      /* 結果画面・振り返り・ニュースカード */
-      .stat-value {
-        color: #f8fafc;
-      }
+    html.dark .mail-body {
+      color: #e5e5ea;
+    }
 
-      .review-item {
-        background: #1e293b;
-        border-color: var(--border-light);
-      }
+    html.dark .mail-action-card {
+      background: #1c1c1e;
+      border-color: #38383a;
+    }
 
-      .review-item.correct {
-        background: #0f2922;
-        border-color: #065f46;
-      }
+    html.dark .sms-contact-header {
+      border-bottom-color: #2c2c2e;
+    }
 
-      .review-item.wrong {
-        background: #2c1215;
-        border-color: #991b1b;
-      }
+    html.dark .sms-bubble {
+      background: #2c2c2e;
+      color: #f2f2f7;
+    }
 
-      .review-highlight {
-        background: #0f172a;
-        color: #fca5a5;
-      }
+    html.dark .sms-display-url {
+      color: #60a5fa;
+    }
 
-      .review-item.correct .review-highlight {
-        color: #6ee7b7;
-      }
+    html.dark .url-inspect-btn {
+      background: #1c1c1e;
+      border-color: #3898ff;
+      color: #60a5fa;
+    }
 
-      .news-tab-btn {
-        background: #1e293b;
-        color: #cbd5e1;
-      }
+    html.dark .url-inspect-btn:hover,
+    html.dark .url-inspect-btn.inspected {
+      background: #172554;
+    }
 
-      .news-tab-btn:hover {
-        background: #283548;
-      }
+    html.dark .url-sheet {
+      background: #1c1c1e;
+      color: #f2f2f7;
+    }
 
-      .news-tab-btn.active {
-        background: #1e3a8a;
-        color: #dbeafe;
-        border-color: #3b82f6;
-      }
+    html.dark .sheet-title {
+      color: #ffffff;
+    }
 
-      .news-card {
-        background: #1e293b;
-        border-color: #334155;
-      }
+    html.dark .url-preview-box {
+      background: #0f172a;
+      border-color: #475569;
+      color: #e2e8f0;
+    }
 
-      .news-card.matched-card {
-        background: #2a1418;
-        border-color: #ef4444;
-      }
+    html.dark .url-domain-highlight {
+      background: #fde047;
+      color: #0f172a;
+    }
 
-      .news-card-body {
-        color: #e2e8f0;
-      }
+    html.dark .sheet-close-btn {
+      background: #3b82f6;
+      color: #ffffff;
+    }
 
-      .news-defense-box {
-        background: #172554;
-        border-color: #1d4ed8;
-        color: #dbeafe;
-      }
+    html.dark .action-dock {
+      background: #141821;
+      border-top-color: #2c3342;
+    }
 
-      /* モーダル */
-      .modal-dialog {
-        background: #162033;
-        border: 1px solid var(--border-light);
-      }
+    html.dark .home-indicator {
+      background: #ffffff;
+      opacity: 0.35;
+    }
 
-      .modal-close-x {
-        background: #1e293b;
-        color: #e2e8f0;
-      }
+    /* フィードバックオーバーレイ */
+    html.dark .feedback-overlay.type-correct {
+      background: rgba(6, 78, 59, 0.96);
+      color: #ecfdf5;
+    }
 
-      .btn-danger-outline {
-        background: #2a1418;
-        border-color: #991b1b;
-        color: #fca5a5;
-      }
+    html.dark .feedback-overlay.type-false-positive {
+      background: rgba(120, 53, 15, 0.96);
+      color: #fef3c7;
+    }
 
-      .btn-neutral {
-        background: #334155;
-        color: #f1f5f9;
-      }
+    html.dark .fb-point-box {
+      background: rgba(15, 23, 42, 0.92);
+      color: #f1f5f9;
+    }
+
+    /* 結果画面・振り返り・ニュースカード */
+    html.dark .stat-value {
+      color: #f8fafc;
+    }
+
+    html.dark .stat-value.danger {
+      color: #f87171;
+    }
+
+    html.dark .stat-value.safe {
+      color: #4ade80;
+    }
+
+    html.dark .badge-qnum { background: #334155; color: #f1f5f9; }
+    html.dark .badge-ok { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    html.dark .badge-ng { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    html.dark .badge-scam { background: rgba(244, 63, 94, 0.24); color: #fda4af; }
+    html.dark .badge-safe { background: rgba(59, 130, 246, 0.24); color: #93c5fd; }
+    html.dark .badge-inspected { background: rgba(245, 158, 11, 0.24); color: #fde68a; }
+
+    html.dark .review-item {
+      background: #1e293b;
+      border-color: var(--border-light);
+    }
+
+    html.dark .review-item.correct {
+      background: #0f2922;
+      border-color: #065f46;
+    }
+
+    html.dark .review-item.wrong {
+      background: #2c1215;
+      border-color: #991b1b;
+    }
+
+    html.dark .review-highlight {
+      background: #0f172a;
+      color: #fca5a5;
+    }
+
+    html.dark .review-item.correct .review-highlight {
+      color: #6ee7b7;
+    }
+
+    html.dark .news-tab-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+
+    html.dark .news-tab-btn:hover {
+      background: #283548;
+    }
+
+    html.dark .news-tab-btn.active {
+      background: #1e3a8a;
+      color: #dbeafe;
+      border-color: #3b82f6;
+    }
+
+    html.dark .news-card {
+      background: #1e293b;
+      border-color: #334155;
+    }
+
+    html.dark .news-card.matched-card {
+      background: #2a1418;
+      border-color: #ef4444;
+    }
+
+    html.dark .news-card-body {
+      color: #e2e8f0;
+    }
+
+    html.dark .news-defense-box {
+      background: #172554;
+      border-color: #1d4ed8;
+      color: #dbeafe;
+    }
+
+    /* モーダル */
+    html.dark .modal-dialog {
+      background: #162033;
+      border: 1px solid var(--border-light);
+    }
+
+    html.dark .modal-close-x {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    html.dark .btn-danger-outline {
+      background: #2a1418;
+      border-color: #991b1b;
+      color: #fca5a5;
+    }
+
+    html.dark .btn-neutral {
+      background: #334155;
+      color: #f1f5f9;
+    }
+
+    html.dark .tutorial-lead {
+      border-color: rgba(96, 165, 250, 0.35);
     }
   </style>
 </head>
 <body>
 
   <!-- ========================================================================
-       共通トップナビゲーション
+       全アプリ共通ヘッダー
        ======================================================================== -->
-  <header class="top-bar">
-    <div class="brand-chip">
-      <span>🛡️ 中学校 技術科｜情報セキュリティ演習</span>
-    </div>
-    <div class="top-controls">
-      <button type="button" id="btn-sound-toggle" class="icon-pill-btn" aria-label="効果音の切り替え">
-        <span id="sound-icon">🔊</span>
-        <span id="sound-label">効果音 ON</span>
-      </button>
-      <button type="button" id="btn-open-help" class="icon-pill-btn" aria-label="遊び方・ヘルプを開く">
-        <span>❓</span>
-        <span>遊び方</span>
-      </button>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-header-row">
+        <!-- 左領域：ポータルへ戻る ＋ アプリタイトル -->
+        <div class="header-left">
+          <a href="../../index.html" class="header-back-link" aria-label="ポータルへ戻る">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_back</span>
+            <span>ポータルへ<span class="header-back-text-long">戻る</span></span>
+          </a>
+          <div class="header-brand">
+            <div class="header-brand-icon" aria-hidden="true">
+              <span class="material-symbols-rounded ms-icon-lg">verified_user</span>
+            </div>
+            <div class="header-title-block">
+              <h1 class="header-title">偽メール・不審メッセージ判別演習</h1>
+              <p class="header-subtitle">中学校 技術科｜D 情報の技術（情報セキュリティ・モラル）</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央〜右領域：アプリ固有メニュー -->
+        <div class="header-app-menu">
+          <button type="button" id="btn-sound-toggle" class="header-btn" aria-label="効果音の切り替え">
+            <span class="material-symbols-rounded ms-icon" id="sound-icon" aria-hidden="true">volume_up</span>
+            <span id="sound-label">効果音 ON</span>
+          </button>
+        </div>
+
+        <!-- 右端領域：共通ユーティリティ（ヘルプ・テーマ切替） -->
+        <div class="header-utils">
+          <button type="button" class="header-btn" data-open-help aria-label="使い方・学習ガイドを開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
+            <span>使い方</span>
+          </button>
+          <button type="button" class="header-btn" data-theme-toggle>
+            <span class="material-symbols-rounded ms-icon" data-theme-icon aria-hidden="true">brightness_auto</span>
+            <span data-theme-label>自動</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -1910,11 +2037,11 @@
        ======================================================================== -->
   <main id="screen-start" class="container">
     <section class="hero-card">
-      <span class="subject-tag">全8問タイムアタック（約2〜3分）</span>
-      <h1 class="hero-title">
+      <span class="subject-tag">全8問 判別演習（約2〜3分）</span>
+      <h2 class="hero-title">
         偽メール・フィッシング詐欺<br />
-        <span>見抜きタイムアタック</span>
-      </h1>
+        <span>見抜き判別演習</span>
+      </h2>
       <p class="hero-desc">
         あなたのスマホに次々と届くメールやSMS（ショートメッセージ）。<br />
         「差出人アドレス」や「リンク先URL」を素早く確認して、<strong>本物（安全）</strong>と<strong>詐欺</strong>を正確に見抜こう！
@@ -1922,25 +2049,36 @@
 
       <div class="tips-grid">
         <div class="tip-item">
-          <div class="tip-head">① 差出人欄をタップ！</div>
+          <div class="tip-head">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">touch_app</span>
+            <span>① 差出人欄をタップ！</span>
+          </div>
           <div class="tip-body">メールの表示名にだまされず、差出人欄をタップして本当のメールアドレスを確認しよう。</div>
         </div>
         <div class="tip-item">
-          <div class="tip-head">② URL確認ボタンを押す！</div>
-          <div class="tip-body">リンクを開く前に「🔍 リンク先URLを確認」を押し、ドメイン（公式と違う文字）をチェックしよう。</div>
+          <div class="tip-head">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+            <span>② URL確認ボタンを押す！</span>
+          </div>
+          <div class="tip-body">リンクを開く前に「リンク先URLを確認」を押し、ドメイン（公式と違う文字）をチェックしよう。</div>
         </div>
         <div class="tip-item">
-          <div class="tip-head">③ 焦らせる言葉に注意！</div>
+          <div class="tip-head">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span>
+            <span>③ 焦らせる言葉に注意！</span>
+          </div>
           <div class="tip-body">「24時間以内に停止」「差し押さえ」とパニックにさせる手口に注意。本物の連絡を誤って消さないことも大切！</div>
         </div>
       </div>
 
       <div class="cta-group">
-        <button type="button" id="btn-start-game" class="btn-primary-lg">
-          <span>🚀 タイムアタック開始（全8問）</span>
+        <button type="button" id="btn-start-drill" class="btn-primary-lg">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">rocket_launch</span>
+          <span>判別演習を開始（全8問）</span>
         </button>
         <button type="button" id="btn-open-records-start" class="btn-secondary-lg">
-          <span>🏆 自己ベスト・挑戦履歴</span>
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">workspace_premium</span>
+          <span>自己ベスト・挑戦履歴</span>
         </button>
       </div>
     </section>
@@ -1948,8 +2086,11 @@
     <!-- 自己ベスト表示バナー -->
     <section class="best-banner" aria-label="自己ベスト記録">
       <div class="best-banner-header">
-        <div class="best-banner-title">🏅 この端末の自己ベスト記録</div>
-        <span id="start-play-count" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">挑戦回数：0回</span>
+        <div class="best-banner-title">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">military_tech</span>
+          <span>この端末の自己ベスト記録</span>
+        </div>
+        <span id="start-attempt-count" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">挑戦回数：0回</span>
       </div>
       <div class="best-mini-grid">
         <div class="best-mini-box">
@@ -1957,15 +2098,15 @@
           <div class="best-mini-val" id="best-rank-disp">--</div>
         </div>
         <div class="best-mini-box">
-          <div class="best-mini-label">最高スコア</div>
-          <div class="best-mini-val" id="best-score-disp">-- 点</div>
+          <div class="best-mini-label">最高評価点</div>
+          <div class="best-mini-val" id="best-points-disp">-- 点</div>
         </div>
         <div class="best-mini-box">
           <div class="best-mini-label">最小被害額</div>
           <div class="best-mini-val" id="best-damage-disp">-- 円</div>
         </div>
         <div class="best-mini-box">
-          <div class="best-mini-label">最速クリアタイム</div>
+          <div class="best-mini-label">最速完了タイム</div>
           <div class="best-mini-val" id="best-time-disp">-- 秒</div>
         </div>
       </div>
@@ -1973,9 +2114,9 @@
   </main>
 
   <!-- ========================================================================
-       画面2：プレイ画面（iPhone風フレーム）
+       画面2：演習画面（iPhone風フレーム）
        ======================================================================== -->
-  <section id="screen-play" class="play-wrapper hidden" aria-label="ゲームプレイ画面">
+  <section id="screen-drill" class="drill-wrapper hidden" aria-label="判別演習画面">
     <div class="iphone-chassis">
       <div class="iphone-screen">
 
@@ -2006,8 +2147,8 @@
           </div>
         </div>
 
-        <!-- ゲーム進行HUD -->
-        <div class="game-hud">
+        <!-- 演習進行HUD -->
+        <div class="drill-hud">
           <span class="hud-pill progress" id="hud-progress">第 1 / 8 問</span>
           <span class="hud-pill timer" id="hud-timer">00:00.0</span>
           <span class="hud-pill damage" id="hud-damage">被害額：0円</span>
@@ -2028,11 +2169,17 @@
         <!-- 下部仕分けボタン -->
         <div class="action-dock">
           <button type="button" id="btn-judge-safe" class="judge-btn safe">
-            <span class="judge-btn-main">✅ 安全</span>
+            <span class="judge-btn-main">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">check_circle</span>
+              <span>安全</span>
+            </span>
             <span class="judge-btn-sub">本物として処理</span>
           </button>
           <button type="button" id="btn-judge-scam" class="judge-btn scam">
-            <span class="judge-btn-main">🚨 詐欺</span>
+            <span class="judge-btn-main">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">report</span>
+              <span>詐欺</span>
+            </span>
             <span class="judge-btn-sub">迷惑報告・削除</span>
           </button>
         </div>
@@ -2043,7 +2190,10 @@
         <div id="url-sheet-backdrop" class="url-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title-text">
           <div class="url-sheet" id="url-sheet-panel">
             <div class="sheet-handle"></div>
-            <div class="sheet-title" id="sheet-title-text">🔍 実際のリンク先URL（安全プレビュー）</div>
+            <div class="sheet-title" id="sheet-title-text">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+              <span>実際のリンク先URL（安全プレビュー）</span>
+            </div>
             <div class="url-preview-box" id="url-preview-content"></div>
             <p class="sheet-hint">※ 黄色く強調された<strong>ドメイン部分</strong>が公式と一致しているか確認しよう！（外部サイトには移動しません）</p>
             <button type="button" id="btn-close-url-sheet" class="sheet-close-btn">確認を閉じる</button>
@@ -2052,15 +2202,23 @@
 
         <!-- 解答直後フィードバックオーバーレイ -->
         <div id="feedback-overlay" class="feedback-overlay hidden" role="alertdialog" aria-live="assertive">
-          <div class="fb-icon" id="fb-icon">⭕</div>
+          <div class="fb-icon" id="fb-icon">
+            <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+          </div>
           <div class="fb-title" id="fb-title">正解！</div>
           <div class="fb-damage-box hidden" id="fb-damage-box">
             <span id="fb-damage-text"></span>
             <span class="fb-damage-amount" id="fb-damage-amount"></span>
           </div>
           <div class="fb-point-box" id="fb-point-box"></div>
-          <div class="fb-pause-note">⏱ 解説表示中はタイマーを一時停止しています</div>
-          <button type="button" id="btn-next-question" class="fb-next-btn">次の問題へ ➔</button>
+          <div class="fb-pause-note">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">timer</span>
+            <span>解説表示中はタイマーを一時停止しています</span>
+          </div>
+          <button type="button" id="btn-next-question" class="fb-next-btn">
+            <span>次の問題へ</span>
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_forward</span>
+          </button>
         </div>
 
       </div>
@@ -2072,16 +2230,19 @@
        ======================================================================== -->
   <main id="screen-result" class="container hidden">
 
-    <!-- 1. 総合スコア＆ランク表示 -->
+    <!-- 1. 総合評価点＆ランク表示 -->
     <section class="result-section">
       <div class="rank-hero">
-        <div id="res-new-record" class="new-record-badge hidden">🎉 NEW RECORD! 自己ベスト更新！</div>
+        <div id="res-new-record" class="new-record-badge hidden">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">celebration</span>
+          <span>NEW RECORD! 自己ベスト更新！</span>
+        </div>
         <div id="res-rank-circle" class="rank-badge-circle rank-A">
           <span class="rank-letter" id="res-rank-letter">A</span>
           <span class="rank-sub">RANK</span>
         </div>
         <h2 class="rank-title" id="res-rank-title">優秀なセキュリティ見抜き師</h2>
-        <div class="rank-score-line" id="res-score-line">総合スコア：820 / 1,000 点</div>
+        <div class="rank-points-line" id="res-points-line">総合評価点：820 / 1,000 点</div>
       </div>
 
       <div class="stats-grid-4">
@@ -2110,7 +2271,10 @@
 
     <!-- 2. 今回出題された8問の振り返りリスト -->
     <section class="result-section">
-      <h3 class="sec-heading">📋 今回出題された8問の振り返り</h3>
+      <h3 class="sec-heading">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">fact_check</span>
+        <span>今回出題された8問の振り返り</span>
+      </h3>
       <div class="review-list" id="res-review-list">
         <!-- JavaScriptで8問分を描画 -->
       </div>
@@ -2118,9 +2282,12 @@
 
     <!-- 3. 実際にあったニュース事例カード（全5事例） -->
     <section class="result-section">
-      <h3 class="sec-heading">📰 実際にあったニュース事例（全5事例）</h3>
+      <h3 class="sec-heading">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">newspaper</span>
+        <span>実際にあったニュース事例（全5事例）</span>
+      </h3>
       <p style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 12px;">
-        ゲームに出てきた手口は、実際に日本国内で多くの被害を出している詐欺をもとにしています。タブを切り替えて確認しよう！
+        演習に出てきた手口は、実際に日本国内で多くの被害を出している詐欺をもとにしています。タブを切り替えて確認しよう！
       </p>
       <div class="news-tabs" id="news-tabs-bar" role="tablist">
         <!-- JavaScriptで5つのタブボタンを描画 -->
@@ -2132,14 +2299,17 @@
 
     <!-- 4. アクションボタン -->
     <div class="cta-group" style="margin-bottom: 24px;">
-      <button type="button" id="btn-retry-game" class="btn-primary-lg">
-        <span>🔄 別の問題で再挑戦する（ランダム8問）</span>
+      <button type="button" id="btn-retry-drill" class="btn-primary-lg">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">refresh</span>
+        <span>別の問題で再挑戦する（ランダム8問）</span>
       </button>
       <button type="button" id="btn-open-records-result" class="btn-secondary-lg">
-        <span>🏆 自己ベスト・挑戦履歴</span>
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">workspace_premium</span>
+        <span>自己ベスト・挑戦履歴</span>
       </button>
       <button type="button" id="btn-back-title" class="btn-secondary-lg">
-        <span>🏠 タイトルへ戻る</span>
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">home</span>
+        <span>タイトルへ戻る</span>
       </button>
     </div>
   </main>
@@ -2150,8 +2320,13 @@
   <div id="modal-records" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-records-title">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3 class="modal-title" id="modal-records-title">🏆 自己ベスト＆挑戦履歴</h3>
-        <button type="button" id="btn-close-records" class="modal-close-x" aria-label="閉じる">✕</button>
+        <h3 class="modal-title" id="modal-records-title">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">workspace_premium</span>
+          <span>自己ベスト＆挑戦履歴</span>
+        </h3>
+        <button type="button" id="btn-close-records" class="modal-close-x" aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
       <div class="modal-body">
         <div class="best-mini-grid" style="margin-bottom: 16px;">
@@ -2160,8 +2335,8 @@
             <div class="best-mini-val" id="modal-best-rank">--</div>
           </div>
           <div class="best-mini-box">
-            <div class="best-mini-label">最高スコア</div>
-            <div class="best-mini-val" id="modal-best-score">-- 点</div>
+            <div class="best-mini-label">最高評価点</div>
+            <div class="best-mini-val" id="modal-best-points">-- 点</div>
           </div>
           <div class="best-mini-box">
             <div class="best-mini-label">最小被害額</div>
@@ -2179,7 +2354,10 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" id="btn-ask-reset" class="btn-danger-outline">🗑️ 記録リセット（共有端末用）</button>
+        <button type="button" id="btn-ask-reset" class="btn-danger-outline">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">delete</span>
+          <span>記録リセット（共有端末用）</span>
+        </button>
         <button type="button" id="btn-close-records-bottom" class="btn-neutral">閉じる</button>
       </div>
     </div>
@@ -2191,7 +2369,10 @@
   <div id="modal-confirm-reset" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="reset-dialog-title">
     <div class="modal-dialog" style="max-width: 400px;">
       <div class="modal-header">
-        <h3 class="modal-title" id="reset-dialog-title">⚠️ 記録のリセット確認</h3>
+        <h3 class="modal-title" id="reset-dialog-title">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span>
+          <span>記録のリセット確認</span>
+        </h3>
       </div>
       <div class="modal-body">
         <p style="font-size: 0.92rem; color: var(--text-main); line-height: 1.6;">
@@ -2207,50 +2388,69 @@
   </div>
 
   <!-- ========================================================================
-       モーダル3：導入・ゲームの遊び方ポップアップ（初回起動＆ヘルプボタン共通）
+       共通ヘルプ・初回導入モーダル（初回起動＆ヘッダー「使い方」共通）
        ======================================================================== -->
-  <div id="modal-tutorial" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-dialog-title">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h3 class="modal-title" id="tutorial-dialog-title">📖 はじめに・ゲームの遊び方</h3>
-        <button type="button" id="btn-close-tutorial" class="modal-close-x" aria-label="閉じる">✕</button>
+  <div class="common-modal-backdrop" id="commonHelpModal" role="dialog" aria-modal="true" aria-labelledby="commonHelpTitle" aria-hidden="true">
+    <div class="common-modal">
+      <div class="common-modal-header">
+        <h2 class="common-modal-title" id="commonHelpTitle">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">menu_book</span>
+          <span>はじめに・演習の使い方</span>
+        </h2>
+        <button type="button" class="common-modal-close" data-close-help aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
-      <div class="modal-body">
+      <div class="common-modal-body">
         <div class="tutorial-lead">
-          <strong>🎯 この演習の目的：</strong><br />
-          スマホに届くメールやSMS（ショートメッセージ）の中から、<strong>本物（安全）</strong>と<strong>フィッシング詐欺</strong>を素早く見抜く力を身につける全8問のタイムアタックです。
+          <div class="tutorial-lead-head">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">flag</span>
+            <span>この演習の目的：</span>
+          </div>
+          <div>
+            スマホに届くメールやSMS（ショートメッセージ）の中から、<strong>本物（安全）</strong>と<strong>フィッシング詐欺</strong>を素早く見抜く力を身につける全8問の判別演習です。
+          </div>
         </div>
 
         <div class="tutorial-steps">
           <div class="tutorial-step-card">
             <div class="tutorial-step-num">1</div>
             <div>
-              <div class="tutorial-step-title">差出人欄をタップしてアドレス確認</div>
+              <div class="tutorial-step-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">touch_app</span>
+                <span>差出人欄をタップしてアドレス確認</span>
+              </div>
               <div class="tutorial-step-desc">メール画面では表示名にだまされず、差出人欄をタップして隠れている<strong>本当のメールアドレス（@より後ろ）</strong>を確認しよう！</div>
             </div>
           </div>
           <div class="tutorial-step-card">
             <div class="tutorial-step-num">2</div>
             <div>
-              <div class="tutorial-step-title">「🔍 リンク先URLを確認」でドメインチェック</div>
+              <div class="tutorial-step-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+                <span>「リンク先URLを確認」でドメインチェック</span>
+              </div>
               <div class="tutorial-step-desc">リンクを開く前に確認ボタンを押すと、実際の遷移先URLが安全にプレビュー表示されます（外部サイトには移動しません）。</div>
             </div>
           </div>
           <div class="tutorial-step-card">
             <div class="tutorial-step-num">3</div>
             <div>
-              <div class="tutorial-step-title">「✅ 安全」か「🚨 詐欺」で素早く仕分け！</div>
+              <div class="tutorial-step-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">verified_user</span>
+                <span>「安全」か「詐欺」で素早く仕分け！</span>
+              </div>
               <div class="tutorial-step-desc">根拠を確認したら下のボタンで判定！詐欺に引っかかると架空被害が発生し、本物を誤って削除しても減点されます。</div>
             </div>
           </div>
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="common-modal-footer help-modal-footer">
         <label class="checkbox-label">
           <input type="checkbox" id="chk-dont-show-tutorial" />
           <span>次回開くときに表示しない</span>
         </label>
-        <button type="button" id="btn-close-tutorial-bottom" class="btn-primary-lg" style="min-width: auto; padding: 10px 22px; font-size: 0.92rem;">
+        <button type="button" class="common-btn-primary" data-close-help>
           はじめる（閉じる）
         </button>
       </div>
@@ -2258,7 +2458,7 @@
   </div>
 
   <!-- ========================================================================
-       JavaScript：問題バンク・実在ニュース事例・ゲームロジック
+       JavaScript：問題バンク・実在ニュース事例・演習ロジック
        ======================================================================== -->
   <script>
     /**
@@ -2278,7 +2478,7 @@
      * - body: 本文テキスト
      * - ctaLabel: メール内のリンクボタン文言（任意・null可）
      * - displayUrl: SMS本文内に表示されるURL（任意・null可）
-     * - realUrl: 「🔍 リンク先URLを確認」で表示される実際の遷移先URL（任意・null可）
+     * - realUrl: 「リンク先URLを確認」で表示される実際の遷移先URL（任意・null可）
      * - damageAmount: 詐欺に引っかかった場合の架空被害額（円）
      * - damageScenario: 詐欺に引っかかった時の具体的な被害シナリオ
      * - explanation: 解答直後＆振り返りリストで表示する「見抜くポイント」
@@ -2505,23 +2705,23 @@
         explanation: "「えきネッ卜」の最後の「ト」が漢字の「卜（ぼく）」にすり替えられており、ドメインも「.xyz」です！"
       },
 
-      // --- 6. 身近な学校・SNS・ゲーム系詐欺（詐欺） ---
+      // --- 6. 身近な学校・SNS・人気アプリ系詐欺（詐欺） ---
       {
         id: "q14",
         channel: "mail",
         isScam: true,
         newsCategory: 5,
-        title: "人気ゲームの限定アイテム・無料コイン当選詐欺",
+        title: "人気アプリの限定アイテム・無料ポイント当選詐欺",
         senderName: "Apexia Legends 公式イベント運営",
         senderAddress: "gift-event@apexia-free-skins.top",
-        subject: "【当選通知】5周年記念！限定レジェンドスキン＆5,000コイン無料配布",
+        subject: "【当選通知】5周年記念！限定レジェンドスキン＆5,000ポイント無料配布",
         timestamp: "09:18",
-        body: "おめでとうございます！抽選の結果、あなたのアカウントが「5周年記念特別ギフト」に当選しました。\n以下の特設ページからゲームIDとパスワードでログインすると、即座にプレゼントボックスへアイテムが付与されます。",
+        body: "おめでとうございます！抽選の結果、あなたのアカウントが「5周年記念特別ギフト」に当選しました。\n以下の特設ページからアプリIDとパスワードでログインすると、即座にプレゼントボックスへアイテムが付与されます。",
         ctaLabel: "限定アイテムを受け取る",
         realUrl: "https://apexia-free-skins.top/claim",
         damageAmount: 45000,
-        damageScenario: "ゲームのログインIDとパスワードを入力してしまい、長年育てたアカウントを乗っ取られてフレンドにも詐欺リンクを送られた！",
-        explanation: "「無料アイテム当選」で釣り、外部の「.top」サイトでゲームのパスワードを入力させるアカウント乗っ取り詐欺です。"
+        damageScenario: "アプリのログインIDとパスワードを入力してしまい、長年育てたアカウントを乗っ取られてフレンドにも詐欺リンクを送られた！",
+        explanation: "「無料アイテム当選」で釣り、外部の「.top」サイトでアプリのパスワードを入力させるアカウント乗っ取り詐欺です。"
       },
       {
         id: "q15",
@@ -2696,35 +2896,35 @@
         tabLabel: "事例1：銀行不正送金",
         title: "ネットバンキングの不正送金被害（過去最悪規模の被害）",
         body: "実在する銀行をかたる偽メールやSMSから本物そっくりの偽サイトへ誘導され、口座のID・パスワードだけでなく、スマホに届くSMS認証コード（ワンタイムパスワード）まで盗み取られる事件が急増しました。警察庁の公表によると、2024年の1年間だけでも国内で4,300件以上、被害額は約86億8,900万円にのぼる極めて深刻な被害が発生しています。",
-        defense: "🛡️ 対策：銀行のSMSやメールのリンクからは絶対にログインせず、必ず公式アプリや自分で登録したブックマークからアクセスしよう！"
+        defense: "対策：銀行のSMSやメールのリンクからは絶対にログインせず、必ず公式アプリや自分で登録したブックマークからアクセスしよう！"
       },
       {
         id: 2,
         tabLabel: "事例2：宅配便偽SMS",
         title: "宅配便の偽SMSによるスマホ乗っ取り＆被害拡散",
         body: "「お荷物が不在のため持ち帰りました」という宅配便を装う偽SMSのURLを開き、画面の指示に従って不正なアプリをインストールしてしまった事例が多発しました。その結果、スマホ決済サービスを勝手に使われただけでなく、自分のスマホがウイルスに乗っ取られ、登録していた友人や見知らぬ番号へ大量の偽SMSを勝手に送信させられ、高額な通信料を請求される被害も起きています。",
-        defense: "🛡️ 対策：SMSのリンクから提供元不明のアプリをインストールしないこと。不在通知は公式サイトや公式アプリで伝票番号を入れて確認しよう！"
+        defense: "対策：SMSのリンクから提供元不明のアプリをインストールしないこと。不在通知は公式サイトや公式アプリで伝票番号を入れて確認しよう！"
       },
       {
         id: 3,
         tabLabel: "事例3：未納・差押詐欺",
         title: "国税庁などをかたる「未納・差し押さえ」詐欺",
         body: "「税金の未納があります」「本日中に財産を差し押さえます」「電気を止めます」といった強い言葉で相手をパニックにさせ、冷静な判断力を奪う手口です。偽の納税サイトでクレジットカード情報やマイナンバー等の個人情報を入力させたり、コンビニで電子マネー（プリペイドカード）を買わせて番号を写真で送らせる被害が全国で多発しました。",
-        defense: "🛡️ 対策：国や自治体、インフラ企業がメールやSMSで「差し押さえ」を予告したり、プリペイドカード払いを求めることは100%ありません！"
+        defense: "対策：国や自治体、インフラ企業がメールやSMSで「差し押さえ」を予告したり、プリペイドカード払いを求めることは100%ありません！"
       },
       {
         id: 4,
         tabLabel: "事例4：生成AIの悪用",
         title: "生成AIで巧妙化する「自然な日本語」の偽メール",
         body: "フィッシング対策協議会への報告件数は毎月10万件を超える水準で推移しています。以前は「不自然な日本語や漢字の間違いがあるから偽物」と見抜くことができましたが、近年は犯行グループが生成AIを悪用しているため、敬語も文章構成も完璧な偽メールが大量に作られています。文章の自然さだけでは本物か偽物か見分けられなくなっています。",
-        defense: "🛡️ 対策：文章が丁寧でも信用せず、「差出人のメールアドレス（@より後ろ）」と「リンク先のドメイン」を必ず確認する習慣をつけよう！"
+        defense: "対策：文章が丁寧でも信用せず、「差出人のメールアドレス（@より後ろ）」と「リンク先のドメイン」を必ず確認する習慣をつけよう！"
       },
       {
         id: 5,
         tabLabel: "事例5：最強の防御策",
         title: "最強の防御策「メールのリンクは開かない」",
         body: "最新のフィッシングサイトは、ロゴやデザイン、動きまで本物の公式サイトを丸ごとコピーして作られており、画面を見ただけでは専門家でも見抜けないことがあります。だからこそ、どれほど本物そっくりのメールやSMSが届いても、「メッセージ内のURLからはログインしない」ことが最も確実で強力な防御策になります。",
-        defense: "🛡️ 鉄則：大切なお知らせが届いたら、メール内のリンクは押さずに閉じ、「普段使っている公式アプリ」や「自分で登録したブックマーク」から確認しよう！"
+        defense: "鉄則：大切なお知らせが届いたら、メール内のリンクは押さずに閉じ、「普段使っている公式アプリ」や「自分で登録したブックマーク」から確認しよう！"
       }
     ];
 
@@ -2748,7 +2948,7 @@
         return ctx;
       }
 
-      function playTone(freq, type, duration, delay = 0, gainVal = 0.14) {
+      function emitTone(freq, type, duration, delay = 0, gainVal = 0.14) {
         if (!enabled) return;
         const audio = getContext();
         if (!audio) return;
@@ -2775,28 +2975,28 @@
           enabled = !enabled;
           return enabled;
         },
-        tap: () => playTone(680, "sine", 0.06, 0, 0.08),
+        tap: () => emitTone(680, "sine", 0.06, 0, 0.08),
         inspect: () => {
-          playTone(520, "triangle", 0.08, 0, 0.1);
-          playTone(780, "triangle", 0.1, 0.06, 0.1);
+          emitTone(520, "triangle", 0.08, 0, 0.1);
+          emitTone(780, "triangle", 0.1, 0.06, 0.1);
         },
         correct: () => {
-          playTone(587.33, "sine", 0.12, 0, 0.14);
-          playTone(880, "sine", 0.22, 0.09, 0.16);
+          emitTone(587.33, "sine", 0.12, 0, 0.14);
+          emitTone(880, "sine", 0.22, 0.09, 0.16);
         },
         phished: () => {
-          playTone(180, "sawtooth", 0.22, 0, 0.18);
-          playTone(130, "sawtooth", 0.35, 0.16, 0.2);
+          emitTone(180, "sawtooth", 0.22, 0, 0.18);
+          emitTone(130, "sawtooth", 0.35, 0.16, 0.2);
         },
         falsePositive: () => {
-          playTone(330, "triangle", 0.16, 0, 0.14);
-          playTone(260, "triangle", 0.22, 0.14, 0.14);
+          emitTone(330, "triangle", 0.16, 0, 0.14);
+          emitTone(260, "triangle", 0.22, 0.14, 0.14);
         },
         fanfare: () => {
-          playTone(523.25, "triangle", 0.14, 0, 0.14);
-          playTone(659.25, "triangle", 0.14, 0.11, 0.14);
-          playTone(783.99, "triangle", 0.14, 0.22, 0.14);
-          playTone(1046.5, "triangle", 0.32, 0.33, 0.16);
+          emitTone(523.25, "triangle", 0.14, 0, 0.14);
+          emitTone(659.25, "triangle", 0.14, 0.11, 0.14);
+          emitTone(783.99, "triangle", 0.14, 0.22, 0.14);
+          emitTone(1046.5, "triangle", 0.32, 0.33, 0.16);
         }
       };
     })();
@@ -2807,9 +3007,9 @@
      * =========================================================================
      */
     const StorageManager = (() => {
-      const KEY_BEST = "phishing_game_best_v1";
-      const KEY_HISTORY = "phishing_game_history_v1";
-      const KEY_HIDE_TUTORIAL = "phishing_game_hide_tutorial_v1";
+      const KEY_BEST = "phishing_drill_best_v1";
+      const KEY_HISTORY = "phishing_drill_history_v1";
+      const KEY_HIDE_TUTORIAL = "phishing_drill_hide_tutorial_v1";
       const RANK_ORDER = { S: 6, A: 5, B: 4, C: 3, D: 2, E: 1 };
 
       // iframe環境等でlocalStorageがブロックされた場合のメモリフォールバック
@@ -2841,7 +3041,7 @@
 
         const nextBest = prevBest ? { ...prevBest } : {
           rank: record.rank,
-          score: record.score,
+          points: record.points,
           minDamage: record.damage,
           fastestTime: record.totalSeconds
         };
@@ -2853,8 +3053,8 @@
             nextBest.rank = record.rank;
             isNewRecord = true;
           }
-          if (record.score > prevBest.score) {
-            nextBest.score = record.score;
+          if (record.points > prevBest.points) {
+            nextBest.points = record.points;
             isNewRecord = true;
           }
           if (record.damage < prevBest.minDamage) {
@@ -2924,14 +3124,14 @@
 
     /**
      * =========================================================================
-     * 5. ゲーム進行エンジン
+     * 5. 演習進行エンジン
      * =========================================================================
      */
-    const GameEngine = (() => {
+    const DrillEngine = (() => {
       const TOTAL_QUESTIONS = 8;
       let previousSetSignature = "";
 
-      // 現在のプレイ状態
+      // 現在の演習状態
       let state = {
         questions: [],
         currentIndex: 0,
@@ -2940,7 +3140,7 @@
         timerInterval: null,
         isTimerPaused: false,
         totalDamage: 0,
-        score: 0,
+        points: 0,
         senderExpanded: false,
         urlInspected: false,
         results: [], // 各問の解答ログ
@@ -2951,7 +3151,7 @@
       // DOM参照キャッシュ
       const el = {
         screenStart: document.getElementById("screen-start"),
-        screenPlay: document.getElementById("screen-play"),
+        screenDrill: document.getElementById("screen-drill"),
         screenResult: document.getElementById("screen-result"),
         hudProgress: document.getElementById("hud-progress"),
         hudTimer: document.getElementById("hud-timer"),
@@ -3050,16 +3250,16 @@
       // 画面切り替え
       function showScreen(name) {
         el.screenStart.classList.add("hidden");
-        el.screenPlay.classList.add("hidden");
+        el.screenDrill.classList.add("hidden");
         el.screenResult.classList.add("hidden");
         if (name === "start") el.screenStart.classList.remove("hidden");
-        if (name === "play") el.screenPlay.classList.remove("hidden");
+        if (name === "drill") el.screenDrill.classList.remove("hidden");
         if (name === "result") el.screenResult.classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
-      // ゲーム開始
-      function startGame() {
+      // 演習開始
+      function startDrill() {
         SoundFX.tap();
         stopTimer();
 
@@ -3071,7 +3271,7 @@
           timerInterval: null,
           isTimerPaused: false,
           totalDamage: 0,
-          score: 0,
+          points: 0,
           senderExpanded: false,
           urlInspected: false,
           results: [],
@@ -3081,7 +3281,7 @@
 
         updateTimerDisplay();
         updateDamageDisplay();
-        showScreen("play");
+        showScreen("drill");
         renderCurrentQuestion();
         startTimer();
       }
@@ -3120,7 +3320,8 @@
             <div class="fake-cta-btn">${escapeHtml(q.ctaLabel)}</div>
             ${q.realUrl ? `
               <button type="button" class="url-inspect-btn" id="btn-inspect-url">
-                <span>🔍 リンク先URLを確認</span>
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+                <span>リンク先URLを確認</span>
               </button>
             ` : ""}
           </div>
@@ -3138,7 +3339,11 @@
                     <span class="mail-sender-name">${escapeHtml(q.senderName)}</span>
                     <span class="mail-time">${escapeHtml(q.timestamp)}</span>
                   </div>
-                  <span class="sender-tap-hint" id="sender-hint-badge">👆 タップしてアドレス確認 ⌄</span>
+                  <span class="sender-tap-hint" id="sender-hint-badge">
+                    <span class="material-symbols-rounded ms-icon" aria-hidden="true">touch_app</span>
+                    <span>タップしてアドレス確認</span>
+                    <span class="material-symbols-rounded ms-icon" aria-hidden="true">expand_more</span>
+                  </span>
                 </div>
               </div>
               <div class="mail-real-address hidden" id="mail-real-address-box">
@@ -3164,11 +3369,11 @@
           if (isHidden) {
             addrBox.classList.remove("hidden");
             senderBox.setAttribute("aria-expanded", "true");
-            hintBadge.textContent = "✅ アドレス表示中（確認済み）";
+            hintBadge.innerHTML = `<span class="material-symbols-rounded ms-icon" aria-hidden="true">check_circle</span><span>アドレス表示中（確認済み）</span>`;
           } else {
             addrBox.classList.add("hidden");
             senderBox.setAttribute("aria-expanded", "false");
-            hintBadge.textContent = "👆 タップしてアドレス確認 ⌄";
+            hintBadge.innerHTML = `<span class="material-symbols-rounded ms-icon" aria-hidden="true">touch_app</span><span>タップしてアドレス確認</span><span class="material-symbols-rounded ms-icon" aria-hidden="true">expand_more</span>`;
           }
         };
 
@@ -3194,7 +3399,8 @@
           <span class="sms-display-url">${escapeHtml(q.displayUrl)}</span>
           ${q.realUrl ? `
             <button type="button" class="url-inspect-btn" id="btn-inspect-url">
-              <span>🔍 遷移先URLを確認</span>
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+              <span>遷移先URLを確認</span>
             </button>
           ` : ""}
         ` : "";
@@ -3226,7 +3432,7 @@
         state.urlInspected = true;
         if (btnEl) {
           btnEl.classList.add("inspected");
-          btnEl.innerHTML = "<span>✅ URL確認済み（再表示）</span>";
+          btnEl.innerHTML = `<span class="material-symbols-rounded ms-icon" aria-hidden="true">check_circle</span><span>URL確認済み（再表示）</span>`;
         }
 
         // プロトコル + ドメイン + パスを分解してドメインを強調
@@ -3267,7 +3473,7 @@
           const inspectBonus = didInspect ? 20 : 0;
           const speedBonus = Math.max(0, Math.round(15 * (1 - Math.min(questionTimeSec, 20) / 20)));
           earnedPts = 90 + inspectBonus + speedBonus;
-          state.score += earnedPts;
+          state.points += earnedPts;
         } else if (q.isScam && !userChoseScam) {
           // 詐欺に引っかかった（詐欺を「安全」と誤答）
           damageAdded = q.damageAmount;
@@ -3277,7 +3483,7 @@
         } else {
           // 本物を誤って「詐欺」と削除した（ペナルティ -50点）
           earnedPts = -50;
-          state.score = Math.max(0, state.score + earnedPts);
+          state.points = Math.max(0, state.points + earnedPts);
         }
 
         state.results.push({
@@ -3301,28 +3507,28 @@
         if (isCorrect) {
           SoundFX.correct();
           el.feedbackOverlay.classList.add("type-correct");
-          el.fbIcon.textContent = "✅";
+          el.fbIcon.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">check_circle</span>`;
           el.fbTitle.textContent = `正解！（+${earnedPts}点${didInspect ? "・確認ボーナス付" : ""}）`;
-          el.fbPointBox.innerHTML = `<strong>💡 ポイント：</strong>${escapeHtml(q.explanation)}`;
+          el.fbPointBox.innerHTML = `<strong><span class="material-symbols-rounded ms-icon" aria-hidden="true">lightbulb</span> ポイント：</strong>${escapeHtml(q.explanation)}`;
         } else if (q.isScam) {
           SoundFX.phished();
           el.feedbackOverlay.classList.add("type-phished");
-          el.fbIcon.textContent = "🚨";
+          el.fbIcon.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">gpp_bad</span>`;
           el.fbTitle.textContent = "警告：フィッシング詐欺被害！";
           el.fbDamageBox.classList.remove("hidden");
-          el.fbDamageText.textContent = `⚠️ ${q.damageScenario}`;
+          el.fbDamageText.innerHTML = `<span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span> ${escapeHtml(q.damageScenario)}`;
           el.fbDamageAmount.textContent = `被害発生：+${damageAdded.toLocaleString()}円`;
-          el.fbPointBox.innerHTML = `<strong>🔍 見抜き方：</strong>${escapeHtml(q.explanation)}`;
+          el.fbPointBox.innerHTML = `<strong><span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span> 見抜き方：</strong>${escapeHtml(q.explanation)}`;
         } else {
           SoundFX.falsePositive();
           el.feedbackOverlay.classList.add("type-false-positive");
-          el.fbIcon.textContent = "💦";
+          el.fbIcon.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">error</span>`;
           el.fbTitle.textContent = "正規の連絡を削除してしまった！";
-          el.fbPointBox.innerHTML = `<strong>⚠️ 手続き遅延ペナルティ（-50点）</strong><br />${escapeHtml(q.explanation)}`;
+          el.fbPointBox.innerHTML = `<strong><span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span> 手続き遅延ペナルティ（-50点）</strong><br />${escapeHtml(q.explanation)}`;
         }
 
-        el.btnNextQuestion.textContent =
-          state.currentIndex + 1 < TOTAL_QUESTIONS ? "次の問題へ ➔" : "結果＆振り返りを見る ➔";
+        const nextLabel = state.currentIndex + 1 < TOTAL_QUESTIONS ? "次の問題へ" : "結果＆振り返りを見る";
+        el.btnNextQuestion.innerHTML = `<span>${nextLabel}</span><span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_forward</span>`;
         el.feedbackOverlay.classList.remove("hidden");
       }
 
@@ -3333,32 +3539,32 @@
           state.currentIndex += 1;
           renderCurrentQuestion();
         } else {
-          finishGame();
+          finishDrill();
         }
       }
 
       // ランク判定ロジック
-      function evaluateRank(correctCount, score, damage) {
-        if (correctCount === 8 && damage === 0 && score >= 880) {
+      function evaluateRank(correctCount, resultPts, damage) {
+        if (correctCount === 8 && damage === 0 && resultPts >= 880) {
           return { rank: "S", title: "伝説のサイバー防衛官" };
         }
-        if (correctCount >= 7 && damage === 0 && score >= 750) {
+        if (correctCount >= 7 && damage === 0 && resultPts >= 750) {
           return { rank: "A", title: "優秀なセキュリティ見抜き師" };
         }
-        if (correctCount >= 6 && damage <= 150000 && score >= 580) {
+        if (correctCount >= 6 && damage <= 150000 && resultPts >= 580) {
           return { rank: "B", title: "堅実なデジタル市民" };
         }
-        if (correctCount >= 5 && score >= 400) {
+        if (correctCount >= 5 && resultPts >= 400) {
           return { rank: "C", title: "見習いネットパトロール" };
         }
-        if (correctCount >= 3 && score >= 200) {
+        if (correctCount >= 3 && resultPts >= 200) {
           return { rank: "D", title: "油断大敵ルーキー" };
         }
         return { rank: "E", title: "詐欺師の絶好のターゲット…" };
       }
 
-      // ゲーム終了＆結果画面生成
-      function finishGame() {
+      // 演習終了＆結果画面生成
+      function finishDrill() {
         stopTimer();
         SoundFX.fanfare();
 
@@ -3368,7 +3574,7 @@
         const avgSeconds = Number((totalSeconds / TOTAL_QUESTIONS).toFixed(1));
         const inspectRate = Math.round((inspectedCount / TOTAL_QUESTIONS) * 100);
         const accuracyRate = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
-        const rankInfo = evaluateRank(correctCount, state.score, state.totalDamage);
+        const rankInfo = evaluateRank(correctCount, state.points, state.totalDamage);
 
         // 履歴保存
         const nowStr = new Date().toLocaleString("ja-JP", {
@@ -3381,7 +3587,7 @@
         const { isNewRecord } = StorageManager.saveResult({
           date: nowStr,
           rank: rankInfo.rank,
-          score: state.score,
+          points: state.points,
           correctCount,
           totalSeconds,
           damage: state.totalDamage,
@@ -3403,7 +3609,7 @@
         rankCircle.className = `rank-badge-circle rank-${rankInfo.rank}`;
         document.getElementById("res-rank-letter").textContent = rankInfo.rank;
         document.getElementById("res-rank-title").textContent = rankInfo.title;
-        document.getElementById("res-score-line").textContent = `総合スコア：${state.score.toLocaleString()} / 1,000 点`;
+        document.getElementById("res-points-line").textContent = `総合評価点：${state.points.toLocaleString()} / 1,000 点`;
 
         document.getElementById("res-correct-count").textContent = `${correctCount} / ${TOTAL_QUESTIONS} 問`;
         document.getElementById("res-accuracy-rate").textContent = `正答率 ${accuracyRate}%`;
@@ -3439,13 +3645,13 @@
           const q = r.question;
           const statusClass = r.isCorrect ? "correct" : "wrong";
           const resultBadge = r.isCorrect
-            ? `<span class="badge badge-ok">⭕ 正解</span>`
-            : `<span class="badge badge-ng">❌ 不正解（${q.isScam ? "詐欺に引っかかった" : "本物を誤削除"}）</span>`;
+            ? `<span class="badge badge-ok"><span class="material-symbols-rounded ms-icon" aria-hidden="true">check_circle</span>正解</span>`
+            : `<span class="badge badge-ng"><span class="material-symbols-rounded ms-icon" aria-hidden="true">cancel</span>不正解（${q.isScam ? "詐欺に引っかかった" : "本物を誤削除"}）</span>`;
           const truthBadge = q.isScam
-            ? `<span class="badge badge-scam">正解：🚨 詐欺</span>`
-            : `<span class="badge badge-safe">正解：✅ 本物（安全）</span>`;
+            ? `<span class="badge badge-scam"><span class="material-symbols-rounded ms-icon" aria-hidden="true">report</span>正解：詐欺</span>`
+            : `<span class="badge badge-safe"><span class="material-symbols-rounded ms-icon" aria-hidden="true">verified_user</span>正解：本物（安全）</span>`;
           const inspectBadge = r.didInspect
-            ? `<span class="badge badge-inspected">🔍 確認実施</span>`
+            ? `<span class="badge badge-inspected"><span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>確認実施</span>`
             : "";
 
           const addressOrUrl = q.channel === "mail"
@@ -3468,7 +3674,8 @@
               <div class="review-title">${escapeHtml(q.title)}</div>
               <div class="review-meta">${escapeHtml(addressOrUrl)}</div>
               <div class="review-highlight">
-                ${q.isScam ? "🚨 見抜くポイント：" : "✅ 安全の根拠："}${escapeHtml(q.explanation)}
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">${q.isScam ? "report" : "check_circle"}</span>
+                ${q.isScam ? "見抜くポイント：" : "安全の根拠："}${escapeHtml(q.explanation)}
               </div>
             </div>
           `;
@@ -3492,7 +3699,7 @@
               data-news-id="${nc.id}"
             >
               <span>${escapeHtml(nc.tabLabel)}</span>
-              ${isMatched ? `<span style="color:#dc2626;">⚠️</span>` : ""}
+              ${isMatched ? `<span class="material-symbols-rounded ms-icon news-tab-warn-icon" aria-hidden="true">warning</span>` : ""}
             </button>
           `;
         }).join("");
@@ -3510,10 +3717,13 @@
 
         cardContainer.innerHTML = `
           <div class="news-card ${isMatched ? "matched-card" : ""}">
-            ${isMatched ? `<div class="news-matched-ribbon">⚠️ あなたが引っかかった手口に関連！</div>` : ""}
+            ${isMatched ? `<div class="news-matched-ribbon"><span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span><span>あなたが引っかかった手口に関連！</span></div>` : ""}
             <h4 class="news-card-title">${escapeHtml(currentCase.title)}</h4>
             <p class="news-card-body">${escapeHtml(currentCase.body)}</p>
-            <div class="news-defense-box">${escapeHtml(currentCase.defense)}</div>
+            <div class="news-defense-box">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">shield</span>
+              <span>${escapeHtml(currentCase.defense)}</span>
+            </div>
           </div>
         `;
       }
@@ -3523,35 +3733,35 @@
         const best = StorageManager.getBest();
         const history = StorageManager.getHistory();
 
-        document.getElementById("start-play-count").textContent = `挑戦回数：${history.length}回`;
+        document.getElementById("start-attempt-count").textContent = `挑戦回数：${history.length}回`;
 
         const rankTxt = best ? `${best.rank} ランク` : "--";
-        const scoreTxt = best ? `${best.score.toLocaleString()} 点` : "-- 点";
+        const pointsTxt = best ? `${Number(best.points || 0).toLocaleString()} 点` : "-- 点";
         const damageTxt = best ? `${best.minDamage.toLocaleString()} 円` : "-- 円";
         const timeTxt = best ? `${best.fastestTime.toFixed(1)} 秒` : "-- 秒";
 
         document.getElementById("best-rank-disp").textContent = rankTxt;
-        document.getElementById("best-score-disp").textContent = scoreTxt;
+        document.getElementById("best-points-disp").textContent = pointsTxt;
         document.getElementById("best-damage-disp").textContent = damageTxt;
         document.getElementById("best-time-disp").textContent = timeTxt;
 
         document.getElementById("modal-best-rank").textContent = rankTxt;
-        document.getElementById("modal-best-score").textContent = scoreTxt;
+        document.getElementById("modal-best-points").textContent = pointsTxt;
         document.getElementById("modal-best-damage").textContent = damageTxt;
         document.getElementById("modal-best-time").textContent = timeTxt;
 
         const histEl = document.getElementById("modal-history-list");
         if (history.length === 0) {
-          histEl.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); text-align:center; padding:16px 0;">まだ挑戦履歴がありません。タイムアタックに挑戦しよう！</p>`;
+          histEl.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); text-align:center; padding:16px 0;">まだ挑戦履歴がありません。判別演習に挑戦しよう！</p>`;
         } else {
           histEl.innerHTML = history.map(h => `
             <div class="history-row">
               <div>
-                <strong>[${h.rank}ランク] ${h.score}点</strong>
+                <strong>[${h.rank}ランク] ${h.points}点</strong>
                 <span style="color:var(--text-muted); margin-left:6px;">(${h.correctCount}/8問・${h.totalSeconds.toFixed(1)}秒)</span>
               </div>
               <div style="text-align:right;">
-                <span style="font-weight:700; color:${h.damage > 0 ? "#dc2626" : "#059669"};">
+                <span class="${h.damage > 0 ? "history-damage-bad" : "history-damage-ok"}">
                   被害 ${h.damage.toLocaleString()}円
                 </span>
                 <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(h.date)}</div>
@@ -3579,14 +3789,14 @@
         // 効果音トグル
         document.getElementById("btn-sound-toggle").addEventListener("click", () => {
           const on = SoundFX.toggle();
-          document.getElementById("sound-icon").textContent = on ? "🔊" : "🔇";
+          document.getElementById("sound-icon").textContent = on ? "volume_up" : "volume_off";
           document.getElementById("sound-label").textContent = on ? "効果音 ON" : "ミュート";
           if (on) SoundFX.tap();
         });
 
         // スタート・リトライ・タイトル戻り
-        document.getElementById("btn-start-game").addEventListener("click", startGame);
-        document.getElementById("btn-retry-game").addEventListener("click", startGame);
+        document.getElementById("btn-start-drill").addEventListener("click", startDrill);
+        document.getElementById("btn-retry-drill").addEventListener("click", startDrill);
         document.getElementById("btn-back-title").addEventListener("click", () => {
           SoundFX.tap();
           stopTimer();
@@ -3638,37 +3848,42 @@
           modalConfirm.classList.add("hidden");
         });
 
-        // 導入・ヘルプモーダル開閉＆「次回表示しない」設定保存
-        const modalTutorial = document.getElementById("modal-tutorial");
+        // 共通ヘルプモーダル＆「次回表示しない」設定保存
+        const commonHelpModal = document.getElementById("commonHelpModal");
         const chkDontShow = document.getElementById("chk-dont-show-tutorial");
 
-        const openTutorial = (playSound = true) => {
-          if (playSound) SoundFX.tap();
-          chkDontShow.checked = StorageManager.getHideTutorial();
-          modalTutorial.classList.remove("hidden");
-        };
-
-        const closeTutorial = () => {
-          SoundFX.tap();
+        chkDontShow.checked = StorageManager.getHideTutorial();
+        chkDontShow.addEventListener("change", () => {
           StorageManager.setHideTutorial(chkDontShow.checked);
-          modalTutorial.classList.add("hidden");
-        };
-
-        document.getElementById("btn-open-help").addEventListener("click", () => openTutorial(true));
-        document.getElementById("btn-close-tutorial").addEventListener("click", closeTutorial);
-        document.getElementById("btn-close-tutorial-bottom").addEventListener("click", closeTutorial);
-        modalTutorial.addEventListener("click", (e) => {
-          if (e.target === modalTutorial) closeTutorial();
         });
 
+        document.querySelectorAll("[data-open-help]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            SoundFX.tap();
+            chkDontShow.checked = StorageManager.getHideTutorial();
+          });
+        });
+
+        if (window.TechPortalCommon) {
+          window.TechPortalCommon.onHelpClose((modalId) => {
+            if (modalId === "commonHelpModal") {
+              StorageManager.setHideTutorial(chkDontShow.checked);
+              SoundFX.tap();
+            }
+          });
+        }
+
         // 初回起動時に「次回表示しない」が未設定であれば自動的に説明ポップアップを表示
-        if (!StorageManager.getHideTutorial()) {
-          openTutorial(false);
+        if (!StorageManager.getHideTutorial() && window.TechPortalCommon) {
+          chkDontShow.checked = false;
+          window.TechPortalCommon.openHelpModal("commonHelpModal");
         }
 
         // キーボード操作サポート（PC授業用）
         document.addEventListener("keydown", (e) => {
-          if (el.screenPlay.classList.contains("hidden")) return;
+          if (commonHelpModal && commonHelpModal.classList.contains("is-open")) return;
+          if (!modalRecords.classList.contains("hidden") || !modalConfirm.classList.contains("hidden")) return;
+          if (el.screenDrill.classList.contains("hidden")) return;
           if (!el.urlSheetBackdrop.classList.contains("hidden")) {
             if (e.key === "Escape" || e.key === "Enter") closeUrlPreview();
             return;
@@ -3689,7 +3904,7 @@
     })();
 
     window.addEventListener("DOMContentLoaded", () => {
-      GameEngine.init();
+      DrillEngine.init();
     });
   </script>
 </body>

@@ -2,8 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>トラス＆ブリッジ工房 〜構造の工夫シミュレーター〜</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>橋梁構造ラボ（トラス橋・構造強度シミュレーター）｜中学校 技術科</title>
+<meta name="description" content="中学校「技術・家庭科（技術分野）」A 材料と加工の技術（構造の工夫）向け学習シミュレーター。四角形構造と三角形（トラス）構造や材料の使い分けによる耐荷重の違いを検証できます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/common.css">
+<script src="../../shared/common.js"></script>
 <style>
   /* =========================================================
      1. カラーテーマ定義（ライト：方眼紙設計図 / ダーク：ブループリント）
@@ -37,40 +44,10 @@
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
-    --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    --font-sans: "Noto Sans JP", "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg-app: #0b1120;
-      --bg-surface: #131c31;
-      --bg-surface-alt: #18233c;
-      --bg-elevated: #1e293b;
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --border-color: #293548;
-      --border-strong: #3e4c63;
-      --accent-primary: #38bdf8;
-      --accent-primary-hover: #7dd3fc;
-      --accent-primary-soft: rgba(56, 189, 248, 0.16);
-      --accent-green: #22c55e;
-      --accent-green-hover: #4ade80;
-      --accent-green-soft: rgba(34, 197, 94, 0.16);
-      --accent-amber: #fbbf24;
-      --accent-amber-soft: rgba(251, 191, 36, 0.16);
-      --accent-red: #f87171;
-      --accent-red-hover: #fca5a5;
-      --accent-red-soft: rgba(248, 113, 113, 0.16);
-      --accent-purple: #a78bfa;
-      --accent-purple-soft: rgba(167, 139, 250, 0.16);
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
-      --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.6);
-    }
-  }
-
-  :root[data-theme="dark"] {
+  html.dark {
     --bg-app: #0b1120;
     --bg-surface: #131c31;
     --bg-surface-alt: #18233c;
@@ -98,6 +75,11 @@
     --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.6);
   }
 
+  .site-header {
+    --border-color: var(--header-border);
+    flex-shrink: 0;
+  }
+
   /* =========================================================
      2. ベースレイアウト
      ========================================================= */
@@ -120,21 +102,27 @@
     -webkit-user-select: none;
   }
 
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
   .app-container {
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     max-width: 1440px;
     margin: 0 auto;
-    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    padding: 6px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     gap: 6px;
   }
 
   /* =========================================================
-     3. ヘッダーバー（タイトル・モード・ステージ・システム設定）
+     3. サブナビゲーションバー（モード・ステップ切替）
      ========================================================= */
-  .top-header {
+  .sub-nav-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -148,41 +136,6 @@
     flex-shrink: 0;
   }
 
-  .brand-area {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .header-top-row {
-    display: contents;
-  }
-
-  .brand-icon {
-    width: 32px;
-    height: 32px;
-    background: var(--accent-primary-soft);
-    color: var(--accent-primary);
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .brand-title {
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-
-  .brand-sub {
-    font-size: 11px;
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-
   /* モード切替スイッチ */
   .mode-switcher {
     display: inline-flex;
@@ -194,6 +147,10 @@
   }
 
   .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     border: none;
     background: transparent;
     color: var(--text-secondary);
@@ -219,8 +176,8 @@
     box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
   }
 
-  /* ステージタブ */
-  .stage-tabs {
+  /* ステップタブ */
+  .step-tabs {
     display: flex;
     align-items: center;
     gap: 4px;
@@ -228,7 +185,7 @@
     max-width: 100%;
   }
 
-  .stage-tab {
+  .step-tab {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -245,11 +202,11 @@
     white-space: nowrap;
   }
 
-  .stage-tab:hover {
+  .step-tab:hover {
     border-color: var(--accent-primary);
   }
 
-  .stage-tab.active {
+  .step-tab.active {
     background: var(--accent-primary);
     border-color: var(--accent-primary);
     color: #ffffff;
@@ -268,7 +225,7 @@
     background: rgba(255, 255, 255, 0.25);
   }
 
-  .stage-tab:not(.active) .rank-pill {
+  .step-tab:not(.active) .rank-pill {
     background: var(--border-color);
     color: var(--text-primary);
   }
@@ -277,13 +234,6 @@
   .rank-pill.rank-A { background: #22c55e !important; color: #ffffff !important; }
   .rank-pill.rank-B { background: #3b82f6 !important; color: #ffffff !important; }
   .rank-pill.rank-C { background: #f97316 !important; color: #ffffff !important; }
-
-  /* 右側システムボタン */
-  .sys-controls {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
 
   .icon-btn {
     display: inline-flex;
@@ -305,12 +255,6 @@
   .icon-btn:hover {
     border-color: var(--accent-primary);
     background: var(--accent-primary-soft);
-  }
-
-  .icon-btn.help-btn {
-    background: var(--accent-primary-soft);
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
   }
 
   /* =========================================================
@@ -376,7 +320,7 @@
     background: rgba(14, 165, 233, 0.16);
     color: #0284c7;
   }
-  :root[data-theme="dark"] .tool-btn.active[data-tool="road"] {
+  html.dark .tool-btn.active[data-tool="road"] {
     color: #38bdf8;
   }
 
@@ -385,7 +329,7 @@
     background: rgba(217, 119, 6, 0.16);
     color: #b45309;
   }
-  :root[data-theme="dark"] .tool-btn.active[data-tool="wood"] {
+  html.dark .tool-btn.active[data-tool="wood"] {
     color: #fbbf24;
   }
 
@@ -400,7 +344,7 @@
     background: rgba(6, 182, 212, 0.16);
     color: #0e7490;
   }
-  :root[data-theme="dark"] .tool-btn.guide-active {
+  html.dark .tool-btn.guide-active {
     border-color: #22d3ee;
     color: #22d3ee;
   }
@@ -534,7 +478,7 @@
   }
 
   /* =========================================================
-     5. ステージ情報＆Canvasエリア
+     5. ステップ情報＆Canvasエリア
      ========================================================= */
   .workspace {
     position: relative;
@@ -549,7 +493,7 @@
     box-shadow: var(--shadow-md);
   }
 
-  .stage-banner {
+  .step-banner {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -561,14 +505,14 @@
     flex-shrink: 0;
   }
 
-  .stage-desc {
+  .step-desc {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
   }
 
-  .stage-badge {
+  .step-badge {
     background: var(--accent-primary);
     color: #fff;
     font-weight: 800;
@@ -577,12 +521,12 @@
     font-size: 11px;
   }
 
-  .stage-title-text {
+  .step-title-text {
     font-weight: 800;
     font-size: 13px;
   }
 
-  .stage-goal-text {
+  .step-goal-text {
     color: var(--text-secondary);
   }
 
@@ -901,6 +845,9 @@
     color: var(--accent-red);
     font-size: 14px;
     margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   /* 豆知識カード */
@@ -931,6 +878,9 @@
     color: var(--accent-primary);
     font-size: 13px;
     margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .trivia-text p {
@@ -939,16 +889,26 @@
     line-height: 1.55;
   }
 
-  /* ヘルプモーダルのタブ */
+  /* 共通ヘルプモーダルの幅・タブ調整 */
+  #commonHelpModal .common-modal {
+    max-width: 740px;
+  }
+
   .help-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     margin-bottom: 12px;
   }
 
   .help-tab-btn {
-    flex: 1;
-    padding: 8px;
+    flex: 1 1 180px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 40px;
+    padding: 8px 10px;
     border: 1px solid var(--border-color);
     background: var(--bg-surface-alt);
     color: var(--text-secondary);
@@ -957,6 +917,11 @@
     font-weight: 700;
     border-radius: var(--radius-sm);
     cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .help-tab-btn:hover {
+    border-color: var(--accent-primary);
   }
 
   .help-tab-btn.active {
@@ -969,8 +934,7 @@
      7. タブレット（縦・横）・スマホ（縦持ち）レスポンシブ調整
      ========================================================= */
   @media (max-width: 1120px) {
-    .brand-sub { display: none; }
-    .top-header {
+    .sub-nav-bar {
       padding: 6px 8px;
       gap: 6px;
     }
@@ -980,27 +944,41 @@
     }
   }
 
-  /* iPad縦持ち・小型タブレット向け */
-  @media (max-width: 920px) {
-    .top-header {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      grid-template-areas:
-        "brand sys"
-        "mode stages";
-      align-items: center;
+  /* iPad縦持ち・小型タブレット・高さが狭い画面向け */
+  @media (max-width: 860px), (max-height: 620px) {
+    html, body {
+      height: auto;
+      min-height: 100%;
+      min-height: 100dvh;
+      overflow-x: clip;
+      overflow-y: visible;
+    }
+
+    .app-container {
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 0;
+    }
+
+    .workspace {
+      flex: none;
+    }
+
+    .canvas-wrapper {
+      flex: none;
+      height: clamp(290px, 50dvh, 460px);
+    }
+
+    .sub-nav-bar {
+      justify-content: space-between;
       gap: 6px 8px;
     }
-    .brand-area { grid-area: brand; }
-    .sys-controls { grid-area: sys; justify-self: end; }
-    .mode-switcher { grid-area: mode; justify-self: start; }
-    .stage-tabs {
-      grid-area: stages;
-      justify-self: end;
+
+    .step-tabs {
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .stage-tabs::-webkit-scrollbar { display: none; }
+    .step-tabs::-webkit-scrollbar { display: none; }
 
     .action-bar {
       flex-direction: column;
@@ -1017,71 +995,37 @@
   /* スマホ縦持ち（iPhone / Android 縦画面）向け最適化 */
   @media (max-width: 600px) {
     .app-container {
-      padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
-      gap: 4px;
+      padding: 6px max(6px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      gap: 6px;
     }
-    .top-header {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "toprow"
-        "modes"
-        "stages";
+    .sub-nav-bar {
+      flex-direction: column;
+      align-items: stretch;
       padding: 6px 8px;
       gap: 6px;
     }
-    .header-top-row {
-      grid-area: toprow;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      width: 100%;
-      min-width: 0;
-    }
-    .brand-area {
-      min-width: 0;
-      gap: 6px;
-    }
-    .brand-icon {
-      width: 26px;
-      height: 26px;
-    }
-    .brand-title {
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .sys-controls {
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .icon-btn {
-      padding: 5px 7px;
-      font-size: 11px;
-    }
     .mode-switcher {
-      grid-area: modes;
       width: 100%;
       display: grid;
       grid-template-columns: 1fr 1fr;
     }
     .mode-btn {
       text-align: center;
-      padding: 5px 6px;
+      padding: 6px 6px;
+      min-height: 36px;
       font-size: 12px;
     }
-    .stage-tabs {
-      grid-area: stages;
+    .step-tabs {
       width: 100%;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       overflow: visible;
     }
-    .stage-tab {
+    .step-tab {
       justify-content: center;
-      padding: 5px 2px;
+      padding: 6px 2px;
+      min-height: 36px;
       font-size: 10.5px;
       gap: 2px;
       min-width: 0;
@@ -1110,13 +1054,13 @@
       padding: 5px 4px;
       font-size: 11px;
       gap: 3px;
-      min-height: 34px;
+      min-height: 38px;
       white-space: nowrap;
     }
     .tool-btn small {
       display: none;
     }
-    #btnClear {
+    #btnResetDesign {
       color: var(--accent-red);
       border-color: rgba(239, 68, 68, 0.45);
     }
@@ -1154,23 +1098,27 @@
     .cta-btn {
       padding: 7px 11px;
       font-size: 12px;
-      min-height: 36px;
+      min-height: 40px;
     }
 
-    /* ステージバナー＆アドバイスバーのコンパクト化 */
-    .stage-banner {
-      padding: 4px 8px;
+    .canvas-wrapper {
+      height: clamp(270px, 46dvh, 400px);
+    }
+
+    /* ステップバナー＆アドバイスバーのコンパクト化 */
+    .step-banner {
+      padding: 5px 8px;
       flex-direction: column;
       align-items: flex-start;
-      gap: 3px;
+      gap: 4px;
     }
-    .stage-desc {
+    .step-desc {
       gap: 5px;
     }
-    .stage-title-text {
+    .step-title-text {
       font-size: 12px;
     }
-    .stage-goal-text {
+    .step-goal-text {
       font-size: 11px;
       line-height: 1.35;
     }
@@ -1182,7 +1130,7 @@
     }
 
     .advice-bar {
-      padding: 5px 8px;
+      padding: 6px 8px;
       font-size: 11.5px;
       line-height: 1.35;
     }
@@ -1208,6 +1156,13 @@
     }
     .modal-body {
       font-size: 13px;
+    }
+    .help-tabs {
+      flex-direction: column;
+    }
+    .help-tab-btn {
+      flex: none;
+      width: 100%;
     }
     .result-hero {
       padding: 10px 12px;
@@ -1240,6 +1195,9 @@
       padding: 10px;
       gap: 8px;
     }
+    .trivia-text h4 {
+      justify-content: center;
+    }
     .modal-footer {
       flex-direction: column-reverse;
       gap: 8px;
@@ -1254,46 +1212,75 @@
 </head>
 <body>
 
+<!-- 全アプリ共通ヘッダー -->
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="site-header-row">
+      <!-- 左領域：ポータルへ戻る ＋ アプリタイトル -->
+      <div class="header-left">
+        <a href="../../index.html" class="header-back-link" aria-label="ポータルへ戻る">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_back</span>
+          <span>ポータルへ<span class="header-back-text-long">戻る</span></span>
+        </a>
+        <div class="header-brand">
+          <div class="header-brand-icon" aria-hidden="true">
+            <span class="material-symbols-rounded ms-icon-lg">foundation</span>
+          </div>
+          <div class="header-title-block">
+            <h1 class="header-title">橋梁構造ラボ（トラス橋・構造強度シミュレーター）</h1>
+            <p class="header-subtitle">中学校 技術科｜A 材料と加工の技術（構造の強さ・力の分散）</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央〜右領域：アプリ固有メニュー -->
+      <div class="header-app-menu">
+        <button type="button" class="header-btn" id="btnSoundToggle" title="BGM・効果音のON/OFF">
+          <span class="material-symbols-rounded ms-icon" id="soundToggleIcon" aria-hidden="true">volume_off</span>
+          <span id="soundToggleLabel">音OFF</span>
+        </button>
+      </div>
+
+      <!-- 右端領域：共通ユーティリティ（ヘルプ・テーマ切替） -->
+      <div class="header-utils">
+        <button type="button" class="header-btn" data-open-help aria-label="使い方・橋の形図解を開く">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
+          <span>使い方</span>
+        </button>
+        <button type="button" class="header-btn" data-theme-toggle>
+          <span class="material-symbols-rounded ms-icon" data-theme-icon aria-hidden="true">brightness_auto</span>
+          <span data-theme-label>自動</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
 <div class="app-container">
   <!-- =========================================================
-       ヘッダー：タイトル・モード切替・ステージ・音/テーマ/ヘルプ
+       サブナビゲーションバー：モード切替・ステップ選択
        ========================================================= -->
-  <header class="top-header">
-    <div class="header-top-row">
-      <div class="brand-area">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 18h20M4 18l4-10 4 10 4-10 4 10M8 8h8"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">トラス＆ブリッジ工房</div>
-          <div class="brand-sub">中1技術科「材料と加工の技術（構造の工夫）」</div>
-        </div>
-      </div>
-
-      <!-- システム操作ボタン群 -->
-      <div class="sys-controls">
-        <button type="button" class="icon-btn" id="btnSoundToggle" title="BGM・効果音のON/OFF">🔇 音OFF</button>
-        <button type="button" class="icon-btn" id="btnThemeToggle" title="ライト／ダーク表示テーマ切替">🌓 自動</button>
-        <button type="button" class="icon-btn help-btn" id="btnHelpOpen" title="橋の形図解・構造のコツ・操作方法">？ ヒント</button>
-      </div>
-    </div>
-
+  <section class="sub-nav-bar" aria-label="モード・ステップ切替">
     <!-- 難易度モード切替 -->
     <div class="mode-switcher" role="group" aria-label="難易度モード選択">
-      <button type="button" class="mode-btn active" data-mode="beginner" id="btnModeBeginner">🟢 ビギナー</button>
-      <button type="button" class="mode-btn" data-mode="challenge" id="btnModeChallenge">🔥 チャレンジ</button>
+      <button type="button" class="mode-btn active" data-mode="beginner" id="btnModeBeginner">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">school</span>
+        <span>ビギナー</span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="challenge" id="btnModeChallenge">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">local_fire_department</span>
+        <span>チャレンジ</span>
+      </button>
     </div>
 
-    <!-- 全4ステージ選択タブ -->
-    <nav class="stage-tabs" aria-label="ステージ選択">
-      <button type="button" class="stage-tab active" data-stage="0">Stage 1 <span class="rank-pill" id="pill-0">-</span></button>
-      <button type="button" class="stage-tab" data-stage="1">Stage 2 <span class="rank-pill" id="pill-1">-</span></button>
-      <button type="button" class="stage-tab" data-stage="2">Stage 3 <span class="rank-pill" id="pill-2">-</span></button>
-      <button type="button" class="stage-tab" data-stage="3">Stage 4 <span class="rank-pill" id="pill-3">-</span></button>
+    <!-- 全4ステップ選択タブ -->
+    <nav class="step-tabs" aria-label="ステップ選択">
+      <button type="button" class="step-tab active" data-step="0">Step 1 <span class="rank-pill" id="pill-0">-</span></button>
+      <button type="button" class="step-tab" data-step="1">Step 2 <span class="rank-pill" id="pill-1">-</span></button>
+      <button type="button" class="step-tab" data-step="2">Step 3 <span class="rank-pill" id="pill-2">-</span></button>
+      <button type="button" class="step-tab" data-step="3">Step 4 <span class="rank-pill" id="pill-3">-</span></button>
     </nav>
-  </header>
+  </section>
 
   <!-- =========================================================
        ツール＆テストコントロールバー
@@ -1302,23 +1289,37 @@
     <!-- 設計フェーズ用コントロール -->
     <div class="tool-group" id="buildControls">
       <button type="button" class="tool-btn" data-tool="road" id="toolRoad" title="車両が走る床版（道路ライン上に無料配置）">
-        <span class="swatch swatch-road"></span> 🛣️ 道路 <small>(無料)</small>
+        <span class="swatch swatch-road"></span>
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">add_road</span>
+        <span>道路</span> <small>(無料)</small>
       </button>
       <button type="button" class="tool-btn active" data-tool="wood" id="toolWood" title="軽い構造材（5万円/m）">
-        <span class="swatch swatch-wood"></span> 🪵 木材 <small>(5万/m)</small>
+        <span class="swatch swatch-wood"></span>
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">carpenter</span>
+        <span>木材</span> <small>(5万/m)</small>
       </button>
       <button type="button" class="tool-btn" data-tool="steel" id="toolSteel" title="頑丈な構造材（15万円/m）">
-        <span class="swatch swatch-steel"></span> 🔩 鉄骨 <small>(15万/m)</small>
+        <span class="swatch swatch-steel"></span>
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">hardware</span>
+        <span>鉄骨</span> <small>(15万/m)</small>
       </button>
       <button type="button" class="tool-btn" data-tool="eraser" id="toolEraser" title="部材を削除">
-        🧹 消しゴム
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">ink_eraser</span>
+        <span>消しゴム</span>
       </button>
       <div class="divider-v"></div>
       <button type="button" class="tool-btn guide-active" id="btnGuideToggle" title="設計ガイド線（模範構造の点線）表示切替">
-        💡 ガイド線 ON
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">lightbulb</span>
+        <span id="guideToggleLabel">ガイド線 ON</span>
       </button>
-      <button type="button" class="tool-btn" id="btnUndo" title="1つ前の操作に戻す">↩ 戻す</button>
-      <button type="button" class="tool-btn" id="btnClear" title="構造材を消去（初期状態に戻す）" style="color:var(--accent-red);">🗑 リセット</button>
+      <button type="button" class="tool-btn" id="btnUndo" title="1つ前の操作に戻す">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">undo</span>
+        <span>戻す</span>
+      </button>
+      <button type="button" class="tool-btn" id="btnResetDesign" title="構造材を消去（初期状態に戻す）" style="color:var(--accent-red);">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">delete</span>
+        <span>リセット</span>
+      </button>
     </div>
 
     <!-- テストフェーズ用コントロール -->
@@ -1356,25 +1357,31 @@
           </div>
         </div>
       </div>
-      <button type="button" class="cta-btn cta-start" id="btnStartTest">▶ テスト開始</button>
-      <button type="button" class="cta-btn cta-stop" id="btnStopTest" style="display:none;">🛠 設計に修正する</button>
+      <button type="button" class="cta-btn cta-start" id="btnStartTest">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">directions_car</span>
+        <span>テスト開始</span>
+      </button>
+      <button type="button" class="cta-btn cta-stop" id="btnStopTest" style="display:none;">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">build</span>
+        <span>設計に修正する</span>
+      </button>
     </div>
   </section>
 
   <!-- =========================================================
-       メイン作業エリア（ステージ説明・Canvas・構造アドバイス）
+       メイン作業エリア（ステップ説明・Canvas・構造アドバイス）
        ========================================================= -->
   <main class="workspace">
-    <div class="stage-banner">
-      <div class="stage-desc">
-        <span class="stage-badge" id="stageBadge">STAGE 1</span>
-        <span class="stage-title-text" id="stageTitle">四角形 vs 三角形（トラスの基本）</span>
-        <span class="stage-goal-text" id="stageGoal">目標：斜めの筋交いを入れて三角形を作り、軽トラ(1.2t)を渡そう！</span>
-        <span class="no-guide-pill" id="noGuideNotice" style="display:none;">Stage 4は補助線なしで挑戦！</span>
+    <div class="step-banner">
+      <div class="step-desc">
+        <span class="step-badge" id="stepBadge">STEP 1</span>
+        <span class="step-title-text" id="stepTitle">四角形 vs 三角形（トラスの基本）</span>
+        <span class="step-goal-text" id="stepGoal">目標：斜めの筋交いを入れて三角形を作り、軽トラ(1.2t)を渡そう！</span>
+        <span class="no-guide-pill" id="noGuideNotice" style="display:none;">Step 4は補助線なしで挑戦！</span>
       </div>
       <div class="best-record-chip">
-        <span id="bestRecordText">自己ベスト: 未クリア</span>
-        <button type="button" class="reset-mini-btn" id="btnResetScores">記録リセット</button>
+        <span id="bestRecordText">自己ベスト: 未達成</span>
+        <button type="button" class="reset-mini-btn" id="btnResetRecords">記録リセット</button>
       </div>
     </div>
 
@@ -1384,7 +1391,10 @@
 
     <div class="advice-bar">
       <div class="advice-content">
-        <span class="advice-tag" id="adviceTag">💡 構造アドバイス</span>
+        <span class="advice-tag" id="adviceTag">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">lightbulb</span>
+          <span>構造アドバイス</span>
+        </span>
         <span id="adviceText">道路の上下に木材や鉄骨で三角形トラスを組んで支えましょう！</span>
       </div>
       <div class="legend-mini">
@@ -1398,51 +1408,80 @@
 </div>
 
 <!-- =========================================================
-     モーダル1：初回導入・遊び方ポップアップ
+     モーダル1：初回導入・使い方ポップアップ
      ========================================================= -->
 <div class="modal-backdrop open" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div class="modal-card">
     <div class="modal-header">
-      <h2 class="modal-title" id="introTitle">🌉 トラス＆ブリッジ工房へようこそ！</h2>
+      <h2 class="modal-title" id="introTitle">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">foundation</span>
+        <span>橋梁構造ラボへようこそ！</span>
+      </h2>
     </div>
     <div class="modal-body">
       <p>このアプリは、中学校技術科「材料と加工の技術（構造の工夫）」で<strong>「強く・ムダのない丈夫な構造」</strong>を実験しながら学ぶ物理シミュレーターです。</p>
       <div class="hint-grid">
         <div class="hint-box">
-          <h4>🎯 1. 学習のねらい</h4>
+          <h4>
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">flag</span>
+            <span>1. 学習のねらい</span>
+          </h4>
           <p><strong>道路（床版）</strong>だけでは車両の重みで折れてしまいます。道路の上や下に<strong>木材・鉄骨</strong>で三角形トラスやアーチを組み、力を分散させる工夫を体感しよう！</p>
         </div>
         <div class="hint-box">
-          <h4>✏️ 2. 基本の操作方法</h4>
-          <p>方眼の交点を<strong>ドラッグ</strong>（または<strong>2点タップ</strong>）して部材を配置します。途中の交点や既存部材とは自動で分割・接合されます。<strong>「💡 ガイド線」</strong>も参考にしよう！</p>
+          <h4>
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">edit</span>
+            <span>2. 基本の操作方法</span>
+          </h4>
+          <p>方眼の交点を<strong>ドラッグ</strong>（または<strong>2点タップ</strong>）して部材を配置します。途中の交点や既存部材とは自動で分割・接合されます。<strong>「ガイド線」</strong>も参考にしよう！</p>
         </div>
         <div class="hint-box">
-          <h4>🏆 3. クリアとSランク条件</h4>
-          <p><strong>「▶ テスト開始」</strong>で車両が対岸まで渡りきればクリア！目標予算内でムダな部材を削り<strong>Sランク目安金額以下</strong>を達成すると<strong>Sランク</strong>獲得！</p>
+          <h4>
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">workspace_premium</span>
+            <span>3. 通過とSランク条件</span>
+          </h4>
+          <p><strong>「テスト開始」</strong>で車両が対岸まで渡りきれば通過（達成）！目標予算内でムダな部材を削り<strong>Sランク目安金額以下</strong>を達成すると<strong>Sランク</strong>獲得！</p>
         </div>
       </div>
-      <p style="font-size:12.5px; color:var(--text-muted);">※ 右上の「？ ヒント」ボタンから、いつでも<strong>代表的な3つの橋の形（SVG図解）</strong>や構造のコツを確認できます。</p>
+      <p style="font-size:12.5px; color:var(--text-muted);">※ 右上の「使い方」ボタンから、いつでも<strong>代表的な3つの橋の形（SVG図解）</strong>や構造のコツを確認できます。</p>
     </div>
     <div class="modal-footer">
-      <button type="button" class="cta-btn cta-start" id="btnStartApp">はじめる ▶</button>
+      <button type="button" class="cta-btn cta-start" id="btnStartApp">
+        <span>はじめる</span>
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_forward</span>
+      </button>
     </div>
   </div>
 </div>
 
 <!-- =========================================================
-     モーダル2：ヘルプ・代表的な3つの橋の形＆構造のコツ
+     モーダル2：共通ヘルプ・代表的な3つの橋の形＆構造のコツ
      ========================================================= -->
-<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h2 class="modal-title" id="helpTitle">？ ヒント・代表的な橋の形と構造のコツ</h2>
-      <button type="button" class="close-x" id="btnCloseHelp" aria-label="閉じる">×</button>
+<div class="common-modal-backdrop" id="commonHelpModal" role="dialog" aria-modal="true" aria-labelledby="commonHelpTitle" aria-hidden="true">
+  <div class="common-modal">
+    <div class="common-modal-header">
+      <h2 class="common-modal-title" id="commonHelpTitle">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
+        <span>使い方・代表的な橋の形と構造のコツ</span>
+      </h2>
+      <button type="button" class="common-modal-close" data-close-help aria-label="閉じる">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
     </div>
-    <div class="modal-body">
+    <div class="common-modal-body">
       <div class="help-tabs">
-        <button type="button" class="help-tab-btn active" data-htab="shapes">🌉 代表的な3つの橋の形（図解）</button>
-        <button type="button" class="help-tab-btn" data-htab="hints">🔺 構造を強くする3つのコツ</button>
-        <button type="button" class="help-tab-btn" data-htab="controls">🎮 操作・ランク説明</button>
+        <button type="button" class="help-tab-btn active" data-htab="shapes">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">architecture</span>
+          <span>代表的な3つの橋の形（図解）</span>
+        </button>
+        <button type="button" class="help-tab-btn" data-htab="hints">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">change_history</span>
+          <span>構造を強くする3つのコツ</span>
+        </button>
+        <button type="button" class="help-tab-btn" data-htab="controls">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">tune</span>
+          <span>操作・ランク説明</span>
+        </button>
       </div>
 
       <!-- タブ1：代表的な3つの橋の形（SVG図解イラスト） -->
@@ -1522,15 +1561,24 @@
       <div id="helpTabHints" style="display:none;">
         <div class="hint-grid">
           <div class="hint-box">
-            <h4>🔺 コツ1：三角形を作る（トラス）</h4>
+            <h4>
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">change_history</span>
+              <span>コツ1：三角形を作る（トラス）</span>
+            </h4>
             <p>四角形は横や上からの力で平行四辺形のようにグニャッと潰れます。対角線に斜めの部材を入れて<strong>「三角形」</strong>を作ると、形が固定されて非常に強くなります！</p>
           </div>
           <div class="hint-box">
-            <h4>⚖️ コツ2：両岸の支点へ力を逃がす</h4>
+            <h4>
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">balance</span>
+              <span>コツ2：両岸の支点へ力を逃がす</span>
+            </h4>
             <p>道路だけだと真ん中がたわんで折れてしまいます。上下に組んだ三角形トラスやアーチを<strong>両岸の赤い支点</strong>へしっかりつないで重さを逃がしましょう。</p>
           </div>
           <div class="hint-box">
-            <h4>🔩 コツ3：材料の適材適所（木材×鉄骨）</h4>
+            <h4>
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">hardware</span>
+              <span>コツ3：材料の適材適所（木材×鉄骨）</span>
+            </h4>
             <p><strong>木材（5万/m）</strong>は安く軽量、<strong>鉄骨（15万/m）</strong>は高価ですが約2.8倍頑丈！テストで<strong>赤く光る（負担が集中する）場所だけ鉄骨にする</strong>と低予算でSランクが狙えます。</p>
           </div>
         </div>
@@ -1540,17 +1588,17 @@
       <div id="helpTabControls" style="display:none;">
         <ul style="padding-left:20px; display:flex; flex-direction:column; gap:7px; font-size:13px;">
           <li><strong>3つの部材：</strong>
-            <br>・<strong>🛣️ 道路（無料）：</strong>車両が走る唯一の部材。開始時に敷設済みですが、消した場合は道路ライン上に無料で再配置できます。
-            <br>・<strong>🪵 木材（5万円/m）・🔩 鉄骨（15万円/m）：</strong>骨組み用。車両はすり抜けるため道路の上にも下にも組めます。</li>
+            <br>・<strong>道路（無料）：</strong>車両が走る唯一の部材。開始時に敷設済みですが、消した場合は道路ライン上に無料で再配置できます。
+            <br>・<strong>木材（5万円/m）・鉄骨（15万円/m）：</strong>骨組み用。車両はすり抜けるため道路の上にも下にも組めます。</li>
           <li><strong>自動分割＆完全接合：</strong>2マス以上長くドラッグしても、途中のグリッド交点や既存部材との交点で自動的に節点（ノード）が作られ確実に接合します。</li>
-          <li><strong>💡 ガイド線 ON/OFF：</strong>Stage 1〜3では模範構造の点線ガイドを表示できます（Stage 4はガイドなし）。</li>
-          <li><strong>ランク基準：</strong><strong>S</strong>（Sランク目安以下でクリア）／<strong>A</strong>（目標予算の約85%以下）／<strong>B</strong>（目標予算内）／<strong>C</strong>（予算超過クリア）／<strong>E</strong>（崩壊）。</li>
-          <li><strong>🔥 チャレンジモード極限テスト：</strong>クリア後に1トンずつ重くなる連隊車両に挑み、限界耐荷重の自己ベストを更新できます！</li>
+          <li><strong>ガイド線 ON/OFF：</strong>Step 1〜3では模範構造の点線ガイドを表示できます（Step 4はガイドなし）。</li>
+          <li><strong>ランク基準：</strong><strong>S</strong>（Sランク目安以下で通過）／<strong>A</strong>（目標予算の約85%以下）／<strong>B</strong>（目標予算内）／<strong>C</strong>（予算超過で通過）／<strong>E</strong>（崩壊）。</li>
+          <li><strong>チャレンジモード極限テスト：</strong>通過後に1トンずつ重くなる連隊車両に挑み、限界耐荷重の自己ベストを更新できます！</li>
         </ul>
       </div>
     </div>
-    <div class="modal-footer">
-      <button type="button" class="cta-btn cta-stop" id="btnCloseHelp2">閉じる</button>
+    <div class="common-modal-footer">
+      <button type="button" class="common-btn-primary" data-close-help>閉じる</button>
     </div>
   </div>
 </div>
@@ -1562,7 +1610,9 @@
   <div class="modal-card">
     <div class="modal-header">
       <h2 class="modal-title" id="resultTitle">テスト結果レポート</h2>
-      <button type="button" class="close-x" id="btnCloseResultX" aria-label="閉じる">×</button>
+      <button type="button" class="close-x" id="btnCloseResultX" aria-label="閉じる">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
     </div>
     <div class="modal-body">
       <div class="result-hero">
@@ -1571,7 +1621,7 @@
           <span class="r-char" id="resRankChar">B</span>
         </div>
         <div>
-          <h3 id="resHeadline" style="font-size:17px; color:var(--text-primary); margin-bottom:4px;">ステージクリア！</h3>
+          <h3 id="resHeadline" style="font-size:17px; color:var(--text-primary); margin-bottom:4px;">ステップ達成！</h3>
           <p id="resSubline" style="font-size:13px;">車両が安全に対岸まで渡りきりました。</p>
         </div>
       </div>
@@ -1593,23 +1643,38 @@
 
       <!-- 失敗時の原因分析レポート -->
       <div class="analysis-box" id="resAnalysisBox" style="display:none;">
-        <h4>🔍 崩壊の原因分析レポート</h4>
+        <h4>
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">troubleshoot</span>
+          <span>崩壊の原因分析レポート</span>
+        </h4>
         <p id="resAnalysisText" style="font-size:13px; line-height:1.6;"></p>
       </div>
 
-      <!-- クリア時の現実の建築物豆知識カード -->
+      <!-- 通過時の現実の建築物豆知識カード -->
       <div class="trivia-card" id="resTriviaCard" style="display:none;">
         <div class="trivia-svg-wrap" id="resTriviaSvg"></div>
         <div class="trivia-text">
-          <h4 id="resTriviaTitle">🏛 現実の建築物とのつながり</h4>
+          <h4 id="resTriviaTitle">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">account_balance</span>
+            <span id="resTriviaTitleText">現実の建築物とのつながり</span>
+          </h4>
           <p id="resTriviaDesc"></p>
         </div>
       </div>
     </div>
     <div class="modal-footer">
-      <button type="button" class="cta-btn" id="btnExtremeTest" style="display:none; background:#ea580c; color:#fff;">🔥 極限荷重テストへ進む</button>
-      <button type="button" class="cta-btn cta-stop" id="btnBackToBuild">🛠 設計に修正する</button>
-      <button type="button" class="cta-btn cta-start" id="btnNextStage" style="display:none;">次のステージへ ▶</button>
+      <button type="button" class="cta-btn" id="btnExtremeTest" style="display:none; background:#ea580c; color:#fff;">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">local_fire_department</span>
+        <span>極限荷重テストへ進む</span>
+      </button>
+      <button type="button" class="cta-btn cta-stop" id="btnBackToBuild">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">build</span>
+        <span>設計に修正する</span>
+      </button>
+      <button type="button" class="cta-btn cta-start" id="btnNextStep" style="display:none;">
+        <span>次のステップへ</span>
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_forward</span>
+      </button>
     </div>
   </div>
 </div>
@@ -1620,10 +1685,13 @@
 <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
   <div class="modal-card" style="max-width: 420px;">
     <div class="modal-header">
-      <h2 class="modal-title" id="resetTitle">⚠️ 自己ベスト記録のリセット</h2>
+      <h2 class="modal-title" id="resetTitle">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span>
+        <span>自己ベスト記録のリセット</span>
+      </h2>
     </div>
     <div class="modal-body">
-      <p>このブラウザに保存されている全ステージ・全モードの自己ベスト記録（ランク・最大耐荷重・コスパ指数）を消去しますか？</p>
+      <p>このブラウザに保存されている全ステップ・全モードの自己ベスト記録（ランク・最大耐荷重・コスパ指数）を消去しますか？</p>
       <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">※ 次のクラスの生徒が使用する際のリセットに便利です。</p>
     </div>
     <div class="modal-footer">
@@ -1685,7 +1753,7 @@
       this.enabled = !this.enabled;
       if (this.enabled) {
         this.init();
-        this.playClick();
+        this.emitClick();
         this.startBGM();
       } else {
         this.stopBGM();
@@ -1729,7 +1797,7 @@
       }
     }
 
-    playClick() {
+    emitClick() {
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
@@ -1748,7 +1816,7 @@
     }
 
     // 部材配置音（道路・木材・鉄骨で音色を区別）
-    playPlace(material) {
+    emitPlace(material) {
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
@@ -1781,7 +1849,7 @@
     }
 
     // 部材削除音
-    playErase() {
+    emitErase() {
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
@@ -1800,7 +1868,7 @@
     }
 
     // テスト開始音
-    playTestStart() {
+    emitTestStart() {
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
@@ -1850,7 +1918,7 @@
     }
 
     // 部材が「ポキッ・バキッ」と折れる破断音
-    playSnap() {
+    emitSnap() {
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
@@ -1891,8 +1959,8 @@
       osc.stop(now + 0.23);
     }
 
-    // クリア時のファンファーレ
-    playFanfare() {
+    // 達成時のファンファーレ
+    emitFanfare() {
       this.stopEngine();
       if (!this.enabled) return;
       this.init();
@@ -1919,7 +1987,7 @@
     }
 
     // 失敗音
-    playFail() {
+    emitFail() {
       this.stopEngine();
       if (!this.enabled) return;
       this.init();
@@ -1943,7 +2011,7 @@
   const sound = new SoundEngine();
 
   /* =========================================================================
-     2. ステージ定義・3部材マスタ・豆知識カードデータベース（9種類・SVG付）
+     2. ステップ定義・3部材マスタ・豆知識カードデータベース（9種類・SVG付）
      ========================================================================= */
   const VIRTUAL_W = 1000;
   const VIRTUAL_H = 540;
@@ -1976,10 +2044,10 @@
     }
   };
 
-  const STAGES = [
+  const STEPS = [
     {
       id: 0,
-      badge: 'STAGE 1',
+      badge: 'STEP 1',
       title: '四角形 vs 三角形（トラスの基本）',
       goal: '斜めの筋交いを入れて「三角形」を作り、軽トラ(1.2t)を渡そう！',
       spanStart: 400,
@@ -2010,7 +2078,7 @@
     },
     {
       id: 1,
-      badge: 'STAGE 2',
+      badge: 'STEP 2',
       title: '長い川を渡そう（上載せトラス＆アーチ）',
       goal: 'スパン8mの長い川！道路の上に山形トラス（または下にアーチ）を組んで中型車(2.0t)を渡そう！',
       spanStart: 300,
@@ -2043,7 +2111,7 @@
     },
     {
       id: 2,
-      badge: 'STAGE 3',
+      badge: 'STEP 3',
       title: '予算制限チャレンジ（材料の適材適所）',
       goal: '目標予算95万円以内！負担が集中する場所だけ「鉄骨」を使い大型車(2.8t)を渡そう！',
       spanStart: 300,
@@ -2076,7 +2144,7 @@
     },
     {
       id: 3,
-      badge: 'STAGE 4',
+      badge: 'STEP 4',
       title: 'フリー設計＆極限テスト（自由発想）',
       goal: 'スパン10mの自由設計！ダンプカー(3.2t)を通過させ、極限耐荷重記録に挑もう！',
       spanStart: 250,
@@ -2163,11 +2231,10 @@
 
   const state = {
     mode: 'beginner',     // 'beginner' | 'challenge'
-    stageIdx: 0,          // 0..3
+    stepIdx: 0,           // 0..3
     phase: 'build',       // 'build' | 'test'
     tool: 'wood',         // 'road' | 'wood' | 'steel' | 'eraser'
-    theme: 'auto',        // 'auto' | 'light' | 'dark'
-    showGuide: true,      // Stage 1〜3 設計ガイド線 ON/OFF
+    showGuide: true,      // Step 1〜3 設計ガイド線 ON/OFF
     nodes: [],            // { id, x, y, fixed, ox, oy, vx, vy, mass }
     links: [],            // { id, n1, n2, mat, restLen, stress, maxStressSeen, broken }
     history: [],          // Undoスタック
@@ -2214,7 +2281,7 @@
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
 
     const aspect = rect.width / Math.max(1, rect.height);
-    const st = STAGES[state.stageIdx] || STAGES[0];
+    const st = STEPS[state.stepIdx] || STEPS[0];
 
     let focusMinX = 0;
     let focusMaxX = VIRTUAL_W;
@@ -2246,6 +2313,9 @@
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', resizeCanvas);
   }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => resizeCanvas()).observe(canvasWrapper);
+  }
 
   function clientToVirtual(clientX, clientY) {
     const rect = canvasWrapper.getBoundingClientRect();
@@ -2260,7 +2330,7 @@
   }
 
   function isValidGridPoint(gx, gy) {
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     if (gx < 100 || gx > VIRTUAL_W - 100 || gy < 50 || gy > WATER_Y - 35) return false;
     const inLeftBank = gx < st.spanStart && gy > ROAD_Y;
     const inRightBank = gx > st.spanEnd && gy > ROAD_Y;
@@ -2268,7 +2338,7 @@
   }
 
   function snapToGrid(pos) {
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     // 道路ツール選択時は左岸〜右岸の道路ライン上にスナップさせる
     if (state.tool === 'road') {
       const gx = Math.round(pos.x / GRID_SIZE) * GRID_SIZE;
@@ -2290,10 +2360,10 @@
   }
 
   /* =========================================================================
-     5. ステージ読み込み・自動分割＆完全接合システム・構造解析アドバイス
+     5. ステップ読み込み・自動分割＆完全接合システム・構造解析アドバイス
      ========================================================================= */
   function layInitialRoad(st) {
-    // 各ステージ開始時に左岸から右岸まで道路（床版・無料）をあらかじめ敷設
+    // 各ステップ開始時に左岸から右岸まで道路（床版・無料）をあらかじめ敷設
     for (let x = st.spanStart; x < st.spanEnd; x += GRID_SIZE) {
       const n1 = getOrCreateNode(x, ROAD_Y, isAnchorCoord(x, ROAD_Y));
       const n2 = getOrCreateNode(x + GRID_SIZE, ROAD_Y, isAnchorCoord(x + GRID_SIZE, ROAD_Y));
@@ -2301,9 +2371,9 @@
     }
   }
 
-  function loadStage(idx, usePreset = true) {
+  function loadStep(idx, usePreset = true) {
     stopTestMode(false);
-    state.stageIdx = idx;
+    state.stepIdx = idx;
     state.nodes = [];
     state.links = [];
     state.history = [];
@@ -2312,7 +2382,7 @@
     state.particles = [];
     state.extremeWave = 0;
 
-    const st = STAGES[idx];
+    const st = STEPS[idx];
 
     // 1. 固定支点（赤丸）を配置
     st.anchors.forEach(a => {
@@ -2322,7 +2392,7 @@
     // 2. 左岸〜右岸までの道路（床版・コスト0万円）を自動敷設
     layInitialRoad(st);
 
-    // 3. ビギナーモード＆Stage 1の場合は初期の四角形枠組み（木材）を自動分割接合付きで配置
+    // 3. ビギナーモード＆Step 1の場合は初期の四角形枠組み（木材）を自動分割接合付きで配置
     if (usePreset && state.mode === 'beginner' && st.beginnerPreset && st.beginnerPreset.length > 0) {
       st.beginnerPreset.forEach(b => {
         addLinkWithAutoSplit({ x: b.x1, y: b.y1 }, { x: b.x2, y: b.y2 }, b.mat);
@@ -2337,7 +2407,7 @@
       selectTool('wood');
     }
 
-    // ガイド線ボタン（Stage 1〜3のみ表示、Stage 4は非表示）
+    // ガイド線ボタン（Step 1〜3のみ表示、Step 4は非表示）
     const btnGuide = document.getElementById('btnGuideToggle');
     const noGuideNotice = document.getElementById('noGuideNotice');
     if (st.hasGuide) {
@@ -2348,13 +2418,13 @@
       noGuideNotice.style.display = 'inline-block';
     }
 
-    updateStageUI();
+    updateStepUI();
     analyzeStructureAdvice();
     resizeCanvas();
   }
 
   function isAnchorCoord(x, y) {
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     return st.anchors.some(a => Math.abs(a.x - x) < 1 && Math.abs(a.y - y) < 1);
   }
 
@@ -2385,7 +2455,7 @@
 
     // 道路部材は左岸〜右岸の道路ライン（ROAD_Y）上にのみ配置可能
     if (mat === 'road') {
-      const st = STAGES[state.stageIdx];
+      const st = STEPS[state.stepIdx];
       const onRoadY = Math.abs(n1.y - ROAD_Y) < 1.5 && Math.abs(n2.y - ROAD_Y) < 1.5;
       const inSpan = Math.min(n1.x, n2.x) >= st.spanStart - 1 && Math.max(n1.x, n2.x) <= st.spanEnd + 1;
       if (!onRoadY || !inSpan) return false;
@@ -2439,7 +2509,7 @@
     const totalDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
     if (totalDist < 10 || totalDist > MAX_DRAW_DIST) return false;
 
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     if (mat === 'road') {
       const onRoadY = Math.abs(p1.y - ROAD_Y) < 1.5 && Math.abs(p2.y - ROAD_Y) < 1.5;
       const inSpan = Math.min(p1.x, p2.x) >= st.spanStart - 1 && Math.max(p1.x, p2.x) <= st.spanEnd + 1;
@@ -2575,7 +2645,7 @@
       addSingleSegment(n1, n2, l.mat);
     });
     cleanupOrphanNodes();
-    sound.playErase();
+    sound.emitErase();
     updateBudgetUI();
     analyzeStructureAdvice();
     draw();
@@ -2599,11 +2669,16 @@
     return Math.round(total);
   }
 
+  function setAdviceTag(tagEl, cls, iconName, label) {
+    tagEl.className = cls;
+    tagEl.innerHTML = `<span class="material-symbols-rounded ms-icon" aria-hidden="true">${iconName}</span><span>${label}</span>`;
+  }
+
   // 設計中のリアルタイム構造解析（道路連結・三角形形成数・四角形警告・道路支えチェック）
   function analyzeStructureAdvice() {
     const tagEl = document.getElementById('adviceTag');
     const textEl = document.getElementById('adviceText');
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
 
     // 1. 道路が左岸〜右岸までつながっているかチェック
     const roadAdj = new Map();
@@ -2636,17 +2711,15 @@
     }
 
     if (!roadConnected) {
-      tagEl.className = 'advice-tag warn';
-      tagEl.textContent = '🛣️ 道路が途切れています';
-      textEl.textContent = '車両は「道路」のみ走行できます。「🛣️ 道路（無料）」を選んで左岸から右岸までつなぎましょう！';
+      setAdviceTag(tagEl, 'advice-tag warn', 'add_road', '道路が途切れています');
+      textEl.textContent = '車両は「道路」のみ走行できます。「道路（無料）」を選んで左岸から右岸までつなぎましょう！';
       return;
     }
 
     // 2. 構造材（木材・鉄骨）の連結・三角形検出
     const structLinks = state.links.filter(l => l.mat !== 'road');
     if (structLinks.length === 0) {
-      tagEl.className = 'advice-tag warn';
-      tagEl.textContent = '⚠️ 道路だけの状態';
+      setAdviceTag(tagEl, 'advice-tag warn', 'warning', '道路だけの状態');
       textEl.textContent = '道路単体では車両の重みで折れてしまいます！道路の上または下に木材・鉄骨で三角形トラスを組もう！';
       return;
     }
@@ -2688,27 +2761,22 @@
     const cost = calculateTotalCost();
 
     if (unbracedQuads > 0 && triangles === 0) {
-      tagEl.className = 'advice-tag warn';
-      tagEl.textContent = '📐 四角形のまま不安定';
+      setAdviceTag(tagEl, 'advice-tag warn', 'architecture', '四角形のまま不安定');
       textEl.textContent = '四角形は横や上からの力で平行四辺形に潰れます！斜めに筋交いを入れて「三角形」を作ろう！';
     } else if (cost > st.budget) {
-      tagEl.className = 'advice-tag warn';
-      tagEl.textContent = '💰 予算オーバー';
+      setAdviceTag(tagEl, 'advice-tag warn', 'payments', '予算オーバー');
       textEl.textContent = `三角形(${triangles}個)は良好！ムダな部材を削るか木材に変えて目標予算(${st.budget}万円)以内に収めよう！`;
     } else if (unbracedQuads > 0) {
-      tagEl.className = 'advice-tag warn';
-      tagEl.textContent = `🔺 三角形 ${triangles}個`;
+      setAdviceTag(tagEl, 'advice-tag warn', 'change_history', `三角形 ${triangles}個`);
       textEl.textContent = `三角形が${triangles}個できましたが、斜め補強のない四角形が残っています。対角線を足すとさらに強くなります！`;
     } else if (triangles >= 2) {
       const sHint = cost <= st.sRankBudget
         ? `現在${cost}万円でSランク圏内！`
         : `あと${cost - st.sRankBudget}万円削るとSランク目安(${st.sRankBudget}万円以下)！`;
-      tagEl.className = 'advice-tag good';
-      tagEl.textContent = `✨ 良好なトラス (三角形 ${triangles}個)`;
-      textEl.textContent = `三角形の組み合わせで力が分散されています（${sHint}）。「▶ テスト開始」で確かめよう！`;
+      setAdviceTag(tagEl, 'advice-tag good', 'verified', `良好なトラス (三角形 ${triangles}個)`);
+      textEl.textContent = `三角形の組み合わせで力が分散されています（${sHint}）。「テスト開始」で確かめよう！`;
     } else {
-      tagEl.className = 'advice-tag';
-      tagEl.textContent = '💡 構造アドバイス';
+      setAdviceTag(tagEl, 'advice-tag', 'lightbulb', '構造アドバイス');
       textEl.textContent = '道路の節点と両岸の赤い支点を三角形トラスでつないで、車両の重さを分散させましょう！';
     }
   }
@@ -2766,7 +2834,7 @@
     saveSnapshot();
     state.links = state.links.filter(l => l !== link);
     cleanupOrphanNodes();
-    sound.playErase();
+    sound.emitErase();
     updateBudgetUI();
     analyzeStructureAdvice();
     draw();
@@ -2825,7 +2893,7 @@
           state.tool
         );
         if (added) {
-          sound.playPlace(state.tool);
+          sound.emitPlace(state.tool);
           updateBudgetUI();
           analyzeStructureAdvice();
         } else {
@@ -2891,7 +2959,7 @@
           state.tool
         );
         if (added) {
-          sound.playPlace(state.tool);
+          sound.emitPlace(state.tool);
           updateBudgetUI();
           analyzeStructureAdvice();
         } else {
@@ -2914,7 +2982,7 @@
   let lastTimestamp = 0;
 
   function startTestMode(isExtreme = false) {
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     state.phase = 'test';
     state.dragStartNode = null;
     state.hoverLink = null;
@@ -2952,7 +3020,7 @@
     const extraTons = state.extremeWave > 0 ? state.extremeWave * 1.0 : 0;
     const totalWeight = st.vehicle.weight + extraTons;
     const vName = state.extremeWave > 0
-      ? `極限連隊 Lv.${state.extremeWave}`
+      ? `極限連隊 追加荷重 #${state.extremeWave}`
       : st.vehicle.name;
 
     state.vehicle = {
@@ -2982,7 +3050,7 @@
     document.getElementById('progressText').textContent = '0%';
     canvas.style.cursor = 'default';
 
-    sound.playTestStart();
+    sound.emitTestStart();
     lastTimestamp = performance.now();
     if (animFrameId) cancelAnimationFrame(animFrameId);
     animFrameId = requestAnimationFrame(simulationLoop);
@@ -3030,11 +3098,11 @@
     updateParticles(dt);
     draw();
 
-    if (status === 'clear') {
+    if (status === 'passed') {
       if (state.extremeWave > 0) {
         // 極限荷重テスト中は自動で次の+1.0t連隊車両ウェーブへ連続突入！
         state.currentMaxLoad = state.vehicle.weight;
-        sound.playPlace('steel');
+        sound.emitPlace('steel');
         startTestMode(true);
         return;
       } else {
@@ -3056,7 +3124,7 @@
 
   // タイヤ接地判定：「道路（road）」属性の部材のみに対して行う（木材・鉄骨はすり抜け通過）
   function getDeckHeightAt(wx) {
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     if (wx <= st.spanStart) return { y: ROAD_Y, link: null, t: 0 };
     if (wx >= st.spanEnd) return { y: ROAD_Y, link: null, t: 0 };
 
@@ -3090,7 +3158,7 @@
   }
 
   function stepPhysics(dt) {
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     const v = state.vehicle;
     const SUBSTEPS = 14;
     const subDt = dt / SUBSTEPS;
@@ -3222,7 +3290,7 @@
         // 限界（100%）を超えたら破断！
         if (stress >= 1.0 && state.testElapsed >= 0.12) {
           l.broken = true;
-          sound.playSnap();
+          sound.emitSnap();
           const mx = (l.n1.x + l.n2.x) * 0.5;
           const my = (l.n1.y + l.n2.y) * 0.5;
           spawnSnapParticles(mx, my, l.mat);
@@ -3274,7 +3342,7 @@
 
     // 対岸通過判定
     if (!v.fallen && v.x >= st.spanEnd + 42) {
-      return 'clear';
+      return 'passed';
     }
 
     return 'running';
@@ -3335,7 +3403,7 @@
     }
     sound.stopEngine();
 
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     const cost = calculateTotalCost();
     const recordedLoad = success ? Math.max(st.vehicle.weight, state.currentMaxLoad) : 0;
     const eff = success ? (recordedLoad * 100) / Math.max(1, cost) : 0;
@@ -3356,21 +3424,21 @@
     }
 
     if (success) {
-      sound.playFanfare();
+      sound.emitFanfare();
       const rankOrder = { E: 0, C: 1, B: 2, A: 3, S: 4 };
-      const prev = state.records[state.mode][state.stageIdx];
+      const prev = state.records[state.mode][state.stepIdx];
       const isNewBest = !prev
         || rankOrder[rank] > rankOrder[prev.rank]
         || (rankOrder[rank] === rankOrder[prev.rank] && recordedLoad > prev.load)
         || (rankOrder[rank] === rankOrder[prev.rank] && recordedLoad === prev.load && cost < prev.cost);
 
       if (isNewBest) {
-        state.records[state.mode][state.stageIdx] = { rank, load: recordedLoad, eff, cost };
+        state.records[state.mode][state.stepIdx] = { rank, load: recordedLoad, eff, cost };
         saveRecords();
-        updateStageUI();
+        updateStepUI();
       }
     } else {
-      sound.playFail();
+      sound.emitFail();
     }
 
     // 結果モーダルの表示構築
@@ -3387,16 +3455,16 @@
       headline.textContent = `極限荷重テスト記録：${recordedLoad.toFixed(1)} トン達成！`;
       subline.textContent = `限界まで耐え抜きました！（使用コスト: ${cost}万円 / コスパ指数: ${eff.toFixed(2)}）`;
     } else if (rank === 'C') {
-      headline.textContent = 'クリア！（目標予算オーバー）';
+      headline.textContent = '通過！（目標予算オーバー）';
       subline.textContent = `車両は渡りきりましたが、目標予算(${st.budget}万円)を超えています。ムダな部材を減らしてB/A/Sランクを目指そう！`;
     } else if (rank === 'S') {
       headline.textContent = '最適化マスター！Sランク達成！';
-      subline.textContent = `Sランク目安(${st.sRankBudget}万円以下)をクリア！丈夫さと低コストを両立した理想の構造です！`;
+      subline.textContent = `Sランク目安(${st.sRankBudget}万円以下)を達成！丈夫さと低コストを両立した理想の構造です！`;
     } else if (rank === 'A') {
-      headline.textContent = '優秀な構造！Aランククリア！';
-      subline.textContent = `目標予算の85%以下でクリア！あと${cost - st.sRankBudget}万円削るとSランク達成です！`;
+      headline.textContent = '優秀な構造！Aランク達成！';
+      subline.textContent = `目標予算の85%以下で達成！あと${cost - st.sRankBudget}万円削るとSランク達成です！`;
     } else {
-      headline.textContent = 'ステージクリア！（Bランク）';
+      headline.textContent = 'ステップ達成！（Bランク）';
       subline.textContent = `目標予算(${st.budget}万円)内で安全に通過！ムダな部材を削るとA・Sランクが狙えます。`;
     }
 
@@ -3416,7 +3484,7 @@
       triviaCard.style.display = 'flex';
       const card = selectTriviaCard(st);
       document.getElementById('resTriviaSvg').innerHTML = card.svg;
-      document.getElementById('resTriviaTitle').textContent = `🏛 現実の建築物：${card.title}`;
+      document.getElementById('resTriviaTitleText').textContent = `現実の建築物：${card.title}`;
       document.getElementById('resTriviaDesc').textContent = card.desc;
     }
 
@@ -3424,24 +3492,25 @@
     const btnExtreme = document.getElementById('btnExtremeTest');
     btnExtreme.style.display = (state.mode === 'challenge' && success && !fromExtremeCollapse) ? 'inline-flex' : 'none';
 
-    const btnNext = document.getElementById('btnNextStage');
-    btnNext.style.display = (success && state.stageIdx < STAGES.length - 1) ? 'inline-flex' : 'none';
+    const btnNext = document.getElementById('btnNextStep');
+    btnNext.style.display = (success && state.stepIdx < STEPS.length - 1) ? 'inline-flex' : 'none';
 
     openModal('resultModal');
   }
 
   function buildFailureAnalysis() {
     const info = state.failureInfo;
+    const arrowIcon = '<span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_right_alt</span> ';
     if (info && info.reason === 'break') {
       if (info.matKey === 'road') {
-        return `<strong>${info.locationDesc}の「道路（床版）」</strong>が、強い<strong>${info.forceType}</strong>に耐えきれず限界（100%）を超えて折れました。<br>👉 <strong>次の改善アクション：</strong>道路単体では弱いため、道路の上や下に木材・鉄骨で<strong>三角形トラスやアーチ</strong>を組んで道路を支えましょう！`;
+        return `<strong>${info.locationDesc}の「道路（床版）」</strong>が、強い<strong>${info.forceType}</strong>に耐えきれず限界（100%）を超えて折れました。<br>${arrowIcon}<strong>次の改善アクション：</strong>道路単体では弱いため、道路の上や下に木材・鉄骨で<strong>三角形トラスやアーチ</strong>を組んで道路を支えましょう！`;
       }
-      const steelHint = STAGES[state.stageIdx].allowedMaterials.includes('steel') && info.matKey === 'wood'
+      const steelHint = STEPS[state.stepIdx].allowedMaterials.includes('steel') && info.matKey === 'wood'
         ? 'または、赤く光っていた部分だけを頑丈な<strong>「鉄骨」</strong>に変えてみましょう。'
         : 'この部分に斜めの筋交いを入れて<strong>「三角形」</strong>を増やし、力を分散させてみましょう！';
-      return `最も負担が集中した<strong>${info.locationDesc}の「${info.matName}」</strong>が、強い<strong>${info.forceType}</strong>に耐えきれず限界（100%）を超えて折れました。<br>👉 <strong>次の改善アクション：</strong>${steelHint}`;
+      return `最も負担が集中した<strong>${info.locationDesc}の「${info.matName}」</strong>が、強い<strong>${info.forceType}</strong>に耐えきれず限界（100%）を超えて折れました。<br>${arrowIcon}<strong>次の改善アクション：</strong>${steelHint}`;
     }
-    return '車両が通る「道路」が途切れているため川に落ちてしまいました。<br>👉 <strong>次の改善アクション：</strong>「🛣️ 道路（無料）」を選んで左岸から右岸まで道路を途切れなくつなぎ、上下から三角形トラスで支えましょう！';
+    return `車両が通る「道路」が途切れているため川に落ちてしまいました。<br>${arrowIcon}<strong>次の改善アクション：</strong>「道路（無料）」を選んで左岸から右岸まで道路を途切れなくつなぎ、上下から三角形トラスで支えましょう！`;
   }
 
   function selectTriviaCard(st) {
@@ -3461,9 +3530,10 @@
      9. ライト／ダークテーマ対応カラーパレット & 応力ヒートマップ色
      ========================================================================= */
   function isDarkTheme() {
-    if (state.theme === 'dark') return true;
-    if (state.theme === 'light') return false;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (window.TechPortalCommon && typeof window.TechPortalCommon.isDark === 'function') {
+      return window.TechPortalCommon.isDark();
+    }
+    return document.documentElement.classList.contains('dark');
   }
 
   function getCanvasPalette() {
@@ -3558,9 +3628,9 @@
     drawWater(pal);
     drawBanks(pal);
 
-    // Stage 1〜3 設計ガイド線（うっすら半透明のシアン・アンバー点線）
+    // Step 1〜3 設計ガイド線（うっすら半透明のシアン・アンバー点線）
     if (state.phase === 'build' && state.showGuide) {
-      drawStageBlueprintGuide(pal);
+      drawStepBlueprintGuide(pal);
     }
 
     drawLinks(pal);
@@ -3573,7 +3643,7 @@
     if (state.phase === 'test' && state.vehicle) {
       drawVehicle(state.vehicle);
     } else if (state.phase === 'build') {
-      const st = STAGES[state.stageIdx];
+      const st = STEPS[state.stepIdx];
       drawVehicle({
         ...st.vehicle,
         x: st.spanStart - 56,
@@ -3612,7 +3682,7 @@
     }
 
     // 道路の高さ基準ガイド線
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     ctx.save();
     ctx.strokeStyle = pal.roadGuide;
     ctx.lineWidth = 1.5;
@@ -3624,9 +3694,9 @@
     ctx.restore();
   }
 
-  // Stage 1〜3 模範構造ガイド線（シアン=木材 / アンバー=鉄骨の半透明点線）
-  function drawStageBlueprintGuide(pal) {
-    const st = STAGES[state.stageIdx];
+  // Step 1〜3 模範構造ガイド線（シアン=木材 / アンバー=鉄骨の半透明点線）
+  function drawStepBlueprintGuide(pal) {
+    const st = STEPS[state.stepIdx];
     if (!st.hasGuide || !st.guideLines || st.guideLines.length === 0) return;
 
     ctx.save();
@@ -3663,7 +3733,7 @@
       ctx.fillText('--- 鉄骨ガイド（負担集中部）', labelX + 95, labelY);
     } else {
       ctx.fillStyle = pal.guideWood;
-      ctx.fillText(`💡 設計ガイド線（${st.guideLabel}）`, labelX, labelY);
+      ctx.fillText(`設計ガイド線（${st.guideLabel}）`, labelX, labelY);
     }
 
     ctx.restore();
@@ -3690,7 +3760,7 @@
   }
 
   function drawBanks(pal) {
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
 
     // 左岸
     ctx.fillStyle = pal.bankFill;
@@ -3982,7 +4052,7 @@
   }
 
   function updateBudgetUI() {
-    const st = STAGES[state.stageIdx];
+    const st = STEPS[state.stepIdx];
     const cost = calculateTotalCost();
     const pct = Math.min(100, Math.round((cost / st.budget) * 100));
     const over = cost > st.budget;
@@ -4006,14 +4076,14 @@
     subText.innerHTML = `目標予算：${st.budget}万円（<strong>Sランク目安：${st.sRankBudget}万円以下</strong>）`;
   }
 
-  function updateStageUI() {
-    const st = STAGES[state.stageIdx];
-    document.getElementById('stageBadge').textContent = st.badge;
-    document.getElementById('stageTitle').textContent = st.title;
-    document.getElementById('stageGoal').textContent = st.goal;
+  function updateStepUI() {
+    const st = STEPS[state.stepIdx];
+    document.getElementById('stepBadge').textContent = st.badge;
+    document.getElementById('stepTitle').textContent = st.title;
+    document.getElementById('stepGoal').textContent = st.goal;
 
-    document.querySelectorAll('.stage-tab').forEach((tab, idx) => {
-      tab.classList.toggle('active', idx === state.stageIdx);
+    document.querySelectorAll('.step-tab').forEach((tab, idx) => {
+      tab.classList.toggle('active', idx === state.stepIdx);
       const pill = document.getElementById(`pill-${idx}`);
       const rec = state.records[state.mode][idx];
       if (rec) {
@@ -4025,12 +4095,12 @@
       }
     });
 
-    const curRec = state.records[state.mode][state.stageIdx];
+    const curRec = state.records[state.mode][state.stepIdx];
     const bestEl = document.getElementById('bestRecordText');
     if (curRec) {
       bestEl.textContent = `自己ベスト: ランク${curRec.rank} / 最大${curRec.load.toFixed(1)}t / コスパ${curRec.eff.toFixed(2)}`;
     } else {
-      bestEl.textContent = '自己ベスト: 未クリア';
+      bestEl.textContent = '自己ベスト: 未達成';
     }
 
     updateBudgetUI();
@@ -4050,8 +4120,8 @@
     state.mode = 'beginner';
     document.getElementById('btnModeBeginner').classList.add('active');
     document.getElementById('btnModeChallenge').classList.remove('active');
-    sound.playClick();
-    loadStage(state.stageIdx, true);
+    sound.emitClick();
+    loadStep(state.stepIdx, true);
   });
 
   document.getElementById('btnModeChallenge').addEventListener('click', () => {
@@ -4059,16 +4129,16 @@
     state.mode = 'challenge';
     document.getElementById('btnModeChallenge').classList.add('active');
     document.getElementById('btnModeBeginner').classList.remove('active');
-    sound.playClick();
-    loadStage(state.stageIdx, false);
+    sound.emitClick();
+    loadStep(state.stepIdx, false);
   });
 
-  // ステージタブ
-  document.querySelectorAll('.stage-tab').forEach(tab => {
+  // ステップタブ
+  document.querySelectorAll('.step-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      const idx = Number(tab.dataset.stage);
-      sound.playClick();
-      loadStage(idx, true);
+      const idx = Number(tab.dataset.step);
+      sound.emitClick();
+      loadStep(idx, true);
     });
   });
 
@@ -4076,78 +4146,57 @@
   document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (btn.disabled) return;
-      sound.playClick();
+      sound.emitClick();
       selectTool(btn.dataset.tool);
     });
   });
 
-  // ガイド線 ON/OFF 切替（Stage 1〜3）
+  // ガイド線 ON/OFF 切替（Step 1〜3）
   document.getElementById('btnGuideToggle').addEventListener('click', () => {
     state.showGuide = !state.showGuide;
     const btn = document.getElementById('btnGuideToggle');
-    btn.textContent = state.showGuide ? '💡 ガイド線 ON' : '💡 ガイド線 OFF';
+    document.getElementById('guideToggleLabel').textContent = state.showGuide ? 'ガイド線 ON' : 'ガイド線 OFF';
     btn.classList.toggle('guide-active', state.showGuide);
-    sound.playClick();
+    sound.emitClick();
     draw();
   });
 
   // 戻す・リセット（初期道路・プリセット状態へ戻す）
   document.getElementById('btnUndo').addEventListener('click', undoAction);
 
-  document.getElementById('btnClear').addEventListener('click', () => {
+  document.getElementById('btnResetDesign').addEventListener('click', () => {
     if (state.phase !== 'build') return;
-    sound.playErase();
-    loadStage(state.stageIdx, true);
+    sound.emitErase();
+    loadStep(state.stepIdx, true);
   });
 
   // テスト開始・停止
   document.getElementById('btnStartTest').addEventListener('click', () => startTestMode(false));
   document.getElementById('btnStopTest').addEventListener('click', () => {
-    sound.playClick();
+    sound.emitClick();
     stopTestMode(true);
   });
 
   // サウンド切替
   document.getElementById('btnSoundToggle').addEventListener('click', () => {
     const on = sound.toggle();
-    document.getElementById('btnSoundToggle').textContent = on ? '🔊 音ON' : '🔇 音OFF';
+    document.getElementById('soundToggleIcon').textContent = on ? 'volume_up' : 'volume_off';
+    document.getElementById('soundToggleLabel').textContent = on ? '音ON' : '音OFF';
   });
 
-  // テーマ切替（auto -> light -> dark -> auto）
-  document.getElementById('btnThemeToggle').addEventListener('click', () => {
-    const order = ['auto', 'light', 'dark'];
-    const labels = { auto: '🌓 自動', light: '☀️ ライト', dark: '🌙 ダーク' };
-    const next = order[(order.indexOf(state.theme) + 1) % order.length];
-    state.theme = next;
-    if (next === 'auto') {
-      document.documentElement.removeAttribute('data-theme');
-    } else {
-      document.documentElement.setAttribute('data-theme', next);
-    }
-    document.getElementById('btnThemeToggle').textContent = labels[next];
-    sound.playClick();
+  // 共通テーマ切替連動（ライト／ダーク変更時にCanvasを即時再描画）
+  document.addEventListener('techportal:themechange', () => {
     draw();
   });
-
-  if (window.matchMedia) {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
-  }
 
   // 初回導入モーダル閉じる
   document.getElementById('btnStartApp').addEventListener('click', () => {
     closeModal('introModal');
-    sound.playClick();
+    sound.emitClick();
     resizeCanvas();
   });
 
-  // ヘルプモーダル
-  document.getElementById('btnHelpOpen').addEventListener('click', () => {
-    sound.playClick();
-    openModal('helpModal');
-  });
-  document.getElementById('btnCloseHelp').addEventListener('click', () => closeModal('helpModal'));
-  document.getElementById('btnCloseHelp2').addEventListener('click', () => closeModal('helpModal'));
-
+  // 共通ヘルプモーダル内タブ切替
   document.querySelectorAll('.help-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.help-tab-btn').forEach(b => b.classList.remove('active'));
@@ -4166,23 +4215,23 @@
   });
   document.getElementById('btnBackToBuild').addEventListener('click', () => {
     closeModal('resultModal');
-    sound.playClick();
+    sound.emitClick();
     stopTestMode(true);
   });
   document.getElementById('btnExtremeTest').addEventListener('click', () => {
     closeModal('resultModal');
     startTestMode(true);
   });
-  document.getElementById('btnNextStage').addEventListener('click', () => {
+  document.getElementById('btnNextStep').addEventListener('click', () => {
     closeModal('resultModal');
-    sound.playClick();
-    const nextIdx = Math.min(STAGES.length - 1, state.stageIdx + 1);
-    loadStage(nextIdx, true);
+    sound.emitClick();
+    const nextIdx = Math.min(STEPS.length - 1, state.stepIdx + 1);
+    loadStep(nextIdx, true);
   });
 
   // 記録リセット確認ダイアログ
-  document.getElementById('btnResetScores').addEventListener('click', () => {
-    sound.playClick();
+  document.getElementById('btnResetRecords').addEventListener('click', () => {
+    sound.emitClick();
     openModal('resetModal');
   });
   document.getElementById('btnCancelReset').addEventListener('click', () => {
@@ -4191,13 +4240,13 @@
   document.getElementById('btnConfirmReset').addEventListener('click', () => {
     state.records = { beginner: {}, challenge: {} };
     saveRecords();
-    updateStageUI();
+    updateStepUI();
     closeModal('resetModal');
-    sound.playErase();
+    sound.emitErase();
   });
 
   // 初期起動
-  loadStage(0, true);
+  loadStep(0, true);
   resizeCanvas();
   requestAnimationFrame(() => resizeCanvas());
 })();

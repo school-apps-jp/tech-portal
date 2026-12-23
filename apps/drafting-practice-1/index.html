@@ -1,19 +1,24 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="auto">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>デジタル製図ラボ（応用A）｜正投影図・等角図 作図＆スピード検定</title>
+  <title>デジタル製図ラボ（正投影図・等角図の作図演習）｜中学校 技術科 製図教材</title>
+  <meta name="description" content="中学校「技術・家庭科（技術分野）」A 材料と加工の技術（製図の応用・定着）向けデジタル作図演習ツール。3D立体を見ながら第三角法の正投影図や等角図を作図し自動採点できます。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/common.css" />
+  <script src="../../shared/common.js"></script>
   <style>
     /* ==========================================================================
-       1. CSS変数・テーマ定義（自動 / ライト / ダーク）
+       1. CSS変数・テーマ定義（共通ライト・ダーク連動 html.dark）
        ========================================================================== */
     :root {
       --bg-app: #f1f5f9;
       --bg-surface: #ffffff;
       --bg-surface-sub: #f8fafc;
-      --bg-header: #1e293b;
-      --text-header: #ffffff;
       --text-main: #0f172a;
       --text-sub: #475569;
       --text-muted: #64748b;
@@ -69,8 +74,6 @@
       --bg-app: #0b1120;
       --bg-surface: #1e293b;
       --bg-surface-sub: #151e2e;
-      --bg-header: #0f172a;
-      --text-header: #f8fafc;
       --text-main: #f1f5f9;
       --text-sub: #cbd5e1;
       --text-muted: #94a3b8;
@@ -134,10 +137,10 @@
       min-height: 100%;
       background-color: var(--bg-app);
       color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      font-family: var(--font-sans);
       font-size: 15px;
       line-height: 1.5;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body {
@@ -146,7 +149,12 @@
       padding-bottom: max(12px, env(safe-area-inset-bottom));
     }
 
-    button {
+    .site-header {
+      --border-color: var(--header-border);
+      flex-shrink: 0;
+    }
+
+    :where(button:not(.header-btn):not(.common-modal-close):not(.common-btn-primary)) {
       font-family: inherit;
       cursor: pointer;
       border: none;
@@ -165,7 +173,7 @@
       user-select: none;
     }
 
-    button:active:not(:disabled) {
+    :where(button:not(.header-btn):not(.common-modal-close):not(.common-btn-primary)):active:not(:disabled) {
       transform: scale(0.97);
     }
 
@@ -175,81 +183,8 @@
     }
 
     /* ==========================================================================
-       3. ヘッダー＆ナビゲーション
+       3. モード切替ナビゲーション
        ========================================================================== */
-    .app-header {
-      background-color: var(--bg-header);
-      color: var(--text-header);
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: var(--shadow-md);
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .btn-help {
-      background-color: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 0 12px;
-      min-height: 44px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .btn-help:hover {
-      background-color: rgba(255, 255, 255, 0.24);
-    }
-
-    .header-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .header-title .title-sub {
-      font-size: 0.78rem;
-      font-weight: 600;
-      opacity: 0.85;
-      margin-left: 6px;
-    }
-
-    .theme-switcher {
-      display: inline-flex;
-      background-color: rgba(255, 255, 255, 0.12);
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      flex-shrink: 0;
-    }
-
-    .theme-btn {
-      min-height: 38px;
-      padding: 0 10px;
-      font-size: 0.78rem;
-      border-radius: 999px;
-      color: rgba(255, 255, 255, 0.8);
-    }
-
-    .theme-btn.active {
-      background-color: #ffffff;
-      color: #0f172a;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-    }
-
-    /* モード切替タブバー */
     .mode-nav {
       background-color: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
@@ -328,12 +263,14 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      min-width: 0;
     }
 
     .right-panel {
       display: flex;
       flex-direction: column;
       gap: 12px;
+      min-width: 0;
     }
 
     /* ==========================================================================
@@ -401,7 +338,7 @@
       box-shadow: 0 0 0 2px var(--primary-soft);
     }
 
-    .prob-btn.cleared {
+    .prob-btn.completed {
       border-color: var(--success);
     }
 
@@ -415,6 +352,8 @@
       color: #f59e0b;
       font-size: 0.72rem;
       line-height: 1;
+      display: inline-flex;
+      align-items: center;
     }
 
     /* ==========================================================================
@@ -428,7 +367,7 @@
       margin-bottom: 8px;
     }
 
-    .level-tag {
+    .tier-tag {
       font-size: 0.75rem;
       font-weight: 800;
       padding: 3px 9px;
@@ -609,15 +548,64 @@
       .mobile-view-tabs.visible-ortho {
         display: grid;
       }
-      .header-title {
+    }
+
+    @media (max-width: 600px) {
+      .mode-nav {
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .mode-tab {
+        font-size: 0.8rem;
+        padding: 6px 8px;
+        line-height: 1.25;
+      }
+      .main-container {
+        padding: 8px;
+        gap: 10px;
+      }
+      .card {
+        padding: 10px;
+      }
+      .course-pills {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .course-pill {
+        padding: 6px 6px;
+        font-size: 0.78rem;
+        line-height: 1.25;
+        text-align: center;
+      }
+      .tool-btn {
+        font-size: 0.76rem;
+        padding: 4px 4px;
+        gap: 4px;
+      }
+      .tool-btn svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+      .submit-row {
+        flex-wrap: wrap;
+      }
+      .btn-primary-lg,
+      .btn-secondary-lg {
         font-size: 0.92rem;
+        padding: 0 12px;
       }
-      .header-title .title-sub {
-        display: none;
+      .hud-bar {
+        padding: 8px 10px;
+        gap: 6px;
       }
-      .theme-btn {
-        padding: 0 7px;
-        font-size: 0.72rem;
+      .hud-stat {
+        font-size: 0.84rem;
+      }
+      .hud-timer {
+        font-size: 1rem;
+        padding: 3px 10px;
       }
     }
 
@@ -1071,6 +1059,11 @@
       accent-color: var(--primary);
     }
 
+    #commonHelpModal .common-modal-footer {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
     /* トースト通知 */
     .toast-container {
       position: fixed;
@@ -1101,22 +1094,42 @@
   </style>
 </head>
 <body>
-  <!-- ========================================================================
-       ヘッダー（左上：ヘルプボタン / 中央：タイトル / 右上：テーマ切替）
-       ======================================================================== -->
-  <header class="app-header">
-    <div class="header-left">
-      <button type="button" id="btnOpenHelp" class="btn-help" aria-label="使い方ヘルプを表示">
-        <span>？ ヘルプ</span>
-      </button>
-    </div>
-    <div class="header-title">
-      デジタル製図ラボ<span class="title-sub">（応用A：正投影図・等角図）</span>
-    </div>
-    <div class="theme-switcher" role="group" aria-label="テーマ切替">
-      <button type="button" class="theme-btn active" data-theme-val="auto">自動</button>
-      <button type="button" class="theme-btn" data-theme-val="light">ライト</button>
-      <button type="button" class="theme-btn" data-theme-val="dark">ダーク</button>
+  <!-- 全アプリ共通ヘッダー -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-header-row">
+        <!-- 左領域：ポータルへ戻る ＋ アプリタイトル -->
+        <div class="header-left">
+          <a href="../../index.html" class="header-back-link" aria-label="ポータルへ戻る">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_back</span>
+            <span>ポータルへ<span class="header-back-text-long">戻る</span></span>
+          </a>
+          <div class="header-brand">
+            <div class="header-brand-icon" aria-hidden="true">
+              <span class="material-symbols-rounded ms-icon-lg">architecture</span>
+            </div>
+            <div class="header-title-block">
+              <h1 class="header-title">デジタル製図ラボ（正投影図・等角図の作図演習）</h1>
+              <p class="header-subtitle">中学校 技術科｜A 材料と加工の技術（製図の応用・定着）</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央〜右領域：アプリ固有メニュー -->
+        <div class="header-app-menu"></div>
+
+        <!-- 右端領域：共通ユーティリティ（ヘルプ・テーマ切替） -->
+        <div class="header-utils">
+          <button type="button" class="header-btn" data-open-help aria-label="使い方・学習ガイドを開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
+            <span>使い方</span>
+          </button>
+          <button type="button" class="header-btn" data-theme-toggle>
+            <span class="material-symbols-rounded ms-icon" data-theme-icon aria-hidden="true">brightness_auto</span>
+            <span data-theme-label>自動</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -1125,10 +1138,12 @@
        ======================================================================== -->
   <nav class="mode-nav" aria-label="モード選択">
     <button type="button" id="tabModePractice" class="mode-tab active">
-      📐 練習モード（作図道場）
+      <span class="material-symbols-rounded ms-icon" aria-hidden="true">straighten</span>
+      <span>練習モード（作図道場）</span>
     </button>
     <button type="button" id="tabModeChallenge" class="mode-tab">
-      ⏱️ 挑戦モード（スピード検定）
+      <span class="material-symbols-rounded ms-icon" aria-hidden="true">timer</span>
+      <span>挑戦モード（スピード検定）</span>
     </button>
   </nav>
 
@@ -1150,7 +1165,7 @@
             </button>
           </div>
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-sub);" id="practiceProgressText">
-            クリア状況: 0 / 8 問
+            達成状況: 0 / 8 問
           </div>
         </div>
         <div class="problem-selector" id="practiceProblemList"></div>
@@ -1164,10 +1179,10 @@
           <div class="card">
             <div class="prompt-header">
               <div>
-                <span class="level-tag" id="pracLevelTag">初級</span>
+                <span class="tier-tag" id="pracTierTag">初級</span>
                 <h2 class="problem-title" id="pracTitle" style="margin-top: 4px;">第1問：段差ブロック</h2>
               </div>
-              <span id="pracStarStatus" style="font-weight: 800; color: #f59e0b; font-size: 0.92rem;"></span>
+              <span id="pracStarStatus" style="font-weight: 800; color: #f59e0b; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 4px;"></span>
             </div>
             <p class="problem-desc" id="pracDesc">
               右のデジタル方眼紙に、この立体の正面図・平面図・右側面図（第三角法）を作図しよう。
@@ -1182,7 +1197,8 @@
             <!-- 等角図コース：採点後にのみ表示される3D立体⇔三面図切替ボタン -->
             <div class="iso-toggle-row hidden" id="pracIso3dToggleRow">
               <button type="button" class="btn-iso-3d-toggle" id="btnToggleIso3D">
-                📦 3D立体で確認する
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">view_in_ar</span>
+                <span>3D立体で確認する</span>
               </button>
             </div>
           </div>
@@ -1191,7 +1207,7 @@
           <div class="card">
             <div class="hint-bar" style="padding-top: 0; border-top: none;">
               <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-sub);">段階ヒント（未使用クリアで★パーフェクト）</span>
+                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-sub); display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap;">段階ヒント（未使用達成で<span class="material-symbols-rounded ms-icon" style="color: #f59e0b; font-size: 1.05em;" aria-hidden="true">star</span>パーフェクト）</span>
               </div>
               <div class="hint-buttons">
                 <button type="button" class="hint-btn" id="btnHint1">ヒント1<br>不足本数</button>
@@ -1249,17 +1265,20 @@
               </div>
               <div class="toolbar-actions">
                 <button type="button" class="tool-btn" id="btnPracUndo">
-                  ↶ 1つ戻す
+                  <span class="material-symbols-rounded ms-icon" aria-hidden="true">undo</span>
+                  <span>1つ戻す</span>
                 </button>
-                <button type="button" class="tool-btn danger-outline" id="btnPracClear">
-                  🗑️ 全消去
+                <button type="button" class="tool-btn danger-outline" id="btnPracEraseAll">
+                  <span class="material-symbols-rounded ms-icon" aria-hidden="true">delete</span>
+                  <span>全消去</span>
                 </button>
               </div>
             </div>
 
             <div class="submit-row">
               <button type="button" class="btn-primary-lg" id="btnPracGrade">
-                ✔ 採点する
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">check</span>
+                <span>採点する</span>
               </button>
               <button type="button" class="btn-secondary-lg hidden" id="btnPracNext">
                 次の問題へ →
@@ -1269,8 +1288,8 @@
             <!-- 採点結果フィードバック -->
             <div class="feedback-box hidden" id="pracFeedbackBox">
               <div class="feedback-title">
-                <span id="pracFeedbackTitle">採点結果</span>
-                <span id="pracFeedbackBadge"></span>
+                <span id="pracFeedbackTitle" style="display: inline-flex; align-items: center; gap: 6px;">採点結果</span>
+                <span id="pracFeedbackBadge" style="display: inline-flex; align-items: center; gap: 4px;"></span>
               </div>
               <div class="feedback-detail" id="pracFeedbackDetail"></div>
               <div class="grade-color-guide" id="pracGradeColorGuide">
@@ -1294,7 +1313,7 @@
       <!-- 2-A: スタート画面 -->
       <div id="chalStartView" class="card challenge-intro-card">
         <div>
-          <span class="level-tag">全5問ミックス・タイムアタック</span>
+          <span class="tier-tag">全5問ミックス・スピード検定</span>
           <h2 style="margin: 6px 0 4px 0; font-size: 1.25rem;">製図マスター検定（スピード＆正確さテスト）</h2>
           <p style="margin: 0; color: var(--text-sub); font-size: 0.9rem;">
             定期テストによく出る3タイプ（①かくれ線ハンター / ②残り1面チャレンジ / ③間違い線レスキュー）がランダムに5問出題されます。
@@ -1307,7 +1326,7 @@
             <button type="button" class="diff-card selected" data-diff="standard">
               <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
                 <strong style="font-size: 1.05rem;">標準コース（基礎〜応用）</strong>
-                <span class="level-tag">制限時間 180秒</span>
+                <span class="tier-tag">制限時間 180秒</span>
               </div>
               <span style="font-size: 0.84rem; color: var(--text-sub);">
                 全問題で3D立体モデルを回転確認しながら解答できます。はじめての検定におすすめ！
@@ -1316,7 +1335,7 @@
             <button type="button" class="diff-card" data-diff="advanced">
               <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
                 <strong style="font-size: 1.05rem;">上級コース（達人検定）</strong>
-                <span class="level-tag" style="background: var(--danger-soft); color: var(--danger);">制限時間 120秒</span>
+                <span class="tier-tag" style="background: var(--danger-soft); color: var(--danger);">制限時間 120秒</span>
               </div>
               <span style="font-size: 0.84rem; color: var(--text-sub);">
                 「残り1面チャレンジ」では3D立体ヒントなし！図面だけから空間を想像してSランクを目指そう。
@@ -1326,13 +1345,17 @@
         </div>
 
         <button type="button" class="btn-primary-lg" id="btnStartChallenge" style="font-size: 1.1rem;">
-          🚀 検定スタート！（全5問）
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">rocket_launch</span>
+          <span>検定スタート！（全5問）</span>
         </button>
 
         <!-- 自己ベスト＆履歴 -->
         <div style="border-top: 1px solid var(--border-color); padding-top: 14px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <strong style="font-size: 0.96rem;">🏆 この端末の自己ベスト＆検定履歴</strong>
+            <strong style="font-size: 0.96rem; display: inline-flex; align-items: center; gap: 6px;">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">fact_check</span>
+              <span>この端末の自己ベスト＆検定履歴</span>
+            </strong>
             <button type="button" id="btnOpenResetModal" style="min-height: 36px; font-size: 0.78rem; color: var(--danger); border: 1px solid var(--danger); padding: 0 10px;">
               記録リセット
             </button>
@@ -1345,7 +1368,7 @@
                   <th>日時</th>
                   <th>難易度</th>
                   <th>ランク</th>
-                  <th>スコア</th>
+                  <th>評価点</th>
                   <th>正解</th>
                   <th>タイム</th>
                 </tr>
@@ -1356,16 +1379,16 @@
         </div>
       </div>
 
-      <!-- 2-B: プレイ中画面 -->
-      <div id="chalPlayView" class="hidden">
+      <!-- 2-B: 検定実施画面 -->
+      <div id="chalRunView" class="hidden">
         <!-- HUDバー -->
         <div class="hud-bar" style="margin-bottom: 12px;">
           <div class="hud-stat">
-            <span id="chalProgressBadge" class="level-tag">第 1 / 5 問</span>
-            <span id="chalComboText" style="color: var(--warning); font-size: 0.88rem;"></span>
+            <span id="chalProgressBadge" class="tier-tag">第 1 / 5 問</span>
+            <span id="chalComboText" style="color: var(--warning); font-size: 0.88rem; display: inline-flex; align-items: center; gap: 3px;"></span>
           </div>
           <div class="hud-stat">
-            <span>スコア: <span id="chalScoreText" style="color: var(--primary);">0</span> pt</span>
+            <span>評価点: <span id="chalPtsText" style="color: var(--primary);">0</span> pt</span>
           </div>
           <div class="hud-timer" id="chalTimerText">03:00</div>
         </div>
@@ -1426,20 +1449,27 @@
                   </button>
                 </div>
                 <div class="toolbar-actions">
-                  <button type="button" class="tool-btn" id="btnChalUndo">↶ 1つ戻す</button>
-                  <button type="button" class="tool-btn danger-outline" id="btnChalResetLines">↺ 初期状態に戻す</button>
+                  <button type="button" class="tool-btn" id="btnChalUndo">
+                    <span class="material-symbols-rounded ms-icon" aria-hidden="true">undo</span>
+                    <span>1つ戻す</span>
+                  </button>
+                  <button type="button" class="tool-btn danger-outline" id="btnChalResetLines">
+                    <span class="material-symbols-rounded ms-icon" aria-hidden="true">restart_alt</span>
+                    <span>初期状態に戻す</span>
+                  </button>
                 </div>
               </div>
 
               <div class="submit-row">
                 <button type="button" class="btn-primary-lg" id="btnChalSubmit">
-                  ✔ 解答を確定する
+                  <span class="material-symbols-rounded ms-icon" aria-hidden="true">check</span>
+                  <span>解答を確定する</span>
                 </button>
               </div>
 
               <div class="feedback-box hidden" id="chalFeedbackBox">
                 <div class="feedback-title">
-                  <span id="chalFeedbackTitle">判定</span>
+                  <span id="chalFeedbackTitle" style="display: inline-flex; align-items: center; gap: 6px;">判定</span>
                 </div>
                 <div class="feedback-detail" id="chalFeedbackDetail"></div>
                 <button type="button" class="btn-primary-lg" id="btnChalProceed" style="margin-top: 6px;">
@@ -1457,15 +1487,16 @@
           <div style="font-size: 0.88rem; font-weight: 800; color: var(--text-sub);" id="resDiffLabel">標準コース 検定結果</div>
           <div class="rank-badge rank-A" id="resRankBadge">A</div>
           <div style="font-size: 1.35rem; font-weight: 900;" id="resHeadline">すばらしい！製図マスター級！</div>
-          <div id="resNewRecordTag" class="hidden" style="background: #f59e0b; color: #fff; font-weight: 800; font-size: 0.8rem; padding: 3px 12px; border-radius: 999px;">
-            🎉 NEW RECORD! 自己ベスト更新！
+          <div id="resNewRecordTag" class="hidden" style="background: #f59e0b; color: #fff; font-weight: 800; font-size: 0.8rem; padding: 3px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">celebration</span>
+            <span>NEW RECORD! 自己ベスト更新！</span>
           </div>
         </div>
 
         <div class="stats-grid">
           <div class="stat-tile">
-            <div class="val" id="resScore">0</div>
-            <div class="lbl">総合スコア (pt)</div>
+            <div class="val" id="resPts">0</div>
+            <div class="lbl">総合評価点 (pt)</div>
           </div>
           <div class="stat-tile">
             <div class="val" id="resCorrect">0 / 5</div>
@@ -1473,7 +1504,7 @@
           </div>
           <div class="stat-tile">
             <div class="val" id="resTime">00:00</div>
-            <div class="lbl">クリアタイム</div>
+            <div class="lbl">所要タイム</div>
           </div>
           <div class="stat-tile">
             <div class="val" id="resComboMiss">0 / 0</div>
@@ -1483,13 +1514,17 @@
 
         <!-- 問題別振り返りリスト -->
         <div>
-          <strong style="font-size: 0.94rem;">📋 今回の出題結果一覧</strong>
+          <strong style="font-size: 0.94rem; display: inline-flex; align-items: center; gap: 6px;">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">assignment</span>
+            <span>今回の出題結果一覧</span>
+          </strong>
           <div id="resQuestionSummary" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;"></div>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; gap: 10px;">
           <button type="button" class="btn-primary-lg" id="btnReviewMistakes" style="background-color: var(--accent);">
-            🔍 間違えた問題を3D立体で復習する
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+            <span>間違えた問題を3D立体で復習する</span>
           </button>
           <button type="button" class="btn-secondary-lg" id="btnBackToChalStart">
             検定トップへ戻る
@@ -1500,55 +1535,65 @@
   </main>
 
   <!-- ========================================================================
-       モーダル1：初回起動＆ヘルプガイドモーダル
+       共通ヘルプ・初回起動ガイドモーダル
        ======================================================================== -->
-  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 class="modal-title" id="helpModalTitle">📐 デジタル製図ラボの使い方ガイド</h2>
-        <button type="button" id="btnCloseHelpX" style="min-height: 40px; width: 40px; font-size: 1.2rem;" aria-label="閉じる">✕</button>
+  <div class="common-modal-backdrop" id="commonHelpModal" role="dialog" aria-modal="true" aria-labelledby="commonHelpTitle" aria-hidden="true">
+    <div class="common-modal">
+      <div class="common-modal-header">
+        <h2 class="common-modal-title" id="commonHelpTitle">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">architecture</span>
+          <span>デジタル製図ラボの使い方ガイド</span>
+        </h2>
+        <button type="button" class="common-modal-close" data-close-help aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
+      <div class="common-modal-body">
+        <p class="common-guide-lead">
+          3D立体モデルや三面図を見ながら、第三角法の正投影図と30度等角図をデジタル方眼紙に作図・自動採点できる製図学習ツールです。
+        </p>
+        <div class="common-guide-list">
+          <div class="guide-step">
+            <div class="guide-num">1</div>
+            <div>
+              <strong>2つの学習モードを使い分けよう</strong>
+              <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--text-sub);">
+                <strong>「練習モード（作図道場）」</strong>は全8問の立体について、第三角法の正投影図と30度等角図をじっくり作図できます（段階ヒント付き）。<br>
+                <strong>「挑戦モード（スピード検定）」</strong>は全5問ミックスのスピード検定！定期テスト対策やランク認定に挑戦できます。
+              </p>
+            </div>
+          </div>
 
-      <div class="guide-step">
-        <div class="guide-num">1</div>
-        <div>
-          <strong>2つの学習モードを使い分けよう</strong>
-          <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--text-sub);">
-            <strong>「練習モード（作図道場）」</strong>は全8問の立体について、第三角法の正投影図と30度等角図をじっくり作図できます（段階ヒント付き）。<br>
-            <strong>「挑戦モード（スピード検定）」</strong>は全5問ミックスのタイムアタック！定期テスト対策やランク認定に挑戦できます。
-          </p>
+          <div class="guide-step">
+            <div class="guide-num">2</div>
+            <div>
+              <strong>方眼の格子点をタップ／ドラッグして線を引こう</strong>
+              <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--text-sub);">
+                方眼の交点（格子点）に指やマウスが自動で吸い付きます。始点から終点へ<strong>ドラッグ</strong>するか、<strong>始点をタップ → 終点をタップ</strong>して直線を引けます。<br>
+                ※長さ2マスの線を1マスずつ分けて引いても、自動採点で正しく統合判定されます！
+              </p>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <div class="guide-num">3</div>
+            <div>
+              <strong>外形線（実線）とかくれ線（破線）の使い分け</strong>
+              <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--text-sub);">
+                <strong>外形線（実線）</strong>：品物の見える輪郭や角の線。<br>
+                <strong>かくれ線（破線）</strong>：手前の壁などに隠れて見えない奥の段差・溝・穴の線。<br>
+                ※同じ場所に実線と破線が重なるときは<strong>実線を優先</strong>して描きます。
+              </p>
+            </div>
+          </div>
         </div>
       </div>
-
-      <div class="guide-step">
-        <div class="guide-num">2</div>
-        <div>
-          <strong>方眼の格子点をタップ／ドラッグして線を引こう</strong>
-          <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--text-sub);">
-            方眼の交点（格子点）に指やマウスが自動で吸い付きます。始点から終点へ<strong>ドラッグ</strong>するか、<strong>始点をタップ → 終点をタップ</strong>して直線を引けます。<br>
-            ※長さ2マスの線を1マスずつ分けて引いても、自動採点で正しく統合判定されます！
-          </p>
-        </div>
-      </div>
-
-      <div class="guide-step">
-        <div class="guide-num">3</div>
-        <div>
-          <strong>外形線（実線）とかくれ線（破線）の使い分け</strong>
-          <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--text-sub);">
-            <strong>外形線（実線）</strong>：品物の見える輪郭や角の線。<br>
-            <strong>かくれ線（破線）</strong>：手前の壁などに隠れて見えない奥の段差・溝・穴の線。<br>
-            ※同じ場所に実線と破線が重なるときは<strong>実線を優先</strong>して描きます。
-          </p>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <label class="checkbox-label">
+      <div class="common-modal-footer">
+        <label class="checkbox-label" style="margin-right: auto;">
           <input type="checkbox" id="chkDontShowHelp" />
           <span>次回から自動で表示しない</span>
         </label>
-        <button type="button" class="btn-primary-lg" id="btnStartFromHelp" style="min-width: 140px; flex: 0 1 auto;">
+        <button type="button" class="common-btn-primary" data-close-help>
           はじめる
         </button>
       </div>
@@ -1561,8 +1606,13 @@
   <div class="modal-backdrop hidden" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
     <div class="modal-card" style="max-width: 780px;">
       <div class="modal-header">
-        <h2 class="modal-title" id="reviewModalTitle">🔍 3D立体＆正解図面 復習ビューア</h2>
-        <button type="button" id="btnCloseReview" style="min-height: 40px; width: 40px; font-size: 1.2rem;">✕</button>
+        <h2 class="modal-title" id="reviewModalTitle" style="display: flex; align-items: center; gap: 6px;">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">search</span>
+          <span>3D立体＆正解図面 復習ビューア</span>
+        </h2>
+        <button type="button" id="btnCloseReview" style="min-height: 40px; width: 40px; font-size: 1.2rem;" aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
 
       <div id="reviewTabs" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
@@ -1604,10 +1654,13 @@
   <div class="modal-backdrop hidden" id="resetConfirmModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
     <div class="modal-card" style="max-width: 440px;">
       <div class="modal-header">
-        <h2 class="modal-title" id="resetModalTitle">⚠️ 学習記録のリセット確認</h2>
+        <h2 class="modal-title" id="resetModalTitle" style="display: flex; align-items: center; gap: 6px;">
+          <span class="material-symbols-rounded ms-icon" style="color: var(--warning);" aria-hidden="true">warning</span>
+          <span>学習記録のリセット確認</span>
+        </h2>
       </div>
       <p style="margin: 0; font-size: 0.92rem; line-height: 1.6;">
-        この端末に保存されている<strong>練習モードのクリア状況（★パーフェクト含む）</strong>と<strong>挑戦モードの自己ベスト・履歴</strong>をすべて消去します。よろしいですか？
+        この端末に保存されている<strong>練習モードの達成状況（パーフェクト達成含む）</strong>と<strong>挑戦モードの自己ベスト・履歴</strong>をすべて消去します。よろしいですか？
       </p>
       <div class="modal-footer" style="justify-content: flex-end;">
         <button type="button" class="btn-secondary-lg" id="btnCancelReset">キャンセル</button>
@@ -1637,23 +1690,67 @@
       'use strict';
 
       /* ------------------------------------------------------------------------
-         1. ストレージ管理（try-catch 保護）＆ テーマ制御
+         1. ストレージ管理（try-catch 保護）＆ 共通テーマ連動
          ------------------------------------------------------------------------ */
       const STORAGE_KEY = 'jhs_tech_drafting_app_a_v1';
 
       function getDefaultSaveData() {
         return {
-          theme: 'auto', // 'auto' | 'light' | 'dark'
           hideWelcomeHelp: false,
           practice: {
-            ortho: {}, // { [probId]: { cleared: true, perfect: boolean } }
+            ortho: {}, // { [probId]: { done: true, perfect: boolean } }
             iso: {}
           },
           challenge: {
-            bestStandard: null, // { rank, score, timeSec }
+            bestStandard: null, // { rank, pts, timeSec }
             bestAdvanced: null,
             history: [] // 最大10件
           }
+        };
+      }
+
+      function normalizePracticeMap(rawMap) {
+        const out = {};
+        if (!rawMap || typeof rawMap !== 'object') return out;
+        for (const [id, entry] of Object.entries(rawMap)) {
+          if (!entry || typeof entry !== 'object') continue;
+          const isDone = Boolean(
+            entry.done ||
+            Object.entries(entry).some(([k, v]) => k !== 'perfect' && v === true)
+          );
+          if (isDone) {
+            out[id] = { done: true, perfect: Boolean(entry.perfect) };
+          }
+        }
+        return out;
+      }
+
+      function extractLegacyPts(entry, excludeKeys) {
+        if (typeof entry.pts === 'number') return entry.pts;
+        for (const [k, v] of Object.entries(entry)) {
+          if (!excludeKeys.includes(k) && typeof v === 'number') return v;
+        }
+        return 0;
+      }
+
+      function normalizeBestRecord(entry) {
+        if (!entry || typeof entry !== 'object') return null;
+        return {
+          rank: entry.rank || 'E',
+          pts: extractLegacyPts(entry, ['timeSec']),
+          timeSec: typeof entry.timeSec === 'number' ? entry.timeSec : 0
+        };
+      }
+
+      function normalizeHistoryRecord(entry) {
+        if (!entry || typeof entry !== 'object') return null;
+        return {
+          date: entry.date || '',
+          diff: entry.diff || 'standard',
+          rank: entry.rank || 'E',
+          pts: extractLegacyPts(entry, ['correct', 'elapsed']),
+          correct: typeof entry.correct === 'number' ? entry.correct : 0,
+          elapsed: typeof entry.elapsed === 'number' ? entry.elapsed : 0
         };
       }
 
@@ -1664,18 +1761,19 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return getDefaultSaveData();
           const parsed = JSON.parse(raw);
-          const def = getDefaultSaveData();
+          const rawHist = Array.isArray(parsed.challenge && parsed.challenge.history)
+            ? parsed.challenge.history
+            : [];
           return {
-            theme: parsed.theme || def.theme,
             hideWelcomeHelp: Boolean(parsed.hideWelcomeHelp),
             practice: {
-              ortho: (parsed.practice && parsed.practice.ortho) || {},
-              iso: (parsed.practice && parsed.practice.iso) || {}
+              ortho: normalizePracticeMap(parsed.practice && parsed.practice.ortho),
+              iso: normalizePracticeMap(parsed.practice && parsed.practice.iso)
             },
             challenge: {
-              bestStandard: (parsed.challenge && parsed.challenge.bestStandard) || null,
-              bestAdvanced: (parsed.challenge && parsed.challenge.bestAdvanced) || null,
-              history: Array.isArray(parsed.challenge && parsed.challenge.history) ? parsed.challenge.history : []
+              bestStandard: normalizeBestRecord(parsed.challenge && parsed.challenge.bestStandard),
+              bestAdvanced: normalizeBestRecord(parsed.challenge && parsed.challenge.bestAdvanced),
+              history: rawHist.map(normalizeHistoryRecord).filter(Boolean)
             }
           };
         } catch (e) {
@@ -1699,27 +1797,18 @@
         el._timer = setTimeout(() => el.classList.remove('show'), 2400);
       }
 
-      // OSダークモード監視
-      const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-      function applyTheme(mode) {
-        saveData.theme = mode;
-        document.documentElement.setAttribute('data-theme', mode);
-        const isDark = mode === 'dark' || (mode === 'auto' && darkMediaQuery.matches);
-        document.documentElement.classList.toggle('dark', isDark);
-
-        document.querySelectorAll('.theme-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.themeVal === mode);
-        });
-        persistSaveData();
-        redrawAllCanvases();
+      function isDarkMode() {
+        return Boolean(
+          window.TechPortalCommon
+            ? window.TechPortalCommon.isDark()
+            : document.documentElement.classList.contains('dark')
+        );
       }
 
-      darkMediaQuery.addEventListener('change', () => {
-        if (saveData.theme === 'auto') {
-          applyTheme('auto');
-        }
-      });
+      function msIcon(name, extraStyle = '') {
+        const styleAttr = extraStyle ? ` style="${extraStyle}"` : '';
+        return `<span class="material-symbols-rounded ms-icon"${styleAttr} aria-hidden="true">${name}</span>`;
+      }
 
       function getCssVar(name) {
         return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -1803,7 +1892,7 @@
       const RAW_SOLIDS = [
         {
           id: 1,
-          level: '初級',
+          tier: '初級',
           title: '第1問：段差ブロック',
           desc: '手前半分が低く、奥半分が高いL字型の段差立体です。',
           buildFaces: () => {
@@ -1813,7 +1902,7 @@
         },
         {
           id: 2,
-          level: '初級',
+          tier: '初級',
           title: '第2問：斜面ブロック',
           desc: '左側が平らで、右側が手前に向かって斜めに下る立体です。',
           buildFaces: () => {
@@ -1830,7 +1919,7 @@
         },
         {
           id: 3,
-          level: '初級',
+          tier: '初級',
           title: '第3問：3段の階段ブロック',
           desc: '左から右へ階段状に高さが変わる立体です。段差の境界線に注意しよう。',
           buildFaces: () => {
@@ -1842,7 +1931,7 @@
         },
         {
           id: 4,
-          level: '中級',
+          tier: '中級',
           title: '第4問：コの字溝ブロック',
           desc: '上面の中央に前後へ貫通する四角い溝がある立体です。右側面図の「かくれ線」がポイント！',
           buildFaces: () => {
@@ -1854,7 +1943,7 @@
         },
         {
           id: 5,
-          level: '中級',
+          tier: '中級',
           title: '第5問：隅切りブロック',
           desc: '手前の上部が斜めに面取り（隅切り）された立体です。',
           buildFaces: () => {
@@ -1866,7 +1955,7 @@
         },
         {
           id: 6,
-          level: '中級',
+          tier: '中級',
           title: '第6問：段差＋斜面ブロック',
           desc: '左側は高さ4から2へ下る斜面、右側は高さ2の水平な段差の複合立体です。',
           buildFaces: () => {
@@ -1882,7 +1971,7 @@
         },
         {
           id: 7,
-          level: '上級',
+          tier: '上級',
           title: '第7問：貫通トンネルブロック',
           desc: '正面から奥へ四角いトンネルが貫通している門型の立体です。平面図と右側面図にかくれ線が出ます。',
           buildFaces: () => {
@@ -1894,7 +1983,7 @@
         },
         {
           id: 8,
-          level: '上級',
+          tier: '上級',
           title: '第8問：V字溝ブロック',
           desc: '上面に左右から中央へ下るV字型の溝が貫通している立体です。谷底のかくれ線・等角図の斜線に挑戦！',
           buildFaces: () => {
@@ -2383,9 +2472,9 @@
 
           const W = rect.width;
           const H = rect.height;
-          const isDark = document.documentElement.classList.contains('dark');
+          const isDark = isDarkMode();
 
-          // 背景クリア
+          // 背景塗りつぶし
           ctx.fillStyle = getCssVar('--viewer-bg');
           ctx.fillRect(0, 0, W, H);
 
@@ -2764,7 +2853,7 @@
           return true;
         }
 
-        clearUserLines() {
+        resetUserLines() {
           this.saveSnapshot();
           if (this.mode === 'ortho') {
             this.lines = {
@@ -3245,7 +3334,7 @@
 
             // ロックされた面の背景トーン
             if (isLocked) {
-              ctx.fillStyle = document.documentElement.classList.contains('dark')
+              ctx.fillStyle = isDarkMode()
                 ? 'rgba(148, 163, 184, 0.08)'
                 : 'rgba(241, 245, 249, 0.85)';
               ctx.fillRect(v.x, v.y, v.size, v.size);
@@ -3454,12 +3543,12 @@
 
           const frontMidX = (originPt.sx + leftCorner.sx) * 0.5 - 16;
           const frontMidY = (originPt.sy + leftCorner.sy) * 0.5 + 16;
-          ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#38bdf8' : '#2563eb';
+          ctx.fillStyle = isDarkMode() ? '#38bdf8' : '#2563eb';
           ctx.fillText('↖ 正面側', frontMidX, frontMidY);
 
           const rightMidX = (originPt.sx + rightCorner.sx) * 0.5 + 18;
           const rightMidY = (originPt.sy + rightCorner.sy) * 0.5 + 16;
-          ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#5eead4' : '#0d9488';
+          ctx.fillStyle = isDarkMode() ? '#5eead4' : '#0d9488';
           ctx.fillText('右側面側 ↗', rightMidX, rightMidY);
 
           // 固定基準点ピン（赤の二重丸）
@@ -3728,28 +3817,30 @@
         const container = document.getElementById('practiceProblemList');
         container.innerHTML = '';
         const progressMap = saveData.practice[pracState.course];
-        let clearedCount = 0;
+        let doneCount = 0;
 
         PROBLEMS.forEach((prob, idx) => {
           const rec = progressMap[prob.id];
-          if (rec && rec.cleared) clearedCount++;
+          if (rec && rec.done) doneCount++;
 
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'prob-btn' +
             (idx === pracState.problemIdx ? ' active' : '') +
-            (rec && rec.cleared ? ' cleared' : '');
+            (rec && rec.done ? ' completed' : '');
 
           const starHtml = rec && rec.perfect
-            ? '<span class="prob-star">★</span>'
-            : (rec && rec.cleared ? '<span style="color:var(--success);font-size:0.7rem;">✔</span>' : '<span class="prob-badge">' + prob.level + '</span>');
+            ? `<span class="prob-star">${msIcon('star', 'font-size:0.95rem;')}</span>`
+            : (rec && rec.done
+                ? `<span style="color:var(--success);display:inline-flex;align-items:center;">${msIcon('check', 'font-size:0.95rem;')}</span>`
+                : `<span class="prob-badge">${prob.tier}</span>`);
 
           btn.innerHTML = `<strong>第${prob.id}問</strong>${starHtml}`;
           btn.addEventListener('click', () => loadPracticeProblem(idx));
           container.appendChild(btn);
         });
 
-        document.getElementById('practiceProgressText').textContent = `クリア状況: ${clearedCount} / 8 問`;
+        document.getElementById('practiceProgressText').textContent = `達成状況: ${doneCount} / 8 問`;
       }
 
       function loadPracticeProblem(idx) {
@@ -3762,17 +3853,19 @@
         const prob = PROBLEMS[idx];
         const rec = saveData.practice[pracState.course][prob.id];
 
-        document.getElementById('pracLevelTag').textContent = prob.level;
+        document.getElementById('pracTierTag').textContent = prob.tier;
         document.getElementById('pracTitle').textContent = prob.title;
-        document.getElementById('pracStarStatus').textContent =
-          rec && rec.perfect ? '★パーフェクト達成済み' : (rec && rec.cleared ? '✔ クリア済み' : '');
+        document.getElementById('pracStarStatus').innerHTML =
+          rec && rec.perfect
+            ? `${msIcon('star')}<span>パーフェクト達成済み</span>`
+            : (rec && rec.done ? `${msIcon('check')}<span>達成済み</span>` : '');
 
         document.getElementById('pracHintMsg').classList.add('hidden');
         document.getElementById('pracFeedbackBox').classList.add('hidden');
         document.getElementById('btnPracNext').classList.add('hidden');
         document.getElementById('pracIso3dToggleRow').classList.add('hidden');
         document.getElementById('pracIsoAnswerSwitch').classList.add('hidden');
-        document.getElementById('btnToggleIso3D').textContent = '📦 3D立体で確認する';
+        document.getElementById('btnToggleIso3D').innerHTML = `${msIcon('view_in_ar')}<span>3D立体で確認する</span>`;
 
         // ツールボタンを実線にリセット
         setPracticeTool('solid');
@@ -3930,21 +4023,25 @@
         fbBox.classList.remove('hidden', 'success', 'error');
         if (res.isPerfect) {
           fbBox.classList.add('success');
-          fbTitle.textContent = '🎉 正解！クリアおめでとう！';
+          fbTitle.innerHTML = `${msIcon('celebration')}<span>正解！達成おめでとう！</span>`;
           const isPerfectStar = !pracState.usedHint;
-          fbBadge.textContent = isPerfectStar ? '★パーフェクト獲得！' : '✔ クリア';
+          fbBadge.innerHTML = isPerfectStar
+            ? `${msIcon('star')}<span>パーフェクト獲得！</span>`
+            : `${msIcon('check')}<span>達成</span>`;
           fbBadge.style.color = isPerfectStar ? '#d97706' : 'var(--success)';
 
           const prev = saveData.practice[pracState.course][prob.id];
           saveData.practice[pracState.course][prob.id] = {
-            cleared: true,
+            done: true,
             perfect: Boolean((prev && prev.perfect) || isPerfectStar)
           };
           persistSaveData();
           renderPracticeProblemList();
 
-          document.getElementById('pracStarStatus').textContent =
-            saveData.practice[pracState.course][prob.id].perfect ? '★パーフェクト達成済み' : '✔ クリア済み';
+          document.getElementById('pracStarStatus').innerHTML =
+            saveData.practice[pracState.course][prob.id].perfect
+              ? `${msIcon('star')}<span>パーフェクト達成済み</span>`
+              : `${msIcon('check')}<span>達成済み</span>`;
 
           if (pracState.problemIdx < PROBLEMS.length - 1) {
             document.getElementById('btnPracNext').classList.remove('hidden');
@@ -3971,12 +4068,12 @@
           prac3DViewer.resetCamera();
           prac3DViewer.setProblem(prob);
           controls.classList.remove('hidden');
-          btn.textContent = '📐 三面図に戻す';
+          btn.innerHTML = `${msIcon('straighten')}<span>三面図に戻す</span>`;
         } else {
           prac3DViewer.interactive = false;
           pracOrthoRefViewer.setProblem(prob);
           controls.classList.add('hidden');
-          btn.textContent = '📦 3D立体で確認する';
+          btn.innerHTML = `${msIcon('view_in_ar')}<span>3D立体で確認する</span>`;
         }
       }
 
@@ -4004,13 +4101,13 @@
       }
 
       /* ------------------------------------------------------------------------
-         10. 挑戦モード（製図マスター検定・全5問タイムアタック）
+         10. 挑戦モード（製図マスター検定・全5問スピード検定）
          ------------------------------------------------------------------------ */
       const chalState = {
         difficulty: 'standard', // 'standard' | 'advanced'
         questions: [],
         currentIdx: 0,
-        score: 0,
+        resultPts: 0,
         combo: 0,
         maxCombo: 0,
         missCount: 0,
@@ -4039,16 +4136,16 @@
             <div class="lbl">標準 最高ランク</div>
           </div>
           <div class="stat-tile">
-            <div class="val">${bStd ? bStd.score + ' pt' : '-'}</div>
-            <div class="lbl">標準 ベストスコア</div>
+            <div class="val">${bStd ? bStd.pts + ' pt' : '-'}</div>
+            <div class="lbl">標準 最高評価点</div>
           </div>
           <div class="stat-tile">
             <div class="val">${bAdv ? bAdv.rank + 'ランク' : '-'}</div>
             <div class="lbl">上級 最高ランク</div>
           </div>
           <div class="stat-tile">
-            <div class="val">${bAdv ? bAdv.score + ' pt' : '-'}</div>
-            <div class="lbl">上級 ベストスコア</div>
+            <div class="val">${bAdv ? bAdv.pts + ' pt' : '-'}</div>
+            <div class="lbl">上級 最高評価点</div>
           </div>
         `;
 
@@ -4061,7 +4158,7 @@
               <td>${h.date}</td>
               <td>${h.diff === 'advanced' ? '上級' : '標準'}</td>
               <td><strong>${h.rank}</strong></td>
-              <td>${h.score} pt</td>
+              <td>${h.pts} pt</td>
               <td>${h.correct}/5</td>
               <td>${formatTime(h.elapsed)}</td>
             </tr>
@@ -4203,7 +4300,7 @@
       function startChallenge() {
         chalState.questions = generateChallengeQuestions(chalState.difficulty);
         chalState.currentIdx = 0;
-        chalState.score = 0;
+        chalState.resultPts = 0;
         chalState.combo = 0;
         chalState.maxCombo = 0;
         chalState.missCount = 0;
@@ -4214,7 +4311,7 @@
 
         document.getElementById('chalStartView').classList.add('hidden');
         document.getElementById('chalResultView').classList.add('hidden');
-        document.getElementById('chalPlayView').classList.remove('hidden');
+        document.getElementById('chalRunView').classList.remove('hidden');
 
         updateChallengeHUD();
         loadChallengeQuestion(0);
@@ -4233,9 +4330,11 @@
 
       function updateChallengeHUD() {
         document.getElementById('chalProgressBadge').textContent = `第 ${chalState.currentIdx + 1} / 5 問`;
-        document.getElementById('chalScoreText').textContent = chalState.score;
-        document.getElementById('chalComboText').textContent =
-          chalState.combo >= 2 ? `🔥 ${chalState.combo}連続コンボ！` : '';
+        document.getElementById('chalPtsText').textContent = chalState.resultPts;
+        document.getElementById('chalComboText').innerHTML =
+          chalState.combo >= 2
+            ? `${msIcon('local_fire_department')}<span>${chalState.combo}連続コンボ！</span>`
+            : '';
 
         const timerEl = document.getElementById('chalTimerText');
         timerEl.textContent = formatTime(Math.max(0, chalState.remainingSec));
@@ -4295,13 +4394,13 @@
           const comboBonus = (chalState.combo - 1) * 40;
           const speedBonus = Math.round((chalState.remainingSec / chalState.timeLimit) * 60);
           earned = 200 + comboBonus + speedBonus;
-          chalState.score += earned;
+          chalState.resultPts += earned;
         } else {
           chalState.combo = 0;
           chalState.missCount++;
           // 部分点
           earned = Math.round(res.accuracy * 80);
-          chalState.score += earned;
+          chalState.resultPts += earned;
         }
 
         updateChallengeHUD();
@@ -4323,13 +4422,15 @@
         fbBox.classList.remove('hidden', 'success', 'error');
         if (res.isPerfect) {
           fbBox.classList.add('success');
-          fbTitle.textContent = `⭕ 正解！（+${earned} pt）`;
+          fbTitle.innerHTML = `${msIcon('check_circle')}<span>正解！（+${earned} pt）</span>`;
         } else {
           fbBox.classList.add('error');
-          fbTitle.textContent = `❌ 不正解（部分点 +${earned} pt）`;
+          fbTitle.innerHTML = `${msIcon('cancel')}<span>不正解（部分点 +${earned} pt）</span>`;
         }
         fbDetail.textContent = res.message;
-        btnProceed.textContent = chalState.currentIdx < 4 ? '次の問題へ進む →' : '結果発表を見る 🏆';
+        btnProceed.innerHTML = chalState.currentIdx < 4
+          ? '<span>次の問題へ進む →</span>'
+          : `<span>結果発表を見る</span>${msIcon('fact_check')}`;
       }
 
       function proceedChallengeNext() {
@@ -4361,7 +4462,7 @@
         }
 
         const elapsed = Math.max(1, chalState.timeLimit - Math.max(0, chalState.remainingSec));
-        const s = chalState.score;
+        const s = chalState.resultPts;
         const c = chalState.correctCount;
 
         // S〜E ランク判定
@@ -4384,10 +4485,10 @@
         // 自己ベスト更新判定
         const bestKey = chalState.difficulty === 'advanced' ? 'bestAdvanced' : 'bestStandard';
         const prevBest = saveData.challenge[bestKey];
-        const isNewRecord = !prevBest || s > prevBest.score;
+        const isNewRecord = !prevBest || s > prevBest.pts;
 
         if (isNewRecord) {
-          saveData.challenge[bestKey] = { rank, score: s, timeSec: elapsed };
+          saveData.challenge[bestKey] = { rank, pts: s, timeSec: elapsed };
         }
 
         const now = new Date();
@@ -4396,7 +4497,7 @@
           date: dateStr,
           diff: chalState.difficulty,
           rank,
-          score: s,
+          pts: s,
           correct: c,
           elapsed
         });
@@ -4406,7 +4507,7 @@
         persistSaveData();
 
         // リザルト画面描画
-        document.getElementById('chalPlayView').classList.add('hidden');
+        document.getElementById('chalRunView').classList.add('hidden');
         document.getElementById('chalResultView').classList.remove('hidden');
 
         document.getElementById('resDiffLabel').textContent =
@@ -4419,7 +4520,7 @@
         document.getElementById('resHeadline').textContent = headline;
         document.getElementById('resNewRecordTag').classList.toggle('hidden', !isNewRecord);
 
-        document.getElementById('resScore').textContent = s;
+        document.getElementById('resPts').textContent = s;
         document.getElementById('resCorrect').textContent = `${c} / 5`;
         document.getElementById('resTime').textContent = formatTime(elapsed);
         document.getElementById('resComboMiss').textContent = `${chalState.maxCombo} / ${chalState.missCount}`;
@@ -4431,16 +4532,16 @@
               <strong>第${item.qIndex}問 [${item.typeLabel}]</strong> ${item.prob.title}
               <div style="font-size:0.8rem; color:var(--text-sub);">${item.message}</div>
             </div>
-            <span style="font-weight:800; color:${item.isPerfect ? 'var(--success)' : 'var(--danger)'}; flex-shrink:0;">
-              ${item.isPerfect ? '⭕ 正解' : '❌ ミス'}
+            <span style="font-weight:800; color:${item.isPerfect ? 'var(--success)' : 'var(--danger)'}; flex-shrink:0; display:inline-flex; align-items:center; gap:4px;">
+              ${item.isPerfect ? `${msIcon('check_circle')}<span>正解</span>` : `${msIcon('cancel')}<span>ミス</span>`}
             </span>
           </div>
         `).join('');
 
         const hasMistakes = chalState.resultsLog.some(item => !item.isPerfect);
-        document.getElementById('btnReviewMistakes').textContent = hasMistakes
-          ? '🔍 間違えた問題を3D立体で復習する'
-          : '🔍 全問題を3D立体で振り返る';
+        document.getElementById('btnReviewMistakes').innerHTML = hasMistakes
+          ? `${msIcon('search')}<span>間違えた問題を3D立体で復習する</span>`
+          : `${msIcon('search')}<span>全問題を3D立体で振り返る</span>`;
       }
 
       /* ------------------------------------------------------------------------
@@ -4512,7 +4613,7 @@
           else pracOrthoRefViewer.render();
           pracDraftGrid.render();
         } else {
-          if (!document.getElementById('chalPlayView').classList.contains('hidden')) {
+          if (!document.getElementById('chalRunView').classList.contains('hidden')) {
             chal3DViewer.render();
             chalDraftGrid.render();
           }
@@ -4523,31 +4624,34 @@
         }
       }
 
-      // モーダル制御（初回ヘルプ・記録リセット・3D復習）
-      function openHelpModal() {
-        document.getElementById('chkDontShowHelp').checked = saveData.hideWelcomeHelp;
-        document.getElementById('helpModal').classList.remove('hidden');
-      }
-
-      function closeHelpModal() {
-        saveData.hideWelcomeHelp = document.getElementById('chkDontShowHelp').checked;
-        persistSaveData();
-        document.getElementById('helpModal').classList.add('hidden');
-      }
-
       function initEventListeners() {
-        // テーマ切替
-        document.querySelectorAll('.theme-btn').forEach(btn => {
-          btn.addEventListener('click', () => applyTheme(btn.dataset.themeVal));
+        // 共通テーマ変更イベントに合わせて全Canvasを再描画
+        document.addEventListener('techportal:themechange', () => {
+          redrawAllCanvases();
         });
 
-        // ヘルプモーダル
-        document.getElementById('btnOpenHelp').addEventListener('click', openHelpModal);
-        document.getElementById('btnCloseHelpX').addEventListener('click', closeHelpModal);
-        document.getElementById('btnStartFromHelp').addEventListener('click', closeHelpModal);
-        document.getElementById('helpModal').addEventListener('click', e => {
-          if (e.target.id === 'helpModal') closeHelpModal();
+        // 共通ヘルプモーダル：次回非表示チェックボックス同期＆保存
+        const chkHelp = document.getElementById('chkDontShowHelp');
+        if (chkHelp) {
+          chkHelp.checked = saveData.hideWelcomeHelp;
+          chkHelp.addEventListener('change', () => {
+            saveData.hideWelcomeHelp = chkHelp.checked;
+            persistSaveData();
+          });
+        }
+        document.querySelectorAll('[data-open-help]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (chkHelp) chkHelp.checked = saveData.hideWelcomeHelp;
+          });
         });
+        if (window.TechPortalCommon && typeof window.TechPortalCommon.onHelpClose === 'function') {
+          window.TechPortalCommon.onHelpClose(modalId => {
+            if (modalId === 'commonHelpModal' && chkHelp) {
+              saveData.hideWelcomeHelp = chkHelp.checked;
+              persistSaveData();
+            }
+          });
+        }
 
         // 3D復習モーダル
         document.getElementById('btnReviewMistakes').addEventListener('click', openReviewModal);
@@ -4573,10 +4677,9 @@
           if (e.target.id === 'resetConfirmModal') document.getElementById('resetConfirmModal').classList.add('hidden');
         });
         document.getElementById('btnConfirmReset').addEventListener('click', () => {
-          const currentTheme = saveData.theme;
           saveData = getDefaultSaveData();
-          saveData.theme = currentTheme;
           persistSaveData();
+          if (chkHelp) chkHelp.checked = saveData.hideWelcomeHelp;
           document.getElementById('resetConfirmModal').classList.add('hidden');
           renderPracticeProblemList();
           loadPracticeProblem(pracState.problemIdx);
@@ -4587,7 +4690,6 @@
         // Escキーで開いているモーダルを閉じる
         document.addEventListener('keydown', e => {
           if (e.key === 'Escape') {
-            if (!document.getElementById('helpModal').classList.contains('hidden')) closeHelpModal();
             document.getElementById('reviewModal').classList.add('hidden');
             document.getElementById('resetConfirmModal').classList.add('hidden');
           }
@@ -4612,7 +4714,7 @@
           document.getElementById('sectionPractice').classList.add('hidden');
 
           document.getElementById('chalStartView').classList.remove('hidden');
-          document.getElementById('chalPlayView').classList.add('hidden');
+          document.getElementById('chalRunView').classList.add('hidden');
           document.getElementById('chalResultView').classList.add('hidden');
           renderChallengeStats();
         });
@@ -4643,8 +4745,8 @@
         document.getElementById('btnPracUndo').addEventListener('click', () => {
           if (!pracDraftGrid.undo()) showToast('これ以上戻せません');
         });
-        document.getElementById('btnPracClear').addEventListener('click', () => {
-          pracDraftGrid.clearUserLines();
+        document.getElementById('btnPracEraseAll').addEventListener('click', () => {
+          pracDraftGrid.resetUserLines();
           document.getElementById('pracFeedbackBox').classList.add('hidden');
         });
 
@@ -4668,7 +4770,7 @@
           });
         });
 
-        // 挑戦モード：難易度カード選択＆スタート＆プレイ操作
+        // 挑戦モード：難易度カード選択＆スタート＆作図操作
         document.querySelectorAll('.diff-card').forEach(card => {
           card.addEventListener('click', () => {
             document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
@@ -4693,7 +4795,7 @@
           if (!chalDraftGrid.undo()) showToast('これ以上戻せません');
         });
         document.getElementById('btnChalResetLines').addEventListener('click', () => {
-          chalDraftGrid.clearUserLines();
+          chalDraftGrid.resetUserLines();
         });
 
         document.querySelectorAll('#chalMobileTabs .mview-tab').forEach(btn => {
@@ -4718,13 +4820,12 @@
 
       // 起動初期化
       window.addEventListener('DOMContentLoaded', () => {
-        applyTheme(saveData.theme);
         initEventListeners();
         loadPracticeProblem(0);
         renderChallengeStats();
 
-        if (!saveData.hideWelcomeHelp) {
-          openHelpModal();
+        if (!saveData.hideWelcomeHelp && window.TechPortalCommon) {
+          window.TechPortalCommon.openHelpModal('commonHelpModal');
         }
       });
     })();

@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="auto">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ギア比カスタム！坂道＆スピード・マシン挑戦｜中学校 技術科</title>
+  <title>歯車と力の伝達 実験ラボ（ギア比シミュレーター）｜中学校 技術科</title>
+  <meta name="description" content="中学校「技術・家庭科（技術分野）」C エネルギー変換の技術向け学習シミュレーター。歯車の組み合わせやタイヤ径による速さと回す力（トルク）の関係を実験・検証できます。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/common.css" />
+  <script src="../../shared/common.js"></script>
   <style>
     /* ==========================================================================
        1. CSSカスタムプロパティ（テーマ変数：ライト / ダーク / サーキット計測モード）
@@ -50,8 +57,8 @@
       --radius-pill: 9999px;
     }
 
-    /* ダークモード（明示選択時） */
-    html[data-theme="dark"] {
+    /* ダークモード（共通テーマ html.dark 連動） */
+    html.dark {
       --bg-app: #0f172a;
       --bg-pattern: radial-gradient(#1e293b 1px, transparent 1px);
       --bg-surface: #1e293b;
@@ -87,43 +94,9 @@
       --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.55);
     }
 
-    /* システム自動判定（Auto時かつOSがダーク設定） */
-    @media (prefers-color-scheme: dark) {
-      html[data-theme="auto"] {
-        --bg-app: #0f172a;
-        --bg-pattern: radial-gradient(#1e293b 1px, transparent 1px);
-        --bg-surface: #1e293b;
-        --bg-surface-sub: #162032;
-        --bg-surface-accent: #0c2d48;
-        --border-color: #334155;
-        --border-strong: #475569;
-
-        --text-main: #f1f5f9;
-        --text-sub: #cbd5e1;
-        --text-muted: #94a3b8;
-        --text-inverse: #0f172a;
-
-        --primary: #38bdf8;
-        --primary-hover: #7dd3fc;
-        --primary-soft: rgba(56, 189, 248, 0.16);
-        --accent: #fbbf24;
-        --accent-hover: #fcd34d;
-        --accent-soft: rgba(251, 191, 36, 0.16);
-
-        --success: #34d399;
-        --success-soft: rgba(52, 211, 153, 0.16);
-        --danger: #f87171;
-        --danger-soft: rgba(248, 113, 113, 0.16);
-
-        --gear-drive: #38bdf8;
-        --gear-driven: #fbbf24;
-        --canvas-bg: #131c2e;
-        --canvas-grid: #1e293b;
-
-        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-        --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
-        --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.55);
-      }
+    /* テスト走行フェーズ中でも共通ヘッダーの視認性を維持 */
+    .site-header {
+      --border-color: var(--header-border);
     }
 
     /* テスト走行フェーズ専用：高コントラスト・サーキット計測モード */
@@ -153,14 +126,14 @@
 
     html, body {
       min-height: 100%;
-      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      font-family: var(--font-sans);
       background-color: var(--bg-app);
       background-image: var(--bg-pattern);
       background-size: 20px 20px;
       color: var(--text-main);
       line-height: 1.5;
       transition: background-color 0.35s ease, color 0.35s ease;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -177,98 +150,21 @@
       transform: scale(0.97);
     }
 
-    /* ==========================================================================
-       3. ヘッダー＆ナビゲーション
-       ========================================================================== */
-    .app-header {
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-color);
-      padding: 10px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), #2563eb);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.3);
-    }
-
-    .brand-text h1 {
-      font-size: clamp(1rem, 2.2vw, 1.25rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
-
-    .brand-text p {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .header-tools {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* テーマ切替セグメントコントロール */
-    .theme-switch {
-      display: inline-flex;
-      background: var(--bg-surface-sub);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-pill);
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .theme-btn {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: var(--radius-pill);
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .theme-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-    }
-
-    .tool-btn {
+    .inline-icon-label {
       display: inline-flex;
       align-items: center;
       gap: 5px;
+    }
+
+    /* ==========================================================================
+       3. 補助ツールボタン
+       ========================================================================== */
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
       padding: 6px 12px;
       border-radius: var(--radius-pill);
       font-size: 0.8rem;
@@ -284,14 +180,8 @@
       background: var(--primary-soft);
     }
 
-    .tool-btn.help-btn {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--text-main);
-    }
-
     /* ==========================================================================
-       4. メインコンテナ＆ステージタブ
+       4. メインコンテナ＆ステップタブ
        ========================================================================== */
     .container {
       max-width: 1280px;
@@ -299,18 +189,20 @@
       padding: 14px 16px 36px;
     }
 
-    .stage-tabs {
+    .step-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
 
-    .stage-tab {
+    .step-tab {
       background: var(--bg-surface);
       border: 2px solid var(--border-color);
       border-radius: var(--radius-md);
       padding: 10px 12px;
+      min-height: 44px;
+      min-width: 0;
       text-align: left;
       display: flex;
       flex-direction: column;
@@ -318,17 +210,17 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .stage-tab:hover {
+    .step-tab:hover {
       border-color: var(--primary);
     }
 
-    .stage-tab.active {
+    .step-tab.active {
       border-color: var(--primary);
       background: var(--bg-surface-accent);
       box-shadow: 0 0 0 3px var(--primary-soft);
     }
 
-    .stage-badge {
+    .step-badge {
       display: inline-block;
       font-size: 0.7rem;
       font-weight: 800;
@@ -339,16 +231,16 @@
       width: fit-content;
     }
 
-    .stage-tab:nth-child(2) .stage-badge { background: #0d9488; }
-    .stage-tab:nth-child(3) .stage-badge { background: #d97706; }
+    .step-tab:nth-child(2) .step-badge { background: #0d9488; }
+    .step-tab:nth-child(3) .step-badge { background: #d97706; }
 
-    .stage-title {
+    .step-title {
       font-size: clamp(0.85rem, 1.5vw, 0.98rem);
       font-weight: 800;
       color: var(--text-main);
     }
 
-    .stage-desc {
+    .step-desc {
       font-size: 0.74rem;
       color: var(--text-sub);
     }
@@ -358,9 +250,13 @@
        ========================================================================== */
     .design-grid {
       display: grid;
-      grid-template-columns: 1.12fr 1fr;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
       gap: 16px;
       align-items: start;
+    }
+
+    .design-grid > * {
+      min-width: 0;
     }
 
     .card {
@@ -369,6 +265,7 @@
       border-radius: var(--radius-lg);
       padding: 16px;
       box-shadow: var(--shadow-md);
+      min-width: 0;
     }
 
     .card + .card {
@@ -377,6 +274,7 @@
 
     .section-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -464,6 +362,9 @@
     }
 
     .spec-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 6px;
@@ -537,10 +438,21 @@
     }
 
     .coach-icon {
-      font-size: 1.4rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-hover);
       line-height: 1;
       flex-shrink: 0;
       margin-top: 2px;
+    }
+
+    .coach-icon .material-symbols-rounded {
+      font-size: 1.45rem;
+    }
+
+    html.dark .coach-icon {
+      color: var(--accent);
     }
 
     .coach-content {
@@ -556,7 +468,7 @@
       margin-bottom: 2px;
     }
 
-    html[data-theme="dark"] .coach-title {
+    html.dark .coach-title {
       color: var(--accent);
     }
 
@@ -660,17 +572,21 @@
     }
 
     .compound-link-banner {
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: left;
       font-size: 0.74rem;
       font-weight: 800;
       color: var(--primary);
       background: var(--primary-soft);
-      border-radius: var(--radius-pill);
-      padding: 4px 10px;
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
       margin: -4px 0 8px;
     }
 
-    /* タイヤ選択（Stage 3） */
+    /* タイヤ選択（Step 3） */
     .tire-options {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -824,7 +740,7 @@
     }
 
     body.mode-race .design-view,
-    body.mode-race .stage-tabs {
+    body.mode-race .step-tabs {
       display: none;
     }
 
@@ -909,6 +825,11 @@
     }
 
     .race-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
       padding: 8px 12px;
       border-radius: var(--radius-sm);
       font-size: 0.78rem;
@@ -999,11 +920,14 @@
     .modal-title {
       font-size: 1.12rem;
       font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .modal-close {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: var(--bg-surface-sub);
       border: 1px solid var(--border-color);
@@ -1012,6 +936,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 共通ヘルプモーダル内のレイアウト幅調整 */
+    #commonHelpModal .common-modal {
+      max-width: 720px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* ヘルプモーダル内のタブ */
@@ -1072,6 +1008,9 @@
     }
 
     .encyc-box h4 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.92rem;
       font-weight: 800;
       color: var(--primary);
@@ -1174,6 +1113,9 @@
     }
 
     .analysis-card h4 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.88rem;
       font-weight: 900;
       color: var(--primary);
@@ -1199,6 +1141,11 @@
     }
 
     .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
       background: var(--primary);
       color: #ffffff;
       font-weight: 800;
@@ -1208,6 +1155,11 @@
     }
 
     .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
       background: var(--bg-surface-sub);
       border: 1px solid var(--border-color);
       color: var(--text-main);
@@ -1218,6 +1170,11 @@
     }
 
     .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
       background: var(--danger);
       color: #ffffff;
       font-weight: 800;
@@ -1265,14 +1222,58 @@
       }
     }
 
-    @media (max-width: 640px) {
-      .stage-tabs {
+    @media (max-width: 860px) {
+      .step-tabs {
+        gap: 6px;
+      }
+      .step-tab {
+        padding: 9px 10px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 12px 10px 32px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .step-tabs {
         grid-template-columns: 1fr;
       }
       .course-list {
         grid-template-columns: 1fr;
       }
       .gear-row {
+        grid-template-columns: 1fr;
+      }
+      .tire-options {
+        gap: 6px;
+      }
+      .math-grid {
+        grid-template-columns: 1fr;
+      }
+      .preview-wrapper {
+        height: 230px;
+      }
+      .telemetry-bar {
+        padding: 10px;
+        gap: 8px;
+      }
+      .meter-value {
+        font-size: 1.05rem;
+      }
+      .race-controls {
+        flex-wrap: wrap;
+      }
+      .race-ctrl-btn {
+        flex: 1 1 auto;
+        min-height: 40px;
+      }
+      .race-canvas-wrap {
+        height: clamp(280px, 48vh, 420px);
+      }
+      .help-tabs {
         grid-template-columns: 1fr;
       }
       .step-grid {
@@ -1282,62 +1283,85 @@
         flex-direction: column;
         text-align: center;
       }
+      .modal-card {
+        padding: 14px;
+      }
+      .worksheet-table td {
+        word-break: break-word;
+      }
     }
   </style>
 </head>
 <body>
   <!-- ========================================================================
-       ヘッダー（タイトル・テーマ切替・記録・ヘルプボタン）
+       全アプリ共通ヘッダー
        ======================================================================== -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <h1>ギア比カスタム！坂道＆スピード・マシン挑戦</h1>
-          <p>中学校 技術科｜エネルギー変換の技術（力の伝達・歯車機構）</p>
-        </div>
-      </div>
-
-      <div class="header-tools">
-        <!-- テーマ切替（自動 / ライト / ダーク） -->
-        <div class="theme-switch" role="group" aria-label="テーマ切替">
-          <button type="button" class="theme-btn active" data-theme-val="auto">自動</button>
-          <button type="button" class="theme-btn" data-theme-val="light">ライト</button>
-          <button type="button" class="theme-btn" data-theme-val="dark">ダーク</button>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-header-row">
+        <!-- 左領域：ポータルへ戻る ＋ アプリタイトル -->
+        <div class="header-left">
+          <a href="../../index.html" class="header-back-link" aria-label="ポータルへ戻る">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_back</span>
+            <span>ポータルへ<span class="header-back-text-long">戻る</span></span>
+          </a>
+          <div class="header-brand">
+            <div class="header-brand-icon" aria-hidden="true">
+              <span class="material-symbols-rounded ms-icon-lg">settings</span>
+            </div>
+            <div class="header-title-block">
+              <h1 class="header-title">歯車と力の伝達 実験ラボ（ギア比シミュレーター）</h1>
+              <p class="header-subtitle">中学校 技術科｜C エネルギー変換の技術（機械の仕組み・力の伝達）</p>
+            </div>
+          </div>
         </div>
 
-        <button type="button" class="tool-btn" id="btnSoundToggle" title="効果音オン/オフ">🔊 音ON</button>
-        <button type="button" class="tool-btn" id="btnOpenRecords">📊 記録</button>
-        <button type="button" class="tool-btn help-btn" id="btnOpenHelp">？ ヘルプ</button>
+        <!-- 中央〜右領域：アプリ固有メニュー -->
+        <div class="header-app-menu">
+          <button type="button" class="header-btn" id="btnSoundToggle" title="効果音オン/オフ">
+            <span class="material-symbols-rounded ms-icon" id="soundToggleIcon" aria-hidden="true">volume_up</span>
+            <span id="soundToggleLabel">音ON</span>
+          </button>
+          <button type="button" class="header-btn" id="btnOpenRecords">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">bar_chart</span>
+            <span>記録</span>
+          </button>
+        </div>
+
+        <!-- 右端領域：共通ユーティリティ（ヘルプ・テーマ切替） -->
+        <div class="header-utils">
+          <button type="button" class="header-btn" data-open-help aria-label="使い方・ギアのしくみミニ図鑑を開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
+            <span>使い方</span>
+          </button>
+          <button type="button" class="header-btn" data-theme-toggle>
+            <span class="material-symbols-rounded ms-icon" data-theme-icon aria-hidden="true">brightness_auto</span>
+            <span data-theme-label>自動</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="container">
     <!-- ======================================================================
-         3つの学習ステージ切り替えタブ
+         3つの学習ステップ切り替えタブ
          ====================================================================== -->
-    <nav class="stage-tabs" aria-label="学習ステージ選択">
-      <button type="button" class="stage-tab active" data-stage="1">
-        <span class="stage-badge">Stage 1【導入】</span>
-        <span class="stage-title">基本の1段ギア（歯車2枚）</span>
-        <span class="stage-desc">駆動歯車と従動歯車の大きさで「速さ」と「力」が変わる！</span>
+    <nav class="step-tabs" aria-label="学習ステップ選択">
+      <button type="button" class="step-tab active" data-step="1">
+        <span class="step-badge">Step 1【導入】</span>
+        <span class="step-title">基本の1段ギア（歯車2枚）</span>
+        <span class="step-desc">駆動歯車と従動歯車の大きさで「速さ」と「力」が変わる！</span>
       </button>
-      <button type="button" class="stage-tab" data-stage="2">
-        <span class="stage-badge">Stage 2【展開】</span>
-        <span class="stage-title">2段ギア（複合歯車）チャレンジ</span>
-        <span class="stage-desc">ギア比の掛け算で大幅な増速・減速＆回転方向をマスター！</span>
+      <button type="button" class="step-tab" data-step="2">
+        <span class="step-badge">Step 2【展開】</span>
+        <span class="step-title">2段ギア（複合歯車）チャレンジ</span>
+        <span class="step-desc">ギア比の掛け算で大幅な増速・減速＆回転方向をマスター！</span>
       </button>
-      <button type="button" class="stage-tab" data-stage="3">
-        <span class="stage-badge">Stage 3【発展・まとめ】</span>
-        <span class="stage-title">タイヤ径 × 2段ギア 総合設計</span>
-        <span class="stage-desc">てこの原理（タイヤの大きさ）も組み合わせて最適解を導こう！</span>
+      <button type="button" class="step-tab" data-step="3">
+        <span class="step-badge">Step 3【発展・まとめ】</span>
+        <span class="step-title">タイヤ径 × 2段ギア 総合設計</span>
+        <span class="step-desc">てこの原理（タイヤの大きさ）も組み合わせて最適解を導こう！</span>
       </button>
     </nav>
 
@@ -1350,7 +1374,10 @@
         <div>
           <div class="card">
             <div class="section-header">
-              <h2 class="section-title">📍 1. 挑戦するコースを選ぶ</h2>
+              <h2 class="section-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">location_on</span>
+                <span>1. 挑戦するコースを選ぶ</span>
+              </h2>
               <span class="section-sub" id="courseCountLabel">基本2コース</span>
             </div>
             <div class="course-list" id="courseList"></div>
@@ -1358,8 +1385,14 @@
 
           <div class="card">
             <div class="section-header">
-              <h2 class="section-title">⚙️ マシン＆噛み合い歯車プレビュー</h2>
-              <button type="button" class="tool-btn" id="btnTogglePreviewSpin">⏸ 回転一時停止</button>
+              <h2 class="section-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">settings</span>
+                <span>マシン＆噛み合い歯車プレビュー</span>
+              </h2>
+              <button type="button" class="tool-btn" id="btnTogglePreviewSpin">
+                <span class="material-symbols-rounded ms-icon" id="previewSpinIcon" aria-hidden="true">pause</span>
+                <span id="previewSpinLabel">回転一時停止</span>
+              </button>
             </div>
             <div class="preview-wrapper">
               <canvas id="previewCanvas"></canvas>
@@ -1375,7 +1408,9 @@
 
             <!-- 動的コーチング吹き出し（学びのヒント） -->
             <div class="coach-box" role="status" aria-live="polite">
-              <div class="coach-icon">💡</div>
+              <div class="coach-icon" aria-hidden="true">
+                <span class="material-symbols-rounded">lightbulb</span>
+              </div>
               <div class="coach-content">
                 <div class="coach-title">学びのヒント（リアルタイム分析）</div>
                 <div id="coachMessage">歯車を選んでみよう！</div>
@@ -1388,14 +1423,17 @@
         <div>
           <div class="card">
             <div class="section-header">
-              <h2 class="section-title">🔧 2. 歯車・タイヤをカスタムする</h2>
+              <h2 class="section-title">
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">build</span>
+                <span>2. 歯車・タイヤをカスタムする</span>
+              </h2>
               <span class="section-sub">歯数：10 / 20 / 30 / 40歯</span>
             </div>
 
-            <!-- 1段目ギア設定（全ステージ共通） -->
+            <!-- 1段目ギア設定（全ステップ共通） -->
             <div class="gear-group">
               <div class="gear-group-title">
-                <span id="stage1GroupTitle">歯車機構（モーター軸 → タイヤ軸）</span>
+                <span id="step1GroupTitle">歯車機構（モーター軸 → タイヤ軸）</span>
                 <span id="ratio1Badge" style="color:var(--primary);">1段目ギア比：1.00倍</span>
               </div>
               <div class="gear-row">
@@ -1418,10 +1456,11 @@
               </div>
             </div>
 
-            <!-- 2段目ギア設定（Stage 2 & 3） -->
-            <div id="stage2GearSection" style="display:none;">
+            <!-- 2段目ギア設定（Step 2 & 3） -->
+            <div id="step2GearSection" style="display:none;">
               <div class="compound-link-banner">
-                🔗 中間軸（複合歯車）：従動1と駆動2は同じ軸に固定され、同じ向き・同じ回転数で一体回転！
+                <span class="material-symbols-rounded ms-icon" aria-hidden="true">link</span>
+                <span>中間軸（複合歯車）：従動1と駆動2は同じ軸に固定され、同じ向き・同じ回転数で一体回転！</span>
               </div>
               <div class="gear-group">
                 <div class="gear-group-title">
@@ -1449,10 +1488,13 @@
               </div>
             </div>
 
-            <!-- タイヤ径設定（Stage 3） -->
-            <div class="gear-group" id="stage3TireSection" style="display:none;">
+            <!-- タイヤ径設定（Step 3） -->
+            <div class="gear-group" id="step3TireSection" style="display:none;">
               <div class="gear-group-title">
-                <span>🛞 タイヤサイズ選択（てこの原理・円周）</span>
+                <span class="inline-icon-label">
+                  <span class="material-symbols-rounded ms-icon" aria-hidden="true">donut_large</span>
+                  <span>タイヤサイズ選択（てこの原理・円周）</span>
+                </span>
                 <span id="tireMultBadge" style="color:var(--accent-hover);">標準（1.0倍）</span>
               </div>
               <div class="tire-options" id="tireOptions">
@@ -1475,7 +1517,10 @@
             <div class="hybrid-panel">
               <div class="gauge-row">
                 <div class="gauge-label">
-                  <span>⚡ スピード（理論最高速度の目安）</span>
+                  <span class="inline-icon-label">
+                    <span class="material-symbols-rounded ms-icon" aria-hidden="true">speed</span>
+                    <span>スピード（理論最高速度の目安）</span>
+                  </span>
                   <span id="speedGaugeText">標準</span>
                 </div>
                 <div class="gauge-track">
@@ -1485,7 +1530,10 @@
 
               <div class="gauge-row">
                 <div class="gauge-label">
-                  <span>💪 トルク／パワー（物を回す力・登坂力）</span>
+                  <span class="inline-icon-label">
+                    <span class="material-symbols-rounded ms-icon" aria-hidden="true">bolt</span>
+                    <span>トルク／パワー（物を回す力・登坂力）</span>
+                  </span>
                   <span id="torqueGaugeText">標準</span>
                 </div>
                 <div class="gauge-track">
@@ -1506,11 +1554,11 @@
                   <div class="math-cell-label">ギアによる力／速さ倍率</div>
                   <div class="math-cell-val" id="mathMultipliers">力 1.00倍 ／ 速さ 1.00倍</div>
                 </div>
-                <div class="math-cell" id="mathStage3Cell1" style="display:none;">
+                <div class="math-cell" id="mathStep3Cell1" style="display:none;">
                   <div class="math-cell-label">タイヤ径込み推進力倍率</div>
                   <div class="math-cell-val" id="mathTotalForce">1.00倍</div>
                 </div>
-                <div class="math-cell" id="mathStage3Cell2" style="display:none;">
+                <div class="math-cell" id="mathStep3Cell2" style="display:none;">
                   <div class="math-cell-label">理論最高速度（平地無負荷）</div>
                   <div class="math-cell-val" id="mathTopSpeed">18.0 m/s (64.8 km/h)</div>
                 </div>
@@ -1518,7 +1566,8 @@
             </div>
 
             <button type="button" class="start-btn" id="btnStartRace">
-              <span>🏁 テスト走行スタート！</span>
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">flag</span>
+              <span>テスト走行スタート！</span>
             </button>
           </div>
         </div>
@@ -1553,8 +1602,14 @@
           </div>
         </div>
         <div class="race-controls">
-          <button type="button" class="race-ctrl-btn" id="btnSimSpeed">⏩ 速度：1x 標準</button>
-          <button type="button" class="race-ctrl-btn abort-btn" id="btnAbortRace">✕ 中止して設計に戻る</button>
+          <button type="button" class="race-ctrl-btn" id="btnSimSpeed">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">fast_forward</span>
+            <span id="simSpeedLabel">速度：1x 標準</span>
+          </button>
+          <button type="button" class="race-ctrl-btn abort-btn" id="btnAbortRace">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">close</span>
+            <span>中止して設計に戻る</span>
+          </button>
         </div>
       </div>
 
@@ -1565,125 +1620,141 @@
   </main>
 
   <!-- ========================================================================
-       モーダル1：導入ガイド＆ヘルプ・用語ミニ図鑑
+       モーダル1：共通ヘルプ・導入ガイド＆ギアのしくみミニ図鑑
        ======================================================================== -->
-  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title" id="helpModalTitle">⚙️ ガイド＆ギアのしくみミニ図鑑</h3>
-        <button type="button" class="modal-close" data-close-modal="helpModal" aria-label="閉じる">✕</button>
+  <div class="common-modal-backdrop" id="commonHelpModal" role="dialog" aria-modal="true" aria-labelledby="commonHelpTitle" aria-hidden="true">
+    <div class="common-modal">
+      <div class="common-modal-header">
+        <h2 class="common-modal-title" id="commonHelpTitle">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">settings</span>
+          <span>ガイド＆ギアのしくみミニ図鑑</span>
+        </h2>
+        <button type="button" class="common-modal-close" data-close-help aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
 
-      <div class="help-tabs">
-        <button type="button" class="help-tab-btn active" data-help-tab="guide">① 遊び方・操作ガイド</button>
-        <button type="button" class="help-tab-btn" data-help-tab="encyclopedia">② ギアのしくみ＆用語ミニ図鑑</button>
-      </div>
-
-      <!-- タブ1：遊び方 -->
-      <div id="helpTabGuide">
-        <div class="encyc-box" style="border-color: var(--primary); background: var(--bg-surface-accent);">
-          <h4>🎯 このゲームの目標</h4>
-          <p style="font-size:0.86rem;">
-            マシンのモーターのパワーは全コース共通！<strong>「歯車（ギア）の組み合わせ」</strong>や<strong>「タイヤの大きさ」</strong>を工夫して、平地・急坂・重い荷物など特徴の異なる全コースで<strong>最高評価「Sランク」</strong>を目指そう！
-          </p>
+      <div class="common-modal-body">
+        <div class="help-tabs">
+          <button type="button" class="help-tab-btn active" data-help-tab="guide">① 使い方・操作ガイド</button>
+          <button type="button" class="help-tab-btn" data-help-tab="encyclopedia">② ギアのしくみ＆用語ミニ図鑑</button>
         </div>
 
-        <div class="step-grid">
-          <div class="step-card">
-            <span class="step-num">STEP 1</span>
-            <div style="font-weight:800; font-size:0.88rem; margin-bottom:4px;">ステージ＆コース選択</div>
-            <p style="font-size:0.78rem; color:var(--text-sub);">距離や坂の角度（斜度）、荷物の有無を確認して挑戦するコースを選びます。</p>
+        <!-- タブ1：使い方 -->
+        <div id="helpTabGuide">
+          <div class="encyc-box" style="border-color: var(--primary); background: var(--bg-surface-accent);">
+            <h4>
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">track_changes</span>
+              <span>この実験の目標</span>
+            </h4>
+            <p style="font-size:0.86rem;">
+              マシンのモーターのパワーは全コース共通！<strong>「歯車（ギア）の組み合わせ」</strong>や<strong>「タイヤの大きさ」</strong>を工夫して、平地・急坂・重い荷物など特徴の異なる全コースで<strong>最高評価「Sランク」</strong>を目指そう！
+            </p>
           </div>
-          <div class="step-card">
-            <span class="step-num">STEP 2</span>
-            <div style="font-weight:800; font-size:0.88rem; margin-bottom:4px;">歯車・タイヤを設計</div>
-            <p style="font-size:0.78rem; color:var(--text-sub);">歯数（10〜40歯）を選び、プレビューと「学びのヒント」で速さと力のバランスを確認します。</p>
+
+          <div class="step-grid">
+            <div class="step-card">
+              <span class="step-num">STEP 1</span>
+              <div style="font-weight:800; font-size:0.88rem; margin-bottom:4px;">ステップ＆コース選択</div>
+              <p style="font-size:0.78rem; color:var(--text-sub);">距離や坂の角度（斜度）、荷物の有無を確認して挑戦するコースを選びます。</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 2</span>
+              <div style="font-weight:800; font-size:0.88rem; margin-bottom:4px;">歯車・タイヤを設計</div>
+              <p style="font-size:0.78rem; color:var(--text-sub);">歯数（10〜40歯）を選び、プレビューと「学びのヒント」で速さと力のバランスを確認します。</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 3</span>
+              <div style="font-weight:800; font-size:0.88rem; margin-bottom:4px;">テスト走行＆分析</div>
+              <p style="font-size:0.78rem; color:var(--text-sub);">コースを走らせてタイムとモーター負荷を計測！結果レポートをヒントに改良しよう。</p>
+            </div>
           </div>
-          <div class="step-card">
-            <span class="step-num">STEP 3</span>
-            <div style="font-weight:800; font-size:0.88rem; margin-bottom:4px;">テスト走行＆分析</div>
-            <p style="font-size:0.78rem; color:var(--text-sub);">コースを走らせてタイムとモーター負荷を計測！結果レポートをヒントに改良しよう。</p>
+
+          <div class="encyc-box">
+            <h4>
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">monitor</span>
+              <span>画面の見方ポイント</span>
+            </h4>
+            <ul style="font-size:0.82rem; padding-left:18px; color:var(--text-sub);">
+              <li><strong>スピードとトルクのシーソー関係</strong>：スピードを上げると回す力（トルク）が下がり、トルクを上げるとスピードが下がります。</li>
+              <li><strong>モーター負荷メーター（%）</strong>：坂道などで負荷が<strong>100%</strong>を超えるとモーターが過熱し、煙を出して失速・リタイアします。</li>
+            </ul>
           </div>
         </div>
 
-        <div class="encyc-box">
-          <h4>🖥️ 画面の見方ポイント</h4>
-          <ul style="font-size:0.82rem; padding-left:18px; color:var(--text-sub);">
-            <li><strong>スピードとトルクのシーソー関係</strong>：スピードを上げると回す力（トルク）が下がり、トルクを上げるとスピードが下がります。</li>
-            <li><strong>モーター負荷メーター（%）</strong>：坂道などで負荷が<strong>100%</strong>を超えるとモーターが過熱し、煙を出して失速・リタイアします。</li>
-          </ul>
+        <!-- タブ2：ミニ図鑑 -->
+        <div id="helpTabEncyclopedia" style="display:none;">
+          <div class="encyc-box">
+            <h4>1. 駆動歯車（くどうはぐるま）と従動歯車（じゅうどうはぐるま）</h4>
+            <p style="font-size:0.82rem;">
+              ・<strong>駆動歯車</strong>：モーター側についていて、力を伝えて相手を「回す」歯車。<br />
+              ・<strong>従動歯車</strong>：タイヤ側についていて、力を受けて「回される」歯車。
+            </p>
+          </div>
+
+          <div class="encyc-box">
+            <h4>2. ギア比の計算式と「増速・減速」のルール</h4>
+            <p class="inline-icon-label" style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">
+              <span class="material-symbols-rounded ms-icon" aria-hidden="true">straighten</span>
+              <span>ギア比 ＝ 従動歯車の歯数 ÷ 駆動歯車の歯数</span>
+            </p>
+            <p style="font-size:0.78rem; color:var(--text-sub); margin-bottom:6px;">
+              ※2段ギア（複合歯車）のときは、<strong>総合ギア比 ＝ 1段目のギア比 × 2段目のギア比</strong> になります。
+            </p>
+            <div class="table-scroll">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th>種類</th>
+                    <th>歯車の大きさ</th>
+                    <th>ギア比</th>
+                    <th>スピード</th>
+                    <th>トルク（回す力）</th>
+                    <th>得意なコース</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>減速</strong></td>
+                    <td>駆動(小) → 従動(大)</td>
+                    <td><strong>1より大きい</strong><br />(例: 2.0倍)</td>
+                    <td>遅くなる ↓</td>
+                    <td><strong>強くなる ↑</strong></td>
+                    <td>急な坂道・重い荷物</td>
+                  </tr>
+                  <tr>
+                    <td><strong>等速</strong></td>
+                    <td>駆動 ＝ 従動</td>
+                    <td><strong>1.0倍</strong></td>
+                    <td>そのまま</td>
+                    <td>そのまま</td>
+                    <td>バランス基準</td>
+                  </tr>
+                  <tr>
+                    <td><strong>増速</strong></td>
+                    <td>駆動(大) → 従動(小)</td>
+                    <td><strong>1より小さい</strong><br />(例: 0.5倍)</td>
+                    <td><strong>速くなる ↑</strong></td>
+                    <td>弱くなる ↓</td>
+                    <td>平地のスピード勝負</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="encyc-box">
+            <h4>3. 回転方向とタイヤの大きさ（てこの原理）</h4>
+            <p style="font-size:0.82rem;">
+              ・<strong>回転方向</strong>：噛み合う歯車どうしは<strong>逆向き</strong>に回転します。2段ギアにすると「逆回転 → さらに逆回転」となり、モーターと同じ向きに戻ります。<br />
+              ・<strong>タイヤ径（てこの原理）</strong>：タイヤが小さいと支点（車軸）から作用点（地面）までの距離が短くなり、地面を蹴る力（推進力）が強くなります。逆に大きいタイヤは1回転で進む距離が長く、スピードが出ます。
+            </p>
+          </div>
         </div>
       </div>
 
-      <!-- タブ2：ミニ図鑑 -->
-      <div id="helpTabEncyclopedia" style="display:none;">
-        <div class="encyc-box">
-          <h4>1. 駆動歯車（くどうはぐるま）と従動歯車（じゅうどうはぐるま）</h4>
-          <p style="font-size:0.82rem;">
-            ・<strong>駆動歯車</strong>：モーター側についていて、力を伝えて相手を「回す」歯車。<br />
-            ・<strong>従動歯車</strong>：タイヤ側についていて、力を受けて「回される」歯車。
-          </p>
-        </div>
-
-        <div class="encyc-box">
-          <h4>2. ギア比の計算式と「増速・減速」のルール</h4>
-          <p style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">
-            📐 ギア比 ＝ 従動歯車の歯数 ÷ 駆動歯車の歯数
-          </p>
-          <p style="font-size:0.78rem; color:var(--text-sub); margin-bottom:6px;">
-            ※2段ギア（複合歯車）のときは、<strong>総合ギア比 ＝ 1段目のギア比 × 2段目のギア比</strong> になります。
-          </p>
-          <table class="compare-table">
-            <thead>
-              <tr>
-                <th>種類</th>
-                <th>歯車の大きさ</th>
-                <th>ギア比</th>
-                <th>スピード</th>
-                <th>トルク（回す力）</th>
-                <th>得意なコース</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>減速</strong></td>
-                <td>駆動(小) → 従動(大)</td>
-                <td><strong>1より大きい</strong><br />(例: 2.0倍)</td>
-                <td>遅くなる ↓</td>
-                <td><strong>強くなる ↑</strong></td>
-                <td>急な坂道・重い荷物</td>
-              </tr>
-              <tr>
-                <td><strong>等速</strong></td>
-                <td>駆動 ＝ 従動</td>
-                <td><strong>1.0倍</strong></td>
-                <td>そのまま</td>
-                <td>そのまま</td>
-                <td>バランス基準</td>
-              </tr>
-              <tr>
-                <td><strong>増速</strong></td>
-                <td>駆動(大) → 従動(小)</td>
-                <td><strong>1より小さい</strong><br />(例: 0.5倍)</td>
-                <td><strong>速くなる ↑</strong></td>
-                <td>弱くなる ↓</td>
-                <td>平地のスピード勝負</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="encyc-box">
-          <h4>3. 回転方向とタイヤの大きさ（てこの原理）</h4>
-          <p style="font-size:0.82rem;">
-            ・<strong>回転方向</strong>：噛み合う歯車どうしは<strong>逆向き</strong>に回転します。2段ギアにすると「逆回転 → さらに逆回転」となり、モーターと同じ向きに戻ります。<br />
-            ・<strong>タイヤ径（てこの原理）</strong>：タイヤが小さいと支点（車軸）から作用点（地面）までの距離が短くなり、地面を蹴る力（推進力）が強くなります。逆に大きいタイヤは1回転で進む距離が長く、スピードが出ます。
-          </p>
-        </div>
-      </div>
-
-      <div class="modal-actions" style="margin-top:12px;">
-        <button type="button" class="btn-primary" data-close-modal="helpModal">わかった！設計を始める</button>
+      <div class="common-modal-footer">
+        <button type="button" class="common-btn-primary" data-close-help>わかった！設計を始める</button>
       </div>
     </div>
   </div>
@@ -1694,8 +1765,13 @@
   <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title" id="resultModalTitle">🏁 テスト走行 結果レポート</h3>
-        <button type="button" class="modal-close" id="btnCloseResult">✕</button>
+        <h3 class="modal-title" id="resultModalTitle">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">flag</span>
+          <span>テスト走行 結果レポート</span>
+        </h3>
+        <button type="button" class="modal-close" id="btnCloseResult" aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
 
       <div class="result-hero">
@@ -1704,11 +1780,12 @@
           <span class="rank-char" id="resRankChar">S</span>
         </div>
         <div>
-          <div id="resNewRecordTag" style="display:none; font-size:0.76rem; font-weight:900; color:#f59e0b; margin-bottom:2px;">
-            🎉 NEW RECORD! 自己ベスト更新！
+          <div id="resNewRecordTag" style="display:none; align-items:center; gap:4px; font-size:0.76rem; font-weight:900; color:#f59e0b; margin-bottom:2px;">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">celebration</span>
+            <span>NEW RECORD! 自己ベスト更新！</span>
           </div>
           <h4 id="resHeadline" style="font-size:1.15rem; font-weight:900; margin-bottom:4px;">ゴール達成！素晴らしいバランスです！</h4>
-          <p id="resSubline" style="font-size:0.82rem; color:var(--text-sub);">Stage 1｜平地スピードコース</p>
+          <p id="resSubline" style="font-size:0.82rem; color:var(--text-sub);">Step 1｜平地スピードコース</p>
         </div>
       </div>
 
@@ -1736,14 +1813,26 @@
 
       <!-- 動的解説カード -->
       <div class="analysis-card">
-        <h4>🔍 エンジニア分析レポート（なぜこの結果になった？）</h4>
+        <h4>
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">analytics</span>
+          <span>エンジニア分析レポート（なぜこの結果になった？）</span>
+        </h4>
         <div id="resAnalysisText">解説テキスト</div>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn-secondary" id="btnResultToDesign">🔧 設計画面で調整する</button>
-        <button type="button" class="btn-secondary" id="btnResultRetry">🔄 同じ設定でもう一度</button>
-        <button type="button" class="btn-primary" id="btnResultNextCourse" style="display:none;">➡️ 次のコースへ</button>
+        <button type="button" class="btn-secondary" id="btnResultToDesign">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">build</span>
+          <span>設計画面で調整する</span>
+        </button>
+        <button type="button" class="btn-secondary" id="btnResultRetry">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">refresh</span>
+          <span>同じ設定でもう一度</span>
+        </button>
+        <button type="button" class="btn-primary" id="btnResultNextCourse" style="display:none;">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">arrow_forward</span>
+          <span>次のコースへ</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1754,16 +1843,24 @@
   <div class="modal-backdrop" id="recordsModal" role="dialog" aria-modal="true" aria-labelledby="recordsModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title" id="recordsModalTitle">📊 自己ベスト＆挑戦履歴</h3>
-        <button type="button" class="modal-close" data-close-modal="recordsModal">✕</button>
+        <h3 class="modal-title" id="recordsModalTitle">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">bar_chart</span>
+          <span>自己ベスト＆挑戦履歴</span>
+        </h3>
+        <button type="button" class="modal-close" data-close-modal="recordsModal" aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
 
-      <h4 style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">🏆 コース別 自己ベスト一覧</h4>
-      <div style="overflow-x:auto; margin-bottom:14px;">
+      <h4 class="inline-icon-label" style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">emoji_events</span>
+        <span>コース別 自己ベスト一覧</span>
+      </h4>
+      <div class="table-scroll" style="margin-bottom:14px;">
         <table class="compare-table" id="bestRecordsTable">
           <thead>
             <tr>
-              <th>ステージ・コース</th>
+              <th>ステップ・コース</th>
               <th>最高ランク</th>
               <th>最速タイム</th>
               <th>ベスト時の設計レシピ</th>
@@ -1773,11 +1870,17 @@
         </table>
       </div>
 
-      <h4 style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">🕒 最近の挑戦履歴（最新15件）</h4>
+      <h4 class="inline-icon-label" style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">
+        <span class="material-symbols-rounded ms-icon" aria-hidden="true">history</span>
+        <span>最近の挑戦履歴（最新15件）</span>
+      </h4>
       <div class="history-list" id="historyList"></div>
 
       <div class="modal-actions" style="margin-top:14px; justify-content:space-between;">
-        <button type="button" class="btn-danger" id="btnAskReset">🗑️ 記録をすべてリセット</button>
+        <button type="button" class="btn-danger" id="btnAskReset">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">delete</span>
+          <span>記録をすべてリセット</span>
+        </button>
         <button type="button" class="btn-primary" data-close-modal="recordsModal">閉じる</button>
       </div>
     </div>
@@ -1789,8 +1892,13 @@
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
     <div class="modal-card" style="max-width:440px;">
       <div class="modal-header">
-        <h3 class="modal-title" id="confirmModalTitle">⚠️ 記録リセットの確認</h3>
-        <button type="button" class="modal-close" data-close-modal="confirmModal">✕</button>
+        <h3 class="modal-title" id="confirmModalTitle">
+          <span class="material-symbols-rounded ms-icon" aria-hidden="true">warning</span>
+          <span>記録リセットの確認</span>
+        </h3>
+        <button type="button" class="modal-close" data-close-modal="confirmModal" aria-label="閉じる">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
       <p style="font-size:0.88rem; line-height:1.6; margin-bottom:16px;">
         保存されているすべての自己ベスト・挑戦履歴を消去し、次の生徒用に初回ガイド表示も初期状態に戻します。よろしいですか？
@@ -1810,7 +1918,7 @@
       "use strict";
 
       /* ======================================================================
-         1. 定数＆ステージ・コース定義
+         1. 定数＆ステップ・コース定義
          ====================================================================== */
       const TOOTH_CHOICES = [10, 20, 30, 40];
       const MOTOR_BASE_RPM = 600;       // モーター基準回転数（rpm）
@@ -1820,11 +1928,11 @@
       const GRAVITY = 9.8;              // 重力加速度（m/s^2）
       const STORAGE_KEY = "tech_gear_sim_v1";
 
-      // ステージ＆コースマスターデータ
-      const STAGES = {
+      // ステップ＆コースマスターデータ
+      const STEPS = {
         1: {
           id: 1,
-          name: "Stage 1【導入】基本の1段ギア",
+          name: "Step 1【導入】基本の1段ギア",
           courses: [
             {
               id: "s1_flat",
@@ -1858,7 +1966,7 @@
         },
         2: {
           id: 2,
-          name: "Stage 2【展開】2段ギア（複合歯車）",
+          name: "Step 2【展開】2段ギア（複合歯車）",
           courses: [
             {
               id: "s2_flat",
@@ -1924,7 +2032,7 @@
         },
         3: {
           id: 3,
-          name: "Stage 3【発展】タイヤ径×2段ギア",
+          name: "Step 3【発展】タイヤ径×2段ギア",
           courses: [
             {
               id: "s3_flat",
@@ -1994,16 +2102,15 @@
          2. アプリケーション状態＆永続化（localStorage）
          ====================================================================== */
       const defaultSaveData = {
-        theme: "auto",
         introSeen: false,
         bestRecords: {}, // { [courseId]: { rank, time, recipe } }
-        history: []      // [{ date, stage, courseName, rank, timeText, recipe }]
+        history: []      // [{ date, step, courseName, rank, timeText, recipe }]
       };
 
       let saveData = loadSaveData();
 
       const state = {
-        stage: 1,
+        step: 1,
         courseId: "s1_flat",
         drive1: 20,
         driven1: 20,
@@ -2015,6 +2122,13 @@
         soundEnabled: true,
         race: null // 走行中シミュレーション状態
       };
+
+      function isDarkMode() {
+        if (window.TechPortalCommon && typeof window.TechPortalCommon.isDark === "function") {
+          return window.TechPortalCommon.isDark();
+        }
+        return document.documentElement.classList.contains("dark");
+      }
 
       function loadSaveData() {
         try {
@@ -2039,7 +2153,7 @@
          3. 効果音（Web Audio API 外部ファイル不要の簡易シンセ）
          ====================================================================== */
       let audioCtx = null;
-      function playTone(freq, type, duration, vol = 0.08, delay = 0) {
+      function emitTone(freq, type, duration, vol = 0.08, delay = 0) {
         if (!state.soundEnabled) return;
         try {
           if (!audioCtx) {
@@ -2064,34 +2178,34 @@
         }
       }
 
-      function sfxClick() { playTone(520, "sine", 0.06, 0.05); }
+      function sfxClick() { emitTone(520, "sine", 0.06, 0.05); }
       function sfxStart() {
-        playTone(440, "triangle", 0.1, 0.07, 0);
-        playTone(554, "triangle", 0.1, 0.07, 0.08);
-        playTone(659, "triangle", 0.18, 0.08, 0.16);
+        emitTone(440, "triangle", 0.1, 0.07, 0);
+        emitTone(554, "triangle", 0.1, 0.07, 0.08);
+        emitTone(659, "triangle", 0.18, 0.08, 0.16);
       }
       function sfxGoal(isS) {
         const notes = isS ? [523, 659, 784, 1046] : [440, 554, 659];
-        notes.forEach((n, idx) => playTone(n, "triangle", 0.22, 0.08, idx * 0.09));
+        notes.forEach((n, idx) => emitTone(n, "triangle", 0.22, 0.08, idx * 0.09));
       }
       function sfxFail() {
-        playTone(240, "sawtooth", 0.22, 0.07, 0);
-        playTone(170, "sawtooth", 0.35, 0.07, 0.18);
+        emitTone(240, "sawtooth", 0.22, 0.07, 0);
+        emitTone(170, "sawtooth", 0.35, 0.07, 0.18);
       }
 
       /* ======================================================================
          4. 力学・歯車計算ヘルパー
          ====================================================================== */
       function getCurrentCourse() {
-        const stageObj = STAGES[state.stage];
-        return stageObj.courses.find(c => c.id === state.courseId) || stageObj.courses[0];
+        const stepObj = STEPS[state.step];
+        return stepObj.courses.find(c => c.id === state.courseId) || stepObj.courses[0];
       }
 
       function getDrivetrainMetrics() {
         const ratio1 = state.driven1 / state.drive1;
-        const ratio2 = state.stage === 1 ? 1.0 : (state.driven2 / state.drive2);
+        const ratio2 = state.step === 1 ? 1.0 : (state.driven2 / state.drive2);
         const totalRatio = ratio1 * ratio2;
-        const tire = state.stage === 3 ? state.tireMult : 1.0;
+        const tire = state.step === 3 ? state.tireMult : 1.0;
 
         const wheelRpm = MOTOR_BASE_RPM / totalRatio;
         const torqueMult = totalRatio;
@@ -2104,7 +2218,7 @@
         const stallForce = BASE_STALL_FORCE * totalForceMult;
 
         // 回転方向：1段ギアは1回噛み合うので逆回転(-1)、2段ギアは2回噛み合うので同回転(+1)
-        const dirSign = state.stage === 1 ? -1 : 1;
+        const dirSign = state.step === 1 ? -1 : 1;
 
         return {
           ratio1,
@@ -2123,9 +2237,9 @@
 
       function formatRecipeText() {
         const m = getDrivetrainMetrics();
-        if (state.stage === 1) {
+        if (state.step === 1) {
           return `駆動 ${state.drive1}歯 → 従動 ${state.driven1}歯（ギア比 ${m.totalRatio.toFixed(2)}倍）`;
-        } else if (state.stage === 2) {
+        } else if (state.step === 2) {
           return `1段目 ${state.drive1}→${state.driven1}歯 / 2段目 ${state.drive2}→${state.driven2}歯（総合ギア比 ${m.totalRatio.toFixed(2)}倍）`;
         } else {
           const tireName = m.tire < 1 ? "小径0.7x" : (m.tire > 1 ? "大径1.4x" : "標準1.0x");
@@ -2162,13 +2276,13 @@
       }
 
       function renderCourseList() {
-        const stageObj = STAGES[state.stage];
+        const stepObj = STEPS[state.step];
         const listEl = document.getElementById("courseList");
         document.getElementById("courseCountLabel").textContent =
-          state.stage === 1 ? "基本2コース" : "全4コース開放";
+          state.step === 1 ? "基本2コース" : "全4コース開放";
 
         listEl.innerHTML = "";
-        stageObj.courses.forEach(course => {
+        stepObj.courses.forEach(course => {
           const best = saveData.bestRecords[course.id];
           const maxSlope = Math.max(...course.segments.map(s => s.slopeDeg));
           const card = document.createElement("button");
@@ -2187,9 +2301,9 @@
               ${rankHtml}
             </div>
             <div class="course-specs">
-              <span class="spec-tag">📏 ${course.distance}m</span>
-              <span class="spec-tag">📐 最大斜度 ${maxSlope}°</span>
-              ${course.cargoMass > 0 ? `<span class="spec-tag">📦 荷物 ${course.cargoMass}kg</span>` : ""}
+              <span class="spec-tag"><span class="material-symbols-rounded ms-icon" aria-hidden="true">straighten</span>${course.distance}m</span>
+              <span class="spec-tag"><span class="material-symbols-rounded ms-icon" aria-hidden="true">trending_up</span>最大斜度 ${maxSlope}°</span>
+              ${course.cargoMass > 0 ? `<span class="spec-tag"><span class="material-symbols-rounded ms-icon" aria-hidden="true">inventory_2</span>荷物 ${course.cargoMass}kg</span>` : ""}
             </div>
             <div class="course-target">
               <span>S基準：${course.sRankTime.toFixed(1)}秒以内</span>
@@ -2207,23 +2321,23 @@
       }
 
       function updateDesignUI() {
-        // ステージタブ状態
-        document.querySelectorAll(".stage-tab").forEach(tab => {
-          tab.classList.toggle("active", Number(tab.dataset.stage) === state.stage);
+        // ステップタブ状態
+        document.querySelectorAll(".step-tab").forEach(tab => {
+          tab.classList.toggle("active", Number(tab.dataset.step) === state.step);
         });
 
-        // ステージ別セクション表示切り替え
-        const isStage2Plus = state.stage >= 2;
-        const isStage3 = state.stage === 3;
-        document.getElementById("stage2GearSection").style.display = isStage2Plus ? "block" : "none";
-        document.getElementById("stage3TireSection").style.display = isStage3 ? "block" : "none";
-        document.getElementById("mathStage3Cell1").style.display = isStage3 ? "block" : "none";
-        document.getElementById("mathStage3Cell2").style.display = isStage3 ? "block" : "none";
+        // ステップ別セクション表示切り替え
+        const isStep2Plus = state.step >= 2;
+        const isStep3 = state.step === 3;
+        document.getElementById("step2GearSection").style.display = isStep2Plus ? "block" : "none";
+        document.getElementById("step3TireSection").style.display = isStep3 ? "block" : "none";
+        document.getElementById("mathStep3Cell1").style.display = isStep3 ? "block" : "none";
+        document.getElementById("mathStep3Cell2").style.display = isStep3 ? "block" : "none";
 
-        document.getElementById("stage1GroupTitle").textContent =
-          isStage2Plus ? "1段目ギア機構（モーター軸 → 中間軸）" : "歯車機構（モーター軸 → タイヤ軸）";
+        document.getElementById("step1GroupTitle").textContent =
+          isStep2Plus ? "1段目ギア機構（モーター軸 → 中間軸）" : "歯車機構（モーター軸 → タイヤ軸）";
         document.getElementById("labelDriven1").textContent =
-          isStage2Plus ? "従動歯車1（中間軸）" : "従動歯車（タイヤ側）";
+          isStep2Plus ? "従動歯車1（中間軸）" : "従動歯車（タイヤ側）";
 
         // 歯車ボタンのアクティブ更新
         document.querySelectorAll(".tooth-options").forEach(container => {
@@ -2251,10 +2365,10 @@
         // 数理・直感ゲージ更新
         const m = getDrivetrainMetrics();
         document.getElementById("ratio1Badge").textContent = `1段目ギア比：${m.ratio1.toFixed(2)}倍`;
-        if (isStage2Plus) {
+        if (isStep2Plus) {
           document.getElementById("ratio2Badge").textContent = `2段目ギア比：${m.ratio2.toFixed(2)}倍`;
         }
-        if (isStage3) {
+        if (isStep3) {
           const tLabel = m.tire < 1 ? "小径（0.7倍）" : (m.tire > 1 ? "大径（1.4倍）" : "標準（1.0倍）");
           document.getElementById("tireMultBadge").textContent = tLabel;
         }
@@ -2273,7 +2387,7 @@
 
         // 数式表示
         const modeTag = m.totalRatio > 1.001 ? "減速：力↑・速さ↓" : (m.totalRatio < 0.999 ? "増速：速さ↑・力↓" : "等速");
-        if (state.stage === 1) {
+        if (state.step === 1) {
           document.getElementById("formulaDisplay").innerHTML =
             `ギア比 ＝ 従動 ${state.driven1}歯 ÷ 駆動 ${state.drive1}歯 ＝ <strong>${m.totalRatio.toFixed(2)}倍</strong>（${modeTag}）`;
         } else {
@@ -2285,7 +2399,7 @@
         document.getElementById("mathMultipliers").textContent =
           `力 ${m.torqueMult.toFixed(2)}倍 ／ 速さ ${m.speedMult.toFixed(2)}倍`;
 
-        if (isStage3) {
+        if (isStep3) {
           document.getElementById("mathTotalForce").textContent = `${m.totalForceMult.toFixed(2)} 倍（タイヤ径補正込み）`;
           const kmh = (m.maxNoLoadSpeed * 3.6).toFixed(1);
           document.getElementById("mathTopSpeed").textContent = `${m.maxNoLoadSpeed.toFixed(1)} m/s（${kmh} km/h）`;
@@ -2481,11 +2595,7 @@
         ctx.save();
         ctx.scale(dpr, dpr);
 
-        const isDark =
-          document.documentElement.getAttribute("data-theme") === "dark" ||
-          (document.documentElement.getAttribute("data-theme") === "auto" &&
-            window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        const isDark = isDarkMode();
 
         const bgCol = isDark ? "#131c2e" : "#f8fafc";
         const gridCol = isDark ? "#1e293b" : "#e2e8f0";
@@ -2522,7 +2632,7 @@
         // 噛み合い歯車1の回転角（逆向き & 歯数比）
         const shaft1Angle = -motorAngle * (state.drive1 / state.driven1);
         // 2段目（複合歯車：駆動2は従動1と同軸一体回転）
-        const wheelAngle = state.stage === 1
+        const wheelAngle = state.step === 1
           ? shaft1Angle
           : -shaft1Angle * (state.drive2 / state.driven2);
 
@@ -2531,7 +2641,7 @@
         const rDrive1 = (state.drive1 * mod) / 2;
         const rDriven1 = (state.driven1 * mod) / 2;
 
-        if (state.stage === 1) {
+        if (state.step === 1) {
           const cx1 = width * 0.22;
           const cy1 = height * 0.46;
           const cx2 = cx1 + rDrive1 + rDriven1 + 1.5;
@@ -2616,7 +2726,7 @@
           }
         }
 
-        // タイヤ半径（Stage 3のタイヤ径を反映）
+        // タイヤ半径（Step 3のタイヤ径を反映）
         const wheelR = 20 * m.tire;
         const wheelY = groundY - wheelR;
         const frontWheelX = carCenterX + 34;
@@ -2665,7 +2775,7 @@
         ctx.font = "bold 11px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(`タイヤ軸：${Math.round(m.wheelRpm)} rpm`, carCenterX, 32);
-        if (state.stage === 3) {
+        if (state.step === 3) {
           ctx.fillStyle = drivenCol;
           ctx.fillText(`タイヤ倍率：${m.tire.toFixed(1)}x`, carCenterX, 48);
         }
@@ -2727,7 +2837,7 @@
 
         document.body.classList.add("mode-race");
         document.getElementById("hudTimeLimit").textContent = `制限：${course.timeLimit.toFixed(1)} s`;
-        document.getElementById("btnSimSpeed").textContent = "⏩ 速度：1x 標準";
+        document.getElementById("simSpeedLabel").textContent = "速度：1x 標準";
         document.getElementById("btnSimSpeed").classList.remove("speed-active");
         sfxStart();
       }
@@ -3139,7 +3249,7 @@
           ctx.fillStyle = "#fbbf24";
           ctx.font = "900 24px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("🏁 GOAL!! 計測完了", width / 2, height / 2 + 8);
+          ctx.fillText("GOAL!! 計測完了", width / 2, height / 2 + 8);
         } else if (r.status === "stall" || r.status === "timeout") {
           ctx.fillStyle = "rgba(69, 10, 10, 0.88)";
           ctx.beginPath();
@@ -3151,14 +3261,14 @@
           ctx.fillStyle = "#fca5a5";
           ctx.font = "900 22px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText(r.status === "stall" ? "💥 モーター過熱・失速！" : "⏱️ TIME OVER!", width / 2, height / 2 + 8);
+          ctx.fillText(r.status === "stall" ? "モーター過熱・失速！" : "TIME OVER!", width / 2, height / 2 + 8);
         }
 
         ctx.restore();
       }
 
       function renderRaceGearCutaway(ctx, r) {
-        const boxW = state.stage === 1 ? 185 : 230;
+        const boxW = state.step === 1 ? 185 : 230;
         const boxH = 112;
         const bx = 14;
         const by = 14;
@@ -3175,12 +3285,12 @@
         ctx.fillStyle = "#7dd3fc";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(`🔍 ギア・スケルトン（ギア比 ${r.metrics.totalRatio.toFixed(2)}倍）`, bx + 10, by + 16);
+        ctx.fillText(`ギア・スケルトン（ギア比 ${r.metrics.totalRatio.toFixed(2)}倍）`, bx + 10, by + 16);
 
-        const mod = state.stage === 1 ? 1.15 : 0.95;
+        const mod = state.step === 1 ? 1.15 : 0.95;
         const shaft1Angle = -r.motorAngle * (state.drive1 / state.driven1);
 
-        if (state.stage === 1) {
+        if (state.step === 1) {
           const r1 = (state.drive1 * mod) / 2;
           const r2 = (state.driven1 * mod) / 2;
           const cx1 = bx + 56;
@@ -3227,9 +3337,9 @@
         if (race.status === "stall") {
           let advice = `${race.failReason} `;
           advice += `現在の${kw("ギア比")}（${m.totalRatio.toFixed(2)}倍）では、坂や荷物に立ち向かう${kw("トルク（力）")}が不足しています。`;
-          if (state.stage === 1) {
+          if (state.step === 1) {
             advice += `${kw("駆動歯車")}を小さく（例：10歯）、${kw("従動歯車")}を大きく（例：30〜40歯）して${kw("減速")}させるとトルクが大幅にアップします！`;
-          } else if (state.stage === 2) {
+          } else if (state.step === 2) {
             advice += `1段目と2段目の両方で「小→大」の組み合わせを作り、${kw("複合歯車")}の掛け算でさらに強い減速比を作ってみましょう！`;
           } else {
             advice += `${kw("複合歯車")}の減速に加えて、タイヤを「小径（0.7倍）」にすると${kw("てこの原理")}で地面を蹴る力がさらに強くなります！`;
@@ -3249,12 +3359,12 @@
           let praise = `見事なセッティングでSランク達成！`;
           if (c.hintType.startsWith("flat")) {
             praise += `${kw("駆動歯車")}を大きく、${kw("従動歯車")}を小さくした${kw("増速")}設計により、モーターの回転数を効率よくスピードに変換できました。`;
-            if (state.stage === 3) {
+            if (state.step === 3) {
               praise += `さらに大径タイヤの長い円周を活かして最高速を伸ばした完璧な設計です！`;
             }
           } else if (c.hintType.startsWith("hill") || c.hintType.startsWith("steep") || c.hintType.startsWith("cargo")) {
             praise += `${kw("ギア比")}（${m.totalRatio.toFixed(2)}倍）の${kw("減速")}によって十分な${kw("トルク（力）")}を生み出し、モーター負荷を100%未満に抑えながら力強く登りきりました！`;
-            if (state.stage >= 2) {
+            if (state.step >= 2) {
               praise += `${kw("複合歯車")}の掛け算と、1段目で逆になった${kw("回転方向")}が2段目で元に戻る仕組みもバッチリ機能しています。`;
             }
           } else {
@@ -3269,7 +3379,7 @@
           } else if (race.maxLoad < 55) {
             tip += `最大モーター負荷が ${Math.round(race.maxLoad)}% とまだ余力があります！少しだけ${kw("ギア比")}を小さく（増速寄りに）すると、坂を登る力を保ったままスピードアップできますよ。`;
           } else {
-            tip += `坂道で少し減速が大きかったようです。${kw("ギア比")}や${state.stage === 3 ? kw("てこの原理") + "（タイヤサイズ）" : kw("複合歯車")}を1段階調整してSランクを狙おう！`;
+            tip += `坂道で少し減速が大きかったようです。${kw("ギア比")}や${state.step === 3 ? kw("てこの原理") + "（タイヤサイズ）" : kw("複合歯車")}を1段階調整してSランクを狙おう！`;
           }
           return tip;
         }
@@ -3313,7 +3423,7 @@
         const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
         saveData.history.unshift({
           date: dateStr,
-          stage: STAGES[state.stage].name.split("】")[0] + "】",
+          step: STEPS[state.step].name.split("】")[0] + "】",
           courseName: race.course.name,
           rank,
           timeText: isGoal ? `${race.time.toFixed(2)}秒` : `リタイア(${race.dist.toFixed(0)}m)`,
@@ -3328,13 +3438,13 @@
         badge.className = `rank-badge-lg rank-bg-${rank}`;
         document.getElementById("resRankChar").textContent = rank;
 
-        document.getElementById("resNewRecordTag").style.display = isNewRecord ? "block" : "none";
+        document.getElementById("resNewRecordTag").style.display = isNewRecord ? "inline-flex" : "none";
         document.getElementById("resHeadline").textContent =
           rank === "S" ? "完璧なエンジニアリング！Sランク達成！" :
           isGoal ? `ゴール達成！ランク ${rank} を獲得！` :
           "リタイア（ランク E）— 原因を分析して再挑戦しよう！";
 
-        document.getElementById("resSubline").textContent = `${STAGES[state.stage].name}｜${race.course.name}`;
+        document.getElementById("resSubline").textContent = `${STEPS[state.step].name}｜${race.course.name}`;
 
         document.getElementById("resTimeCell").innerHTML = isGoal
           ? `<strong>${race.time.toFixed(2)} 秒</strong>（Sランク基準：${race.course.sRankTime.toFixed(2)} 秒以内）`
@@ -3347,12 +3457,12 @@
         document.getElementById("resAnalysisText").innerHTML = generateAnalysisReport(race, rank);
 
         // 「次のコースへ」ボタン表示判定
-        const stageCourses = STAGES[state.stage].courses;
-        const idx = stageCourses.findIndex(c => c.id === race.course.id);
+        const stepCourses = STEPS[state.step].courses;
+        const idx = stepCourses.findIndex(c => c.id === race.course.id);
         const nextBtn = document.getElementById("btnResultNextCourse");
-        if (isGoal && idx >= 0 && idx < stageCourses.length - 1) {
-          nextBtn.style.display = "inline-block";
-          nextBtn.dataset.nextCourseId = stageCourses[idx + 1].id;
+        if (isGoal && idx >= 0 && idx < stepCourses.length - 1) {
+          nextBtn.style.display = "inline-flex";
+          nextBtn.dataset.nextCourseId = stepCourses[idx + 1].id;
         } else {
           nextBtn.style.display = "none";
         }
@@ -3374,7 +3484,7 @@
       function renderRecordsModal() {
         const tbody = document.getElementById("bestRecordsBody");
         tbody.innerHTML = "";
-        Object.values(STAGES).forEach(st => {
+        Object.values(STEPS).forEach(st => {
           st.courses.forEach(c => {
             const rec = saveData.bestRecords[c.id];
             const tr = document.createElement("tr");
@@ -3395,7 +3505,7 @@
           hList.innerHTML = saveData.history.map(item => `
             <div class="history-item">
               <div>
-                <strong>${item.stage} ${item.courseName}</strong>
+                <strong>${item.step || ""} ${item.courseName}</strong>
                 <div style="color:var(--text-muted); font-size:0.72rem;">${item.recipe}</div>
               </div>
               <div style="text-align:right; flex-shrink:0;">
@@ -3407,48 +3517,43 @@
         }
       }
 
-      function applyTheme(themeVal) {
-        saveData.theme = themeVal;
-        document.documentElement.setAttribute("data-theme", themeVal);
-        document.querySelectorAll(".theme-btn").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.themeVal === themeVal);
-        });
-        persistSaveData();
-      }
-
       /* ======================================================================
          11. イベントリスナー登録＆メインループ起動
          ====================================================================== */
       function bindEvents() {
-        // テーマ切替
-        document.querySelectorAll(".theme-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            sfxClick();
-            applyTheme(btn.dataset.themeVal);
-          });
+        // 共通テーマ切替時のCanvas再描画同期
+        document.addEventListener("techportal:themechange", () => {
+          if (state.race) {
+            renderRaceFrame();
+          } else {
+            renderPreviewFrame(0);
+          }
         });
 
         // 効果音トグル
-        document.getElementById("btnSoundToggle").addEventListener("click", (e) => {
+        document.getElementById("btnSoundToggle").addEventListener("click", () => {
           state.soundEnabled = !state.soundEnabled;
-          e.currentTarget.textContent = state.soundEnabled ? "🔊 音ON" : "🔇 音OFF";
+          const iconEl = document.getElementById("soundToggleIcon");
+          const labelEl = document.getElementById("soundToggleLabel");
+          if (iconEl) iconEl.textContent = state.soundEnabled ? "volume_up" : "volume_off";
+          if (labelEl) labelEl.textContent = state.soundEnabled ? "音ON" : "音OFF";
           if (state.soundEnabled) sfxClick();
         });
 
-        // ステージタブ切替
-        document.querySelectorAll(".stage-tab").forEach(tab => {
+        // ステップタブ切替
+        document.querySelectorAll(".step-tab").forEach(tab => {
           tab.addEventListener("click", () => {
-            const nextStage = Number(tab.dataset.stage);
-            if (state.stage !== nextStage) {
-              state.stage = nextStage;
-              state.courseId = STAGES[nextStage].courses[0].id;
+            const nextStep = Number(tab.dataset.step);
+            if (state.step !== nextStep) {
+              state.step = nextStep;
+              state.courseId = STEPS[nextStep].courses[0].id;
               sfxClick();
               updateDesignUI();
             }
           });
         });
 
-        // タイヤ選択（Stage 3）
+        // タイヤ選択（Step 3）
         document.querySelectorAll("#tireOptions .tire-btn").forEach(btn => {
           btn.addEventListener("click", () => {
             state.tireMult = Number(btn.dataset.tire);
@@ -3458,9 +3563,12 @@
         });
 
         // プレビュー回転一時停止/再開
-        document.getElementById("btnTogglePreviewSpin").addEventListener("click", (e) => {
+        document.getElementById("btnTogglePreviewSpin").addEventListener("click", () => {
           state.previewSpinning = !state.previewSpinning;
-          e.currentTarget.textContent = state.previewSpinning ? "⏸ 回転一時停止" : "▶ 回転再開";
+          const iconEl = document.getElementById("previewSpinIcon");
+          const labelEl = document.getElementById("previewSpinLabel");
+          if (iconEl) iconEl.textContent = state.previewSpinning ? "pause" : "rotate_right";
+          if (labelEl) labelEl.textContent = state.previewSpinning ? "回転一時停止" : "回転再開";
           sfxClick();
         });
 
@@ -3471,8 +3579,10 @@
         document.getElementById("btnSimSpeed").addEventListener("click", (e) => {
           if (!state.race) return;
           state.race.simSpeedMult = state.race.simSpeedMult === 1 ? 2 : 1;
-          e.currentTarget.textContent =
-            state.race.simSpeedMult === 2 ? "⏩ 速度：2x 倍速" : "⏩ 速度：1x 標準";
+          const labelEl = document.getElementById("simSpeedLabel");
+          if (labelEl) {
+            labelEl.textContent = state.race.simSpeedMult === 2 ? "速度：2x 倍速" : "速度：1x 標準";
+          }
           e.currentTarget.classList.toggle("speed-active", state.race.simSpeedMult === 2);
           sfxClick();
         });
@@ -3482,12 +3592,7 @@
           exitRaceToDesign();
         });
 
-        // ヘルプモーダル
-        document.getElementById("btnOpenHelp").addEventListener("click", () => {
-          sfxClick();
-          openModal("helpModal");
-        });
-
+        // 共通ヘルプモーダル内のタブ切替
         document.querySelectorAll(".help-tab-btn").forEach(btn => {
           btn.addEventListener("click", () => {
             sfxClick();
@@ -3522,7 +3627,9 @@
           closeModal("recordsModal");
           sfxClick();
           // 次の生徒向けに初回ガイドを再表示
-          openModal("helpModal");
+          if (window.TechPortalCommon) {
+            window.TechPortalCommon.openHelpModal("commonHelpModal");
+          }
         });
 
         // 結果モーダル操作
@@ -3548,12 +3655,7 @@
         // 汎用モーダル閉じるボタン＆背景クリック
         document.querySelectorAll("[data-close-modal]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const targetId = btn.dataset.closeModal;
-            closeModal(targetId);
-            if (targetId === "helpModal" && !saveData.introSeen) {
-              saveData.introSeen = true;
-              persistSaveData();
-            }
+            closeModal(btn.dataset.closeModal);
           });
         });
 
@@ -3561,10 +3663,6 @@
           backdrop.addEventListener("click", (e) => {
             if (e.target === backdrop) {
               backdrop.classList.remove("open");
-              if (backdrop.id === "helpModal" && !saveData.introSeen) {
-                saveData.introSeen = true;
-                persistSaveData();
-              }
             }
           });
         });
@@ -3588,14 +3686,22 @@
       }
 
       window.addEventListener("DOMContentLoaded", () => {
-        applyTheme(saveData.theme || "auto");
         initToothButtons();
         bindEvents();
         updateDesignUI();
 
-        // 初回アクセス時は導入ポップアップを自動表示
-        if (!saveData.introSeen) {
-          openModal("helpModal");
+        if (window.TechPortalCommon) {
+          window.TechPortalCommon.onHelpClose(() => {
+            if (!saveData.introSeen) {
+              saveData.introSeen = true;
+              persistSaveData();
+            }
+          });
+
+          // 初回アクセス時は導入ポップアップを自動表示
+          if (!saveData.introSeen) {
+            window.TechPortalCommon.openHelpModal("commonHelpModal");
+          }
         }
 
         requestAnimationFrame(mainLoop);
