@@ -1,0 +1,4206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>トラス＆ブリッジ工房 〜構造の工夫シミュレーター〜</title>
+<style>
+  /* =========================================================
+     1. カラーテーマ定義（ライト：方眼紙設計図 / ダーク：ブループリント）
+     ========================================================= */
+  :root {
+    --bg-app: #f0f4f8;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #f8fafc;
+    --bg-elevated: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border-color: #cbd5e1;
+    --border-strong: #94a3b8;
+    --accent-primary: #0284c7;
+    --accent-primary-hover: #0369a1;
+    --accent-primary-soft: #e0f2fe;
+    --accent-green: #16a34a;
+    --accent-green-hover: #15803d;
+    --accent-green-soft: #dcfce7;
+    --accent-amber: #d97706;
+    --accent-amber-soft: #fef3c7;
+    --accent-red: #dc2626;
+    --accent-red-hover: #b91c1c;
+    --accent-red-soft: #fee2e2;
+    --accent-purple: #7c3aed;
+    --accent-purple-soft: #ede9fe;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg-app: #0b1120;
+      --bg-surface: #131c31;
+      --bg-surface-alt: #18233c;
+      --bg-elevated: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #293548;
+      --border-strong: #3e4c63;
+      --accent-primary: #38bdf8;
+      --accent-primary-hover: #7dd3fc;
+      --accent-primary-soft: rgba(56, 189, 248, 0.16);
+      --accent-green: #22c55e;
+      --accent-green-hover: #4ade80;
+      --accent-green-soft: rgba(34, 197, 94, 0.16);
+      --accent-amber: #fbbf24;
+      --accent-amber-soft: rgba(251, 191, 36, 0.16);
+      --accent-red: #f87171;
+      --accent-red-hover: #fca5a5;
+      --accent-red-soft: rgba(248, 113, 113, 0.16);
+      --accent-purple: #a78bfa;
+      --accent-purple-soft: rgba(167, 139, 250, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-surface: #131c31;
+    --bg-surface-alt: #18233c;
+    --bg-elevated: #1e293b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #293548;
+    --border-strong: #3e4c63;
+    --accent-primary: #38bdf8;
+    --accent-primary-hover: #7dd3fc;
+    --accent-primary-soft: rgba(56, 189, 248, 0.16);
+    --accent-green: #22c55e;
+    --accent-green-hover: #4ade80;
+    --accent-green-soft: rgba(34, 197, 94, 0.16);
+    --accent-amber: #fbbf24;
+    --accent-amber-soft: rgba(251, 191, 36, 0.16);
+    --accent-red: #f87171;
+    --accent-red-hover: #fca5a5;
+    --accent-red-soft: rgba(248, 113, 113, 0.16);
+    --accent-purple: #a78bfa;
+    --accent-purple-soft: rgba(167, 139, 250, 0.16);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.6);
+  }
+
+  /* =========================================================
+     2. ベースレイアウト
+     ========================================================= */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .app-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 6px;
+  }
+
+  /* =========================================================
+     3. ヘッダーバー（タイトル・モード・ステージ・システム設定）
+     ========================================================= */
+  .top-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-top-row {
+    display: contents;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* モード切替スイッチ */
+  .mode-switcher {
+    display: inline-flex;
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .mode-btn.active[data-mode="beginner"] {
+    background: var(--accent-green);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+  }
+
+  .mode-btn.active[data-mode="challenge"] {
+    background: #ea580c;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
+  }
+
+  /* ステージタブ */
+  .stage-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .stage-tab {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface-alt);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .stage-tab:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .stage-tab.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #ffffff;
+  }
+
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .stage-tab:not(.active) .rank-pill {
+    background: var(--border-color);
+    color: var(--text-primary);
+  }
+
+  .rank-pill.rank-S { background: #eab308 !important; color: #0f172a !important; }
+  .rank-pill.rank-A { background: #22c55e !important; color: #ffffff !important; }
+  .rank-pill.rank-B { background: #3b82f6 !important; color: #ffffff !important; }
+  .rank-pill.rank-C { background: #f97316 !important; color: #ffffff !important; }
+
+  /* 右側システムボタン */
+  .sys-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface-alt);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary-soft);
+  }
+
+  .icon-btn.help-btn {
+    background: var(--accent-primary-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+
+  /* =========================================================
+     4. ツール＆ステータスバー（設計モード / テストモード切替）
+     ========================================================= */
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .action-bar.testing-mode {
+    border-color: var(--accent-amber);
+    background: linear-gradient(90deg, var(--bg-surface) 0%, var(--accent-amber-soft) 100%);
+  }
+
+  .tool-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 2px solid var(--border-color);
+    background: var(--bg-surface-alt);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .tool-btn:hover:not(:disabled) {
+    border-color: var(--accent-primary);
+  }
+
+  .tool-btn.active {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.18);
+  }
+
+  .tool-btn.active[data-tool="road"] {
+    border-color: #0ea5e9;
+    background: rgba(14, 165, 233, 0.16);
+    color: #0284c7;
+  }
+  :root[data-theme="dark"] .tool-btn.active[data-tool="road"] {
+    color: #38bdf8;
+  }
+
+  .tool-btn.active[data-tool="wood"] {
+    border-color: #d97706;
+    background: rgba(217, 119, 6, 0.16);
+    color: #b45309;
+  }
+  :root[data-theme="dark"] .tool-btn.active[data-tool="wood"] {
+    color: #fbbf24;
+  }
+
+  .tool-btn.active[data-tool="eraser"] {
+    border-color: var(--accent-red);
+    background: var(--accent-red-soft);
+    color: var(--accent-red);
+  }
+
+  .tool-btn.guide-active {
+    border-color: #0891b2;
+    background: rgba(6, 182, 212, 0.16);
+    color: #0e7490;
+  }
+  :root[data-theme="dark"] .tool-btn.guide-active {
+    border-color: #22d3ee;
+    color: #22d3ee;
+  }
+
+  .tool-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .swatch-road { background: #334155; border: 1px dashed #f8fafc; }
+  .swatch-wood { background: #d97706; border: 1px solid #92400e; }
+  .swatch-steel { background: #475569; border: 1px solid #1e293b; }
+
+  .divider-v {
+    width: 1px;
+    height: 22px;
+    background: var(--border-color);
+    margin: 0 2px;
+  }
+
+  /* 予算・負荷メーター */
+  .meter-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+  }
+
+  .budget-info-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .budget-top-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .budget-target-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .budget-target-sub strong {
+    color: var(--accent-amber);
+  }
+
+  .meter-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .meter-val {
+    font-size: 13.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meter-val.over {
+    color: var(--accent-red);
+  }
+
+  .progress-track {
+    width: 76px;
+    height: 8px;
+    background: var(--border-color);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent-primary);
+    border-radius: 999px;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  /* メイン実行ボタン（テスト開始 / 設計に戻る） */
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .cta-btn:active {
+    transform: scale(0.97);
+  }
+
+  .cta-start {
+    background: var(--accent-green);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.35);
+  }
+
+  .cta-start:hover {
+    background: var(--accent-green-hover);
+  }
+
+  .cta-stop {
+    background: var(--accent-primary);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+  }
+
+  .cta-stop:hover {
+    background: var(--accent-primary-hover);
+  }
+
+  /* =========================================================
+     5. ステージ情報＆Canvasエリア
+     ========================================================= */
+  .workspace {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  .stage-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--bg-surface-alt);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .stage-desc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stage-badge {
+    background: var(--accent-primary);
+    color: #fff;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+
+  .stage-title-text {
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .stage-goal-text {
+    color: var(--text-secondary);
+  }
+
+  .no-guide-pill {
+    background: var(--accent-purple-soft);
+    color: var(--accent-purple);
+    border: 1px solid var(--accent-purple);
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  .best-record-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .reset-mini-btn {
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .reset-mini-btn:hover {
+    color: var(--accent-red);
+    border-color: var(--accent-red);
+  }
+
+  .canvas-wrapper {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    touch-action: none;
+  }
+
+  canvas#simCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+
+  /* 設計中の構造アドバイスバー（下部） */
+  .advice-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 12px;
+    background: var(--bg-surface-alt);
+    border-top: 1px solid var(--border-color);
+    font-size: 12.5px;
+    flex-shrink: 0;
+  }
+
+  .advice-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  .advice-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+    white-space: nowrap;
+  }
+
+  .advice-tag.good {
+    background: var(--accent-green-soft);
+    color: var(--accent-green);
+  }
+
+  .advice-tag.warn {
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber);
+  }
+
+  .legend-mini {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .dot-legend {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 3px;
+  }
+
+  /* =========================================================
+     6. モーダル共通スタイル
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px 24px;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(10px) scale(0.98);
+    transition: transform 0.2s ease;
+  }
+
+  .modal-backdrop.open .modal-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 14px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .close-x {
+    border: none;
+    background: var(--bg-surface-alt);
+    color: var(--text-secondary);
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .close-x:hover {
+    background: var(--border-color);
+  }
+
+  .modal-body {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  /* 学習カード・ヒントグリッド */
+  .hint-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .hint-box {
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px;
+  }
+
+  .hint-box h4 {
+    color: var(--text-primary);
+    font-size: 13.5px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hint-box p {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .bridge-svg-box {
+    width: 100%;
+    height: 82px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  /* 結果モーダル専用 */
+  .result-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+
+  .rank-badge-lg {
+    width: 68px;
+    height: 68px;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-md);
+  }
+
+  .rank-badge-lg .r-sub { font-size: 10px; font-weight: 700; opacity: 0.9; }
+  .rank-badge-lg .r-char { font-size: 32px; line-height: 1; }
+
+  .rank-S-bg { background: linear-gradient(135deg, #facc15, #ca8a04); color: #0f172a; }
+  .rank-A-bg { background: linear-gradient(135deg, #4ade80, #16a34a); color: #ffffff; }
+  .rank-B-bg { background: linear-gradient(135deg, #60a5fa, #2563eb); color: #ffffff; }
+  .rank-C-bg { background: linear-gradient(135deg, #fb923c, #ea580c); color: #ffffff; }
+  .rank-E-bg { background: linear-gradient(135deg, #f87171, #dc2626); color: #ffffff; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .stat-cell {
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    text-align: center;
+  }
+
+  .stat-cell .s-label { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+  .stat-cell .s-value { font-size: 15.5px; color: var(--text-primary); font-weight: 800; margin-top: 2px; }
+
+  /* 原因分析レポート */
+  .analysis-box {
+    background: var(--accent-red-soft);
+    border: 1px solid var(--accent-red);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    color: var(--text-primary);
+  }
+
+  .analysis-box h4 {
+    color: var(--accent-red);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  /* 豆知識カード */
+  .trivia-card {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: var(--accent-primary-soft);
+    border: 1px solid var(--accent-primary);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+
+  .trivia-svg-wrap {
+    width: 84px;
+    height: 84px;
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 6px;
+  }
+
+  .trivia-text h4 {
+    color: var(--accent-primary);
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .trivia-text p {
+    font-size: 12.5px;
+    color: var(--text-primary);
+    line-height: 1.55;
+  }
+
+  /* ヘルプモーダルのタブ */
+  .help-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .help-tab-btn {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface-alt);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .help-tab-btn.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #fff;
+  }
+
+  /* =========================================================
+     7. タブレット（縦・横）・スマホ（縦持ち）レスポンシブ調整
+     ========================================================= */
+  @media (max-width: 1120px) {
+    .brand-sub { display: none; }
+    .top-header {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .action-bar {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+  }
+
+  /* iPad縦持ち・小型タブレット向け */
+  @media (max-width: 920px) {
+    .top-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "brand sys"
+        "mode stages";
+      align-items: center;
+      gap: 6px 8px;
+    }
+    .brand-area { grid-area: brand; }
+    .sys-controls { grid-area: sys; justify-self: end; }
+    .mode-switcher { grid-area: mode; justify-self: start; }
+    .stage-tabs {
+      grid-area: stages;
+      justify-self: end;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stage-tabs::-webkit-scrollbar { display: none; }
+
+    .action-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .tool-group {
+      justify-content: space-between;
+      width: 100%;
+    }
+    .legend-mini { display: none; }
+  }
+
+  /* スマホ縦持ち（iPhone / Android 縦画面）向け最適化 */
+  @media (max-width: 600px) {
+    .app-container {
+      padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      gap: 4px;
+    }
+    .top-header {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "toprow"
+        "modes"
+        "stages";
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .header-top-row {
+      grid-area: toprow;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+    .brand-area {
+      min-width: 0;
+      gap: 6px;
+    }
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+    }
+    .brand-title {
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sys-controls {
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      padding: 5px 7px;
+      font-size: 11px;
+    }
+    .mode-switcher {
+      grid-area: modes;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .mode-btn {
+      text-align: center;
+      padding: 5px 6px;
+      font-size: 12px;
+    }
+    .stage-tabs {
+      grid-area: stages;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      overflow: visible;
+    }
+    .stage-tab {
+      justify-content: center;
+      padding: 5px 2px;
+      font-size: 10.5px;
+      gap: 2px;
+      min-width: 0;
+    }
+    .rank-pill {
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      font-size: 9px;
+    }
+
+    /* アクションバー（ツール＆予算＆テスト開始） */
+    .action-bar {
+      padding: 6px 7px;
+      gap: 6px;
+    }
+    #buildControls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      align-items: center;
+    }
+    .divider-v { display: none; }
+    .tool-btn {
+      justify-content: center;
+      padding: 5px 4px;
+      font-size: 11px;
+      gap: 3px;
+      min-height: 34px;
+      white-space: nowrap;
+    }
+    .tool-btn small {
+      display: none;
+    }
+    #btnClear {
+      color: var(--accent-red);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    #testControls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    #testControls .meter-box:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .meter-box {
+      padding: 4px 8px;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .meter-label {
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .meter-val {
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .budget-target-sub {
+      font-size: 9.5px;
+    }
+    .progress-track {
+      width: 44px;
+      flex-shrink: 1;
+    }
+    .cta-btn {
+      padding: 7px 11px;
+      font-size: 12px;
+      min-height: 36px;
+    }
+
+    /* ステージバナー＆アドバイスバーのコンパクト化 */
+    .stage-banner {
+      padding: 4px 8px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .stage-desc {
+      gap: 5px;
+    }
+    .stage-title-text {
+      font-size: 12px;
+    }
+    .stage-goal-text {
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .best-record-chip {
+      width: 100%;
+      justify-content: space-between;
+      font-size: 10.5px;
+      padding: 2px 6px;
+    }
+
+    .advice-bar {
+      padding: 5px 8px;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .advice-content {
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .advice-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+    }
+
+    /* モーダル調整 */
+    .modal-backdrop {
+      padding: 10px;
+    }
+    .modal-card {
+      padding: 14px 16px;
+      max-height: 88dvh;
+    }
+    .modal-title {
+      font-size: 15.5px;
+    }
+    .modal-body {
+      font-size: 13px;
+    }
+    .result-hero {
+      padding: 10px 12px;
+      gap: 12px;
+    }
+    .rank-badge-lg {
+      width: 56px;
+      height: 56px;
+    }
+    .rank-badge-lg .r-char {
+      font-size: 26px;
+    }
+    .stats-grid {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .stat-cell {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+    }
+    .stat-cell .s-value {
+      margin-top: 0;
+      font-size: 14px;
+    }
+    .trivia-card {
+      flex-direction: column;
+      text-align: center;
+      padding: 10px;
+      gap: 8px;
+    }
+    .modal-footer {
+      flex-direction: column-reverse;
+      gap: 8px;
+    }
+    .modal-footer .cta-btn,
+    .modal-footer .icon-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- =========================================================
+       ヘッダー：タイトル・モード切替・ステージ・音/テーマ/ヘルプ
+       ========================================================= -->
+  <header class="top-header">
+    <div class="header-top-row">
+      <div class="brand-area">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18h20M4 18l4-10 4 10 4-10 4 10M8 8h8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">トラス＆ブリッジ工房</div>
+          <div class="brand-sub">中1技術科「材料と加工の技術（構造の工夫）」</div>
+        </div>
+      </div>
+
+      <!-- システム操作ボタン群 -->
+      <div class="sys-controls">
+        <button type="button" class="icon-btn" id="btnSoundToggle" title="BGM・効果音のON/OFF">🔇 音OFF</button>
+        <button type="button" class="icon-btn" id="btnThemeToggle" title="ライト／ダーク表示テーマ切替">🌓 自動</button>
+        <button type="button" class="icon-btn help-btn" id="btnHelpOpen" title="橋の形図解・構造のコツ・操作方法">？ ヒント</button>
+      </div>
+    </div>
+
+    <!-- 難易度モード切替 -->
+    <div class="mode-switcher" role="group" aria-label="難易度モード選択">
+      <button type="button" class="mode-btn active" data-mode="beginner" id="btnModeBeginner">🟢 ビギナー</button>
+      <button type="button" class="mode-btn" data-mode="challenge" id="btnModeChallenge">🔥 チャレンジ</button>
+    </div>
+
+    <!-- 全4ステージ選択タブ -->
+    <nav class="stage-tabs" aria-label="ステージ選択">
+      <button type="button" class="stage-tab active" data-stage="0">Stage 1 <span class="rank-pill" id="pill-0">-</span></button>
+      <button type="button" class="stage-tab" data-stage="1">Stage 2 <span class="rank-pill" id="pill-1">-</span></button>
+      <button type="button" class="stage-tab" data-stage="2">Stage 3 <span class="rank-pill" id="pill-2">-</span></button>
+      <button type="button" class="stage-tab" data-stage="3">Stage 4 <span class="rank-pill" id="pill-3">-</span></button>
+    </nav>
+  </header>
+
+  <!-- =========================================================
+       ツール＆テストコントロールバー
+       ========================================================= -->
+  <section class="action-bar" id="actionBar">
+    <!-- 設計フェーズ用コントロール -->
+    <div class="tool-group" id="buildControls">
+      <button type="button" class="tool-btn" data-tool="road" id="toolRoad" title="車両が走る床版（道路ライン上に無料配置）">
+        <span class="swatch swatch-road"></span> 🛣️ 道路 <small>(無料)</small>
+      </button>
+      <button type="button" class="tool-btn active" data-tool="wood" id="toolWood" title="軽い構造材（5万円/m）">
+        <span class="swatch swatch-wood"></span> 🪵 木材 <small>(5万/m)</small>
+      </button>
+      <button type="button" class="tool-btn" data-tool="steel" id="toolSteel" title="頑丈な構造材（15万円/m）">
+        <span class="swatch swatch-steel"></span> 🔩 鉄骨 <small>(15万/m)</small>
+      </button>
+      <button type="button" class="tool-btn" data-tool="eraser" id="toolEraser" title="部材を削除">
+        🧹 消しゴム
+      </button>
+      <div class="divider-v"></div>
+      <button type="button" class="tool-btn guide-active" id="btnGuideToggle" title="設計ガイド線（模範構造の点線）表示切替">
+        💡 ガイド線 ON
+      </button>
+      <button type="button" class="tool-btn" id="btnUndo" title="1つ前の操作に戻す">↩ 戻す</button>
+      <button type="button" class="tool-btn" id="btnClear" title="構造材を消去（初期状態に戻す）" style="color:var(--accent-red);">🗑 リセット</button>
+    </div>
+
+    <!-- テストフェーズ用コントロール -->
+    <div class="tool-group" id="testControls" style="display:none;">
+      <div class="meter-box">
+        <span class="meter-label">車両:</span>
+        <span class="meter-val" id="testVehicleLabel">軽トラック (1.2t)</span>
+      </div>
+      <div class="meter-box">
+        <span class="meter-label">応力:</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="stressMeterFill" style="width:0%; background:#22c55e;"></div>
+        </div>
+        <span class="meter-val" id="stressMeterText">0%</span>
+      </div>
+      <div class="meter-box">
+        <span class="meter-label">進行:</span>
+        <span class="meter-val" id="progressText">0%</span>
+      </div>
+    </div>
+
+    <!-- 右側：予算メーター（目標予算・Sランク目安常時表示）＆テスト開始/停止ボタン -->
+    <div class="tool-group">
+      <div class="meter-box">
+        <div class="budget-info-stack">
+          <div class="budget-top-line">
+            <span class="meter-label">コスト:</span>
+            <div class="progress-track">
+              <div class="progress-fill" id="budgetFill" style="width:0%;"></div>
+            </div>
+            <span class="meter-val" id="budgetText">0 / 35 万円</span>
+          </div>
+          <div class="budget-target-sub" id="budgetSubText">
+            目標予算：35万円（<strong>Sランク目安：25万円以下</strong>）
+          </div>
+        </div>
+      </div>
+      <button type="button" class="cta-btn cta-start" id="btnStartTest">▶ テスト開始</button>
+      <button type="button" class="cta-btn cta-stop" id="btnStopTest" style="display:none;">🛠 設計に修正する</button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       メイン作業エリア（ステージ説明・Canvas・構造アドバイス）
+       ========================================================= -->
+  <main class="workspace">
+    <div class="stage-banner">
+      <div class="stage-desc">
+        <span class="stage-badge" id="stageBadge">STAGE 1</span>
+        <span class="stage-title-text" id="stageTitle">四角形 vs 三角形（トラスの基本）</span>
+        <span class="stage-goal-text" id="stageGoal">目標：斜めの筋交いを入れて三角形を作り、軽トラ(1.2t)を渡そう！</span>
+        <span class="no-guide-pill" id="noGuideNotice" style="display:none;">Stage 4は補助線なしで挑戦！</span>
+      </div>
+      <div class="best-record-chip">
+        <span id="bestRecordText">自己ベスト: 未クリア</span>
+        <button type="button" class="reset-mini-btn" id="btnResetScores">記録リセット</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="simCanvas"></canvas>
+    </div>
+
+    <div class="advice-bar">
+      <div class="advice-content">
+        <span class="advice-tag" id="adviceTag">💡 構造アドバイス</span>
+        <span id="adviceText">道路の上下に木材や鉄骨で三角形トラスを組んで支えましょう！</span>
+      </div>
+      <div class="legend-mini">
+        <span><i class="dot-legend" style="background:#ef4444;"></i>固定支点</span>
+        <span><i class="dot-legend" style="background:#22c55e;"></i>余裕(0-50%)</span>
+        <span><i class="dot-legend" style="background:#eab308;"></i>注意(50-80%)</span>
+        <span><i class="dot-legend" style="background:#ef4444;"></i>危険(80%+)</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- =========================================================
+     モーダル1：初回導入・遊び方ポップアップ
+     ========================================================= -->
+<div class="modal-backdrop open" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="introTitle">🌉 トラス＆ブリッジ工房へようこそ！</h2>
+    </div>
+    <div class="modal-body">
+      <p>このアプリは、中学校技術科「材料と加工の技術（構造の工夫）」で<strong>「強く・ムダのない丈夫な構造」</strong>を実験しながら学ぶ物理シミュレーターです。</p>
+      <div class="hint-grid">
+        <div class="hint-box">
+          <h4>🎯 1. 学習のねらい</h4>
+          <p><strong>道路（床版）</strong>だけでは車両の重みで折れてしまいます。道路の上や下に<strong>木材・鉄骨</strong>で三角形トラスやアーチを組み、力を分散させる工夫を体感しよう！</p>
+        </div>
+        <div class="hint-box">
+          <h4>✏️ 2. 基本の操作方法</h4>
+          <p>方眼の交点を<strong>ドラッグ</strong>（または<strong>2点タップ</strong>）して部材を配置します。途中の交点や既存部材とは自動で分割・接合されます。<strong>「💡 ガイド線」</strong>も参考にしよう！</p>
+        </div>
+        <div class="hint-box">
+          <h4>🏆 3. クリアとSランク条件</h4>
+          <p><strong>「▶ テスト開始」</strong>で車両が対岸まで渡りきればクリア！目標予算内でムダな部材を削り<strong>Sランク目安金額以下</strong>を達成すると<strong>Sランク</strong>獲得！</p>
+        </div>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted);">※ 右上の「？ ヒント」ボタンから、いつでも<strong>代表的な3つの橋の形（SVG図解）</strong>や構造のコツを確認できます。</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="cta-btn cta-start" id="btnStartApp">はじめる ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     モーダル2：ヘルプ・代表的な3つの橋の形＆構造のコツ
+     ========================================================= -->
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="helpTitle">？ ヒント・代表的な橋の形と構造のコツ</h2>
+      <button type="button" class="close-x" id="btnCloseHelp" aria-label="閉じる">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="help-tabs">
+        <button type="button" class="help-tab-btn active" data-htab="shapes">🌉 代表的な3つの橋の形（図解）</button>
+        <button type="button" class="help-tab-btn" data-htab="hints">🔺 構造を強くする3つのコツ</button>
+        <button type="button" class="help-tab-btn" data-htab="controls">🎮 操作・ランク説明</button>
+      </div>
+
+      <!-- タブ1：代表的な3つの橋の形（SVG図解イラスト） -->
+      <div id="helpTabShapes">
+        <p style="font-size:13px; margin-bottom:8px;">このシミュレーターでは、車両は<strong>道路のみ</strong>を通り、木材・鉄骨の骨組みはすり抜けるため、道路の上にも下にも自由に構造を組めます！</p>
+        <div class="hint-grid">
+          <div class="hint-box">
+            <div class="bridge-svg-box">
+              <svg viewBox="0 0 180 76" width="168" height="72">
+                <!-- 左右の岸 -->
+                <rect x="0" y="54" width="24" height="22" fill="#94a3b8"/>
+                <rect x="156" y="54" width="24" height="22" fill="#94a3b8"/>
+                <!-- 道路 -->
+                <line x1="22" y1="54" x2="158" y2="54" stroke="#334155" stroke-width="5"/>
+                <!-- 上載せトラス -->
+                <polyline points="24,54 56,22 124,22 156,54" fill="none" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+                <polyline points="56,22 56,54 90,22 124,54 124,22" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+                <!-- 車両 -->
+                <rect x="74" y="40" width="28" height="11" rx="2" fill="#0284c7"/>
+                <circle cx="80" cy="52" r="3" fill="#0f172a"/>
+                <circle cx="96" cy="52" r="3" fill="#0f172a"/>
+              </svg>
+            </div>
+            <h4>① 上載せトラス橋（下路式）</h4>
+            <p>道路の<strong>上側</strong>に三角形トラスを組み、道路を上から吊り上げて支える形。川面との高さを確保しやすく、多くの鉄橋で使われます。</p>
+          </div>
+
+          <div class="hint-box">
+            <div class="bridge-svg-box">
+              <svg viewBox="0 0 180 76" width="168" height="72">
+                <!-- 左右の岸 -->
+                <rect x="0" y="26" width="24" height="50" fill="#94a3b8"/>
+                <rect x="156" y="26" width="24" height="50" fill="#94a3b8"/>
+                <!-- 道路 -->
+                <line x1="22" y1="26" x2="158" y2="26" stroke="#334155" stroke-width="5"/>
+                <!-- 下支えトラス -->
+                <polyline points="24,54 156,54" fill="none" stroke="#d97706" stroke-width="3"/>
+                <polyline points="24,54 56,26 90,54 124,26 156,54" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+                <line x1="56" y1="26" x2="56" y2="54" stroke="#d97706" stroke-width="2"/>
+                <line x1="124" y1="26" x2="124" y2="54" stroke="#d97706" stroke-width="2"/>
+                <!-- 車両 -->
+                <rect x="74" y="12" width="28" height="11" rx="2" fill="#0284c7"/>
+                <circle cx="80" cy="24" r="3" fill="#0f172a"/>
+                <circle cx="96" cy="24" r="3" fill="#0f172a"/>
+              </svg>
+            </div>
+            <h4>② 下支えトラス橋（上路式）</h4>
+            <p>道路の<strong>下側</strong>に三角形トラスを組み、下からガッチリと支える形。道路の上に見晴らしを遮る骨組みがなくすっきりしています。</p>
+          </div>
+
+          <div class="hint-box">
+            <div class="bridge-svg-box">
+              <svg viewBox="0 0 180 76" width="168" height="72">
+                <!-- 左右の岸 -->
+                <rect x="0" y="26" width="24" height="50" fill="#94a3b8"/>
+                <rect x="156" y="26" width="24" height="50" fill="#94a3b8"/>
+                <!-- 道路 -->
+                <line x1="22" y1="26" x2="158" y2="26" stroke="#334155" stroke-width="5"/>
+                <!-- アーチ構造 -->
+                <polyline points="24,62 52,42 90,34 128,42 156,62" fill="none" stroke="#0284c7" stroke-width="3.2" stroke-linejoin="round"/>
+                <line x1="52" y1="26" x2="52" y2="42" stroke="#d97706" stroke-width="2.2"/>
+                <line x1="90" y1="26" x2="90" y2="34" stroke="#d97706" stroke-width="2.2"/>
+                <line x1="128" y1="26" x2="128" y2="42" stroke="#d97706" stroke-width="2.2"/>
+                <!-- 車両 -->
+                <rect x="74" y="12" width="28" height="11" rx="2" fill="#0284c7"/>
+                <circle cx="80" cy="24" r="3" fill="#0f172a"/>
+                <circle cx="96" cy="24" r="3" fill="#0f172a"/>
+              </svg>
+            </div>
+            <h4>③ アーチ構造（アーチ橋）</h4>
+            <p>弓なり（アーチ状）の骨組みで、上からの重さを斜め横の力に変えて<strong>両岸の赤い支点へ押し広げて支える</strong>伝統的で非常に強い構造です。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブ2：構造を強くする3つのコツ -->
+      <div id="helpTabHints" style="display:none;">
+        <div class="hint-grid">
+          <div class="hint-box">
+            <h4>🔺 コツ1：三角形を作る（トラス）</h4>
+            <p>四角形は横や上からの力で平行四辺形のようにグニャッと潰れます。対角線に斜めの部材を入れて<strong>「三角形」</strong>を作ると、形が固定されて非常に強くなります！</p>
+          </div>
+          <div class="hint-box">
+            <h4>⚖️ コツ2：両岸の支点へ力を逃がす</h4>
+            <p>道路だけだと真ん中がたわんで折れてしまいます。上下に組んだ三角形トラスやアーチを<strong>両岸の赤い支点</strong>へしっかりつないで重さを逃がしましょう。</p>
+          </div>
+          <div class="hint-box">
+            <h4>🔩 コツ3：材料の適材適所（木材×鉄骨）</h4>
+            <p><strong>木材（5万/m）</strong>は安く軽量、<strong>鉄骨（15万/m）</strong>は高価ですが約2.8倍頑丈！テストで<strong>赤く光る（負担が集中する）場所だけ鉄骨にする</strong>と低予算でSランクが狙えます。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブ3：操作方法・モード説明 -->
+      <div id="helpTabControls" style="display:none;">
+        <ul style="padding-left:20px; display:flex; flex-direction:column; gap:7px; font-size:13px;">
+          <li><strong>3つの部材：</strong>
+            <br>・<strong>🛣️ 道路（無料）：</strong>車両が走る唯一の部材。開始時に敷設済みですが、消した場合は道路ライン上に無料で再配置できます。
+            <br>・<strong>🪵 木材（5万円/m）・🔩 鉄骨（15万円/m）：</strong>骨組み用。車両はすり抜けるため道路の上にも下にも組めます。</li>
+          <li><strong>自動分割＆完全接合：</strong>2マス以上長くドラッグしても、途中のグリッド交点や既存部材との交点で自動的に節点（ノード）が作られ確実に接合します。</li>
+          <li><strong>💡 ガイド線 ON/OFF：</strong>Stage 1〜3では模範構造の点線ガイドを表示できます（Stage 4はガイドなし）。</li>
+          <li><strong>ランク基準：</strong><strong>S</strong>（Sランク目安以下でクリア）／<strong>A</strong>（目標予算の約85%以下）／<strong>B</strong>（目標予算内）／<strong>C</strong>（予算超過クリア）／<strong>E</strong>（崩壊）。</li>
+          <li><strong>🔥 チャレンジモード極限テスト：</strong>クリア後に1トンずつ重くなる連隊車両に挑み、限界耐荷重の自己ベストを更新できます！</li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="cta-btn cta-stop" id="btnCloseHelp2">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     モーダル3：テスト結果・原因分析・豆知識カード
+     ========================================================= -->
+<div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title" id="resultTitle">テスト結果レポート</h2>
+      <button type="button" class="close-x" id="btnCloseResultX" aria-label="閉じる">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="result-hero">
+        <div class="rank-badge-lg rank-B-bg" id="resRankBadge">
+          <span class="r-sub">RANK</span>
+          <span class="r-char" id="resRankChar">B</span>
+        </div>
+        <div>
+          <h3 id="resHeadline" style="font-size:17px; color:var(--text-primary); margin-bottom:4px;">ステージクリア！</h3>
+          <p id="resSubline" style="font-size:13px;">車両が安全に対岸まで渡りきりました。</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <div class="s-label">通過 / 最大耐荷重</div>
+          <div class="s-value" id="resLoadVal">1.2 t</div>
+        </div>
+        <div class="stat-cell">
+          <div class="s-label">使用コスト / 目標予算</div>
+          <div class="s-value" id="resCostVal">30 / 35 万円</div>
+        </div>
+        <div class="stat-cell">
+          <div class="s-label">Sランク目安 / コスパ指数</div>
+          <div class="s-value" id="resEfficiencyVal">25万以下 / 4.00</div>
+        </div>
+      </div>
+
+      <!-- 失敗時の原因分析レポート -->
+      <div class="analysis-box" id="resAnalysisBox" style="display:none;">
+        <h4>🔍 崩壊の原因分析レポート</h4>
+        <p id="resAnalysisText" style="font-size:13px; line-height:1.6;"></p>
+      </div>
+
+      <!-- クリア時の現実の建築物豆知識カード -->
+      <div class="trivia-card" id="resTriviaCard" style="display:none;">
+        <div class="trivia-svg-wrap" id="resTriviaSvg"></div>
+        <div class="trivia-text">
+          <h4 id="resTriviaTitle">🏛 現実の建築物とのつながり</h4>
+          <p id="resTriviaDesc"></p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="cta-btn" id="btnExtremeTest" style="display:none; background:#ea580c; color:#fff;">🔥 極限荷重テストへ進む</button>
+      <button type="button" class="cta-btn cta-stop" id="btnBackToBuild">🛠 設計に修正する</button>
+      <button type="button" class="cta-btn cta-start" id="btnNextStage" style="display:none;">次のステージへ ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     モーダル4：記録リセット確認ダイアログ（confirm()不使用）
+     ========================================================= -->
+<div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="modal-card" style="max-width: 420px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="resetTitle">⚠️ 自己ベスト記録のリセット</h2>
+    </div>
+    <div class="modal-body">
+      <p>このブラウザに保存されている全ステージ・全モードの自己ベスト記録（ランク・最大耐荷重・コスパ指数）を消去しますか？</p>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">※ 次のクラスの生徒が使用する際のリセットに便利です。</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="icon-btn" id="btnCancelReset">キャンセル</button>
+      <button type="button" class="cta-btn" id="btnConfirmReset" style="background:var(--accent-red); color:#fff;">リセットする</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // roundRect 互換ポリフィル（古いWebView環境での安全動作保証）
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+      const radii = Array.isArray(r) ? r : [r || 0, r || 0, r || 0, r || 0];
+      const [tl, tr, br, bl] = radii.map(v => Math.min(v, Math.abs(w) / 2, Math.abs(h) / 2));
+      this.moveTo(x + tl, y);
+      this.lineTo(x + w - tr, y);
+      this.quadraticCurveTo(x + w, y, x + w, y + tr);
+      this.lineTo(x + w, y + h - br);
+      this.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+      this.lineTo(x + bl, y + h);
+      this.quadraticCurveTo(x, y + h, x, y + h - bl);
+      this.lineTo(x, y + tl);
+      this.quadraticCurveTo(x, y, x + tl, y);
+      this.closePath();
+      return this;
+    };
+  }
+
+  /* =========================================================================
+     1. Web Audio API サウンドシステム（完全自前合成・外部音源ゼロ）
+     ========================================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = false;
+      this.bgmTimer = null;
+      this.bgmStep = 0;
+      this.engineOsc = null;
+      this.engineGain = null;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+        }
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    toggle() {
+      this.enabled = !this.enabled;
+      if (this.enabled) {
+        this.init();
+        this.playClick();
+        this.startBGM();
+      } else {
+        this.stopBGM();
+        this.stopEngine();
+      }
+      return this.enabled;
+    }
+
+    // 軽快な設計用BGM（マリンバ風の優しいループ）
+    startBGM() {
+      this.stopBGM();
+      if (!this.enabled || !this.ctx) return;
+      const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99,
+                     523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0];
+      this.bgmStep = 0;
+      this.bgmTimer = setInterval(() => {
+        if (!this.enabled || !this.ctx) return;
+        const freq = notes[this.bgmStep % notes.length];
+        this.bgmStep++;
+        if (freq > 0) {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.026, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        }
+      }, 380);
+    }
+
+    stopBGM() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+    }
+
+    playClick() {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(720, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.05);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    // 部材配置音（道路・木材・鉄骨で音色を区別）
+    playPlace(material) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      if (material === 'steel') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      } else if (material === 'road') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(390, now + 0.07);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.07);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      }
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    }
+
+    // 部材削除音
+    playErase() {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.09);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+
+    // テスト開始音
+    playTestStart() {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [440, 554.37, 659.25].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+        gain.gain.setValueAtTime(0.09, now + idx * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.07);
+        osc.stop(now + idx * 0.07 + 0.2);
+      });
+      this.startEngine();
+    }
+
+    // 車両走行エンジン音（低音パルス）
+    startEngine() {
+      this.stopEngine();
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.engineOsc = this.ctx.createOscillator();
+      this.engineGain = this.ctx.createGain();
+      this.engineOsc.type = 'sawtooth';
+      this.engineOsc.frequency.setValueAtTime(68, now);
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(180, now);
+
+      this.engineGain.gain.setValueAtTime(0.025, now);
+      this.engineOsc.connect(filter);
+      filter.connect(this.engineGain);
+      this.engineGain.connect(this.ctx.destination);
+      this.engineOsc.start(now);
+    }
+
+    stopEngine() {
+      if (this.engineOsc) {
+        try { this.engineOsc.stop(); } catch (e) {}
+        this.engineOsc = null;
+        this.engineGain = null;
+      }
+    }
+
+    // 部材が「ポキッ・バキッ」と折れる破断音
+    playSnap() {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const bufferSize = this.ctx.sampleRate * 0.18;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1100, now);
+      filter.Q.setValueAtTime(1.5, now);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start(now);
+
+      const osc = this.ctx.createOscillator();
+      const oscGain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.2);
+      oscGain.gain.setValueAtTime(0.18, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(oscGain);
+      oscGain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.23);
+    }
+
+    // クリア時のファンファーレ
+    playFanfare() {
+      this.stopEngine();
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const fanfare = [
+        { f: 523.25, t: 0.00, d: 0.14 },
+        { f: 659.25, t: 0.12, d: 0.14 },
+        { f: 783.99, t: 0.24, d: 0.14 },
+        { f: 1046.5, t: 0.38, d: 0.45 }
+      ];
+      fanfare.forEach(n => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        gain.gain.setValueAtTime(0.12, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.02);
+      });
+    }
+
+    // 失敗音
+    playFail() {
+      this.stopEngine();
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [330, 293.66, 246.94].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, now + idx * 0.16);
+        gain.gain.setValueAtTime(0.07, now + idx * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.16);
+        osc.stop(now + idx * 0.16 + 0.27);
+      });
+    }
+  }
+
+  const sound = new SoundEngine();
+
+  /* =========================================================================
+     2. ステージ定義・3部材マスタ・豆知識カードデータベース（9種類・SVG付）
+     ========================================================================= */
+  const VIRTUAL_W = 1000;
+  const VIRTUAL_H = 540;
+  const GRID_SIZE = 50; // 1グリッド = 50px = 1.0m
+  const ROAD_Y = 300;
+  const WATER_Y = 435;
+  const MAX_DRAW_DIST = GRID_SIZE * 4.5; // 長いドラッグも自動分割されるため4.5mまで快適描画
+
+  const MATERIALS = {
+    road: {
+      name: '道路（床版）',
+      costPerMeter: 0,     // 基本セットのため無料（0万円/m）
+      stiffness: 0.78,
+      maxForce: 0.62,      // 単体では強度が低く、上下トラス・アーチなしでは折れる
+      density: 0.18
+    },
+    wood: {
+      name: '木材',
+      costPerMeter: 5,     // 5万円 / 1m (50px)
+      stiffness: 0.88,
+      maxForce: 1.15,
+      density: 0.22
+    },
+    steel: {
+      name: '鉄骨',
+      costPerMeter: 15,    // 15万円 / 1m (50px)
+      stiffness: 0.98,
+      maxForce: 3.10,      // 木材の約2.7倍の強度
+      density: 0.48
+    }
+  };
+
+  const STAGES = [
+    {
+      id: 0,
+      badge: 'STAGE 1',
+      title: '四角形 vs 三角形（トラスの基本）',
+      goal: '斜めの筋交いを入れて「三角形」を作り、軽トラ(1.2t)を渡そう！',
+      spanStart: 400,
+      spanEnd: 600,
+      budget: 35,
+      sRankBudget: 25,
+      allowedMaterials: ['road', 'wood'],
+      hasGuide: true,
+      guideLabel: '連続三角形トラス（上載せ・下支え）',
+      // ガイド線：上載せ連続三角形トラスの模範例
+      guideLines: [
+        { x1: 400, y1: 300, x2: 500, y2: 250, mat: 'wood' },
+        { x1: 500, y1: 250, x2: 600, y2: 300, mat: 'wood' },
+        { x1: 500, y1: 250, x2: 500, y2: 300, mat: 'wood' }
+      ],
+      vehicle: { name: '軽トラック', weight: 1.2, width: 68, height: 34, wheelBase: 44, speed: 95, color: '#38bdf8' },
+      anchors: [
+        { x: 400, y: 300 }, { x: 600, y: 300 },
+        { x: 400, y: 350 }, { x: 600, y: 350 }
+      ],
+      // ビギナーモード初期配置：道路（自動敷設）＋四角形だけの弱い枠組み（20万円）
+      beginnerPreset: [
+        { x1: 400, y1: 350, x2: 500, y2: 350, mat: 'wood' },
+        { x1: 500, y1: 350, x2: 600, y2: 350, mat: 'wood' },
+        { x1: 500, y1: 300, x2: 500, y2: 350, mat: 'wood' }
+      ],
+      triviaTags: ['triangle', 'truss']
+    },
+    {
+      id: 1,
+      badge: 'STAGE 2',
+      title: '長い川を渡そう（上載せトラス＆アーチ）',
+      goal: 'スパン8mの長い川！道路の上に山形トラス（または下にアーチ）を組んで中型車(2.0t)を渡そう！',
+      spanStart: 300,
+      spanEnd: 700,
+      budget: 75,
+      sRankBudget: 55,
+      allowedMaterials: ['road', 'wood'],
+      hasGuide: true,
+      guideLabel: '上載せ山形トラス構造',
+      // ガイド線：道路の上に山形トラスを組んで吊り上げる構造
+      guideLines: [
+        { x1: 300, y1: 300, x2: 400, y2: 250, mat: 'wood' },
+        { x1: 400, y1: 250, x2: 500, y2: 250, mat: 'wood' },
+        { x1: 500, y1: 250, x2: 600, y2: 250, mat: 'wood' },
+        { x1: 600, y1: 250, x2: 700, y2: 300, mat: 'wood' },
+        { x1: 400, y1: 250, x2: 400, y2: 300, mat: 'wood' },
+        { x1: 400, y1: 250, x2: 500, y2: 300, mat: 'wood' },
+        { x1: 500, y1: 250, x2: 500, y2: 300, mat: 'wood' },
+        { x1: 600, y1: 250, x2: 500, y2: 300, mat: 'wood' },
+        { x1: 600, y1: 250, x2: 600, y2: 300, mat: 'wood' }
+      ],
+      vehicle: { name: '中型トラック', weight: 2.0, width: 78, height: 38, wheelBase: 52, speed: 92, color: '#f59e0b' },
+      anchors: [
+        { x: 300, y: 300 }, { x: 700, y: 300 },
+        { x: 300, y: 350 }, { x: 700, y: 350 },
+        { x: 300, y: 400 }, { x: 700, y: 400 }
+      ],
+      beginnerPreset: [],
+      triviaTags: ['arch', 'truss']
+    },
+    {
+      id: 2,
+      badge: 'STAGE 3',
+      title: '予算制限チャレンジ（材料の適材適所）',
+      goal: '目標予算95万円以内！負担が集中する場所だけ「鉄骨」を使い大型車(2.8t)を渡そう！',
+      spanStart: 300,
+      spanEnd: 700,
+      budget: 95,
+      sRankBudget: 75,
+      allowedMaterials: ['road', 'wood', 'steel'],
+      hasGuide: true,
+      guideLabel: '適材適所ハイブリッドトラス（シアン=木材 / アンバー=鉄骨）',
+      // ガイド線：中央と支点斜め負担集中部に鉄骨、他を木材にした適材適所モデル
+      guideLines: [
+        { x1: 300, y1: 300, x2: 400, y2: 250, mat: 'steel' },
+        { x1: 400, y1: 250, x2: 500, y2: 250, mat: 'steel' },
+        { x1: 500, y1: 250, x2: 600, y2: 250, mat: 'steel' },
+        { x1: 600, y1: 250, x2: 700, y2: 300, mat: 'steel' },
+        { x1: 400, y1: 250, x2: 400, y2: 300, mat: 'wood' },
+        { x1: 400, y1: 250, x2: 500, y2: 300, mat: 'wood' },
+        { x1: 500, y1: 250, x2: 500, y2: 300, mat: 'wood' },
+        { x1: 600, y1: 250, x2: 500, y2: 300, mat: 'wood' },
+        { x1: 600, y1: 250, x2: 600, y2: 300, mat: 'wood' }
+      ],
+      vehicle: { name: '大型トラック', weight: 2.8, width: 86, height: 42, wheelBase: 58, speed: 88, color: '#10b981' },
+      anchors: [
+        { x: 300, y: 300 }, { x: 700, y: 300 },
+        { x: 300, y: 350 }, { x: 700, y: 350 },
+        { x: 300, y: 400 }, { x: 700, y: 400 }
+      ],
+      beginnerPreset: [],
+      triviaTags: ['steel', 'hybrid']
+    },
+    {
+      id: 3,
+      badge: 'STAGE 4',
+      title: 'フリー設計＆極限テスト（自由発想）',
+      goal: 'スパン10mの自由設計！ダンプカー(3.2t)を通過させ、極限耐荷重記録に挑もう！',
+      spanStart: 250,
+      spanEnd: 750,
+      budget: 150,
+      sRankBudget: 115,
+      allowedMaterials: ['road', 'wood', 'steel'],
+      hasGuide: false,
+      guideLabel: '',
+      guideLines: [],
+      vehicle: { name: '重ダンプカー', weight: 3.2, width: 92, height: 44, wheelBase: 62, speed: 86, color: '#8b5cf6' },
+      anchors: [
+        { x: 250, y: 300 }, { x: 750, y: 300 },
+        { x: 250, y: 350 }, { x: 750, y: 350 },
+        { x: 250, y: 400 }, { x: 750, y: 400 }
+      ],
+      beginnerPreset: [],
+      triviaTags: ['all']
+    }
+  ];
+
+  // 現実の建築物とのつながり 豆知識カード（9種類）
+  const TRIVIA_CARDS = [
+    {
+      tags: ['triangle', 'truss', 'steel'],
+      title: '東京ゲートブリッジ（上載せトラス橋）',
+      desc: '恐竜が向かい合う形の巨大な橋です。道路の上に鉄骨を無数の「三角形（トラス）」に組み合わせて吊り上げることで、大型船が下を通れる高さと軽さ・強さを両立しています。',
+      svg: `<svg viewBox="0 0 100 80" width="72" height="72"><path d="M5 65h90M15 65l15-35 15 15h10l15-15 15 35M22 48h56M30 30l15 35M70 30L55 65" stroke="#0284c7" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M0 72q25-5 50 0t50 0" stroke="#38bdf8" stroke-width="2" fill="none"/></svg>`
+    },
+    {
+      tags: ['arch'],
+      title: '長崎の眼鏡橋（アーチ構造）',
+      desc: '石を弓なり（アーチ状）に積むことで、上からの重さを斜め横の力に変え、両岸の地面へしっかり押し広げて支える伝統的な構造です。',
+      svg: `<svg viewBox="0 0 100 80" width="72" height="72"><path d="M5 35h90v30H82a32 32 0 0 0-64 0H5V35z" fill="#94a3b8" stroke="#475569" stroke-width="2"/><path d="M18 65a32 32 0 0 1 64 0" stroke="#0284c7" stroke-width="3" fill="none"/><path d="M5 72h90" stroke="#38bdf8" stroke-width="2.5"/></svg>`
+    },
+    {
+      tags: ['triangle', 'truss', 'steel'],
+      title: '東京スカイツリー（三角形トラスの集合体）',
+      desc: '高さ634mを支えるため、無数の鉄パイプを「三角形（トラス）」に組み合わせています。さらに「心柱（しんばしら）」が地震の揺れを打ち消します。',
+      svg: `<svg viewBox="0 0 100 80" width="72" height="72"><path d="M32 75L46 15h8l14 60M36 58h28M40 40h20M36 58l24-18M64 58L40 40M50 5v10" stroke="#0284c7" stroke-width="2.5" fill="none"/></svg>`
+    },
+    {
+      tags: ['triangle', 'steel'],
+      title: 'エッフェル塔（鉄骨トラスと軽量化）',
+      desc: 'パリの象徴エッフェル塔は、鉄の量を極限まで減らすため格子状の三角形フレームで構成されています。隙間が多いため強い風もすり抜けます。',
+      svg: `<svg viewBox="0 0 100 80" width="72" height="72"><path d="M25 75Q45 45 48 10h4q3 35 23 65M32 55h36M39 38h22M35 75a16 16 0 0 1 30 0" stroke="#d97706" stroke-width="2.5" fill="none"/></svg>`
+    },
+    {
+      tags: ['truss', 'hybrid'],
+      title: '明石海峡大橋（吊り橋＋補剛トラス）',
+      desc: '世界最大級の吊り橋の道路の下には、強風で道路がねじれないよう、三角形を組み合わせた巨大な「補剛トラス」が組み込まれています。',
+      svg: `<svg viewBox="0 0 100 80" width="72" height="72"><path d="M5 55h90M25 15v55M75 15v55M5 42Q25 35 25 15Q50 52 75 15Q75 35 95 42" stroke="#dc2626" stroke-width="2.5" fill="none"/><path d="M15 55l5 6 5-6 5 6 5-6 5 6 5-6 5 6 5-6 5 6 5-6 5 6 5-6" stroke="#475569" stroke-width="1.5" fill="none"/></svg>`
+    },
+    {
+      tags: ['triangle'],
+      title: '自転車のダイヤモンドフレーム（三角形の応用）',
+      desc: '自転車の骨組みは、大小2つの「三角形」を組み合わせたダイヤモンドフレームです。細くて軽いパイプでも、人の体重とペダルの力をしっかり支えます。',
+      svg: `<svg viewBox="0 0 100 80" width="72" height="72"><circle cx="24" cy="55" r="14" stroke="#475569" stroke-width="2.5" fill="none"/><circle cx="76" cy="55" r="14" stroke="#475569" stroke-width="2.5" fill="none"/><path d="M24 55l22-25h22L48 55H24zm22-25l2 25m20-25l8 25" stroke="#16a34a" stroke-width="2.5" fill="none"/></svg>`
+    },
+    {
+      tags: ['triangle', 'truss', 'steel'],
+      title: '体育館の屋根（立体トラス構造）',
+      desc: '学校の体育館のように柱のない広い空間を作るため、天井を見上げると無数の鉄パイプが立体的な三角形に組まれたトラス構造になっています。',
+      svg: `<svg viewBox="0 0 100 80" width="72" height="72"><path d="M10 35L50 15l40 20v35H10V35z" stroke="#475569" stroke-width="2.5" fill="none"/><path d="M10 35h80M25 35l12-12 13 12 13-12 12 12" stroke="#0284c7" stroke-width="2" fill="none"/></svg>`
+    },
+    {
+      tags: ['wood'],
+      title: '法隆寺の五重塔（木組みと柔構造）',
+      desc: '1300年以上も大地震に耐え続けている日本の木造建築です。木材の粘り強さと、釘を使わない巧みな「木組み」が揺れのエネルギーを吸収します。',
+      svg: `<svg viewBox="0 0 100 80" width="72" height="72"><path d="M50 8v64M25 68h50M28 56h44M31 44h38M34 32h32M38 20h24" stroke="#b45309" stroke-width="3" stroke-linecap="round"/><path d="M35 68V20h30v48" stroke="#d97706" stroke-width="2" fill="none"/></svg>`
+    },
+    {
+      tags: ['hybrid', 'steel'],
+      title: '鉄筋コンクリート（材料の適材適所）',
+      desc: '引っ張る力に強い「鉄」と、押しつぶす力に強い「コンクリート」を組み合わせることで、それぞれの弱点を補い合う「適材適所」の技術です。',
+      svg: `<svg viewBox="0 0 100 80" width="72" height="72"><rect x="20" y="20" width="60" height="40" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><path d="M26 30h48M26 40h48M26 50h48M35 24v32M50 24v32M65 24v32" stroke="#dc2626" stroke-width="2"/></svg>`
+    }
+  ];
+
+  /* =========================================================================
+     3. アプリケーション状態管理 & localStorage 記録保存
+     ========================================================================= */
+  const STORAGE_KEY = 'truss_bridge_studio_records_v2';
+
+  const state = {
+    mode: 'beginner',     // 'beginner' | 'challenge'
+    stageIdx: 0,          // 0..3
+    phase: 'build',       // 'build' | 'test'
+    tool: 'wood',         // 'road' | 'wood' | 'steel' | 'eraser'
+    theme: 'auto',        // 'auto' | 'light' | 'dark'
+    showGuide: true,      // Stage 1〜3 設計ガイド線 ON/OFF
+    nodes: [],            // { id, x, y, fixed, ox, oy, vx, vy, mass }
+    links: [],            // { id, n1, n2, mat, restLen, stress, maxStressSeen, broken }
+    history: [],          // Undoスタック
+    dragStartNode: null,  // ドラッグまたは2点タップの始点ノード
+    pointerPos: null,     // 現在のポインタ論理座標 { x, y }
+    snapPos: null,        // スナップ先のグリッド交点 { x, y }
+    hoverLink: null,      // 消しゴムホバー中の部材
+    particles: [],        // 破断木くず・水しぶきパーティクル
+    vehicle: null,        // テスト中の車両オブジェクト
+    extremeWave: 0,       // チャレンジモード極限テストのウェーブ番号 (0=通常車両, 1+=1tずつ増加)
+    currentMaxLoad: 0,    // 今回のテストで耐えた最大重量(t)
+    testElapsed: 0,
+    failureInfo: null,    // { reason: 'break'|'fall', matName, matKey, locationDesc, forceType }
+    records: loadRecords()
+  };
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { beginner: {}, challenge: {} };
+  }
+
+  function saveRecords() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+    } catch (e) {}
+  }
+
+  /* =========================================================================
+     4. Canvas初期化・座標変換（レスポンシブ＆高DPI対応）
+     ========================================================================= */
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasWrapper = document.getElementById('canvasWrapper');
+
+  let viewTransform = { scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
+
+  function resizeCanvas() {
+    const rect = canvasWrapper.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+    const aspect = rect.width / Math.max(1, rect.height);
+    const st = STAGES[state.stageIdx] || STAGES[0];
+
+    let focusMinX = 0;
+    let focusMaxX = VIRTUAL_W;
+    let focusMinY = 0;
+    let focusMaxY = VIRTUAL_H;
+
+    if (aspect < 1.35) {
+      focusMinX = Math.max(60, st.spanStart - 135);
+      focusMaxX = Math.min(VIRTUAL_W - 60, st.spanEnd + 135);
+      focusMinY = 45;
+      focusMaxY = WATER_Y + 55;
+    }
+
+    const focusW = focusMaxX - focusMinX;
+    const focusH = focusMaxY - focusMinY;
+
+    const scaleX = rect.width / focusW;
+    const scaleY = rect.height / focusH;
+    const scale = Math.min(scaleX, scaleY);
+
+    const offsetX = (rect.width - focusW * scale) / 2 - focusMinX * scale;
+    const offsetY = (rect.height - focusH * scale) / 2 - focusMinY * scale;
+
+    viewTransform = { scale, offsetX, offsetY, dpr };
+    draw();
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resizeCanvas);
+  }
+
+  function clientToVirtual(clientX, clientY) {
+    const rect = canvasWrapper.getBoundingClientRect();
+    const cx = clientX - rect.left;
+    const cy = clientY - rect.top;
+    const vx = (cx - viewTransform.offsetX) / viewTransform.scale;
+    const vy = (cy - viewTransform.offsetY) / viewTransform.scale;
+    return {
+      x: Math.max(50, Math.min(VIRTUAL_W - 50, vx)),
+      y: Math.max(50, Math.min(WATER_Y - 10, vy))
+    };
+  }
+
+  function isValidGridPoint(gx, gy) {
+    const st = STAGES[state.stageIdx];
+    if (gx < 100 || gx > VIRTUAL_W - 100 || gy < 50 || gy > WATER_Y - 35) return false;
+    const inLeftBank = gx < st.spanStart && gy > ROAD_Y;
+    const inRightBank = gx > st.spanEnd && gy > ROAD_Y;
+    return !(inLeftBank || inRightBank);
+  }
+
+  function snapToGrid(pos) {
+    const st = STAGES[state.stageIdx];
+    // 道路ツール選択時は左岸〜右岸の道路ライン上にスナップさせる
+    if (state.tool === 'road') {
+      const gx = Math.round(pos.x / GRID_SIZE) * GRID_SIZE;
+      const clampedX = Math.max(st.spanStart, Math.min(st.spanEnd, gx));
+      return { x: clampedX, y: ROAD_Y };
+    }
+
+    const gx = Math.round(pos.x / GRID_SIZE) * GRID_SIZE;
+    const gy = Math.round(pos.y / GRID_SIZE) * GRID_SIZE;
+    const inLeftBank = gx < st.spanStart && gy > ROAD_Y;
+    const inRightBank = gx > st.spanEnd && gy > ROAD_Y;
+    if (inLeftBank || inRightBank) {
+      return { x: gx, y: ROAD_Y };
+    }
+    return {
+      x: Math.max(100, Math.min(VIRTUAL_W - 100, gx)),
+      y: Math.max(50, Math.min(WATER_Y - 35, gy))
+    };
+  }
+
+  /* =========================================================================
+     5. ステージ読み込み・自動分割＆完全接合システム・構造解析アドバイス
+     ========================================================================= */
+  function layInitialRoad(st) {
+    // 各ステージ開始時に左岸から右岸まで道路（床版・無料）をあらかじめ敷設
+    for (let x = st.spanStart; x < st.spanEnd; x += GRID_SIZE) {
+      const n1 = getOrCreateNode(x, ROAD_Y, isAnchorCoord(x, ROAD_Y));
+      const n2 = getOrCreateNode(x + GRID_SIZE, ROAD_Y, isAnchorCoord(x + GRID_SIZE, ROAD_Y));
+      addSingleSegment(n1, n2, 'road');
+    }
+  }
+
+  function loadStage(idx, usePreset = true) {
+    stopTestMode(false);
+    state.stageIdx = idx;
+    state.nodes = [];
+    state.links = [];
+    state.history = [];
+    state.dragStartNode = null;
+    state.snapPos = null;
+    state.particles = [];
+    state.extremeWave = 0;
+
+    const st = STAGES[idx];
+
+    // 1. 固定支点（赤丸）を配置
+    st.anchors.forEach(a => {
+      getOrCreateNode(a.x, a.y, true);
+    });
+
+    // 2. 左岸〜右岸までの道路（床版・コスト0万円）を自動敷設
+    layInitialRoad(st);
+
+    // 3. ビギナーモード＆Stage 1の場合は初期の四角形枠組み（木材）を自動分割接合付きで配置
+    if (usePreset && state.mode === 'beginner' && st.beginnerPreset && st.beginnerPreset.length > 0) {
+      st.beginnerPreset.forEach(b => {
+        addLinkWithAutoSplit({ x: b.x1, y: b.y1 }, { x: b.x2, y: b.y2 }, b.mat);
+      });
+    }
+
+    // 鉄骨ボタンの有効/無効化
+    const steelAllowed = st.allowedMaterials.includes('steel');
+    const btnSteel = document.getElementById('toolSteel');
+    btnSteel.disabled = !steelAllowed;
+    if (!steelAllowed && state.tool === 'steel') {
+      selectTool('wood');
+    }
+
+    // ガイド線ボタン（Stage 1〜3のみ表示、Stage 4は非表示）
+    const btnGuide = document.getElementById('btnGuideToggle');
+    const noGuideNotice = document.getElementById('noGuideNotice');
+    if (st.hasGuide) {
+      btnGuide.style.display = 'inline-flex';
+      noGuideNotice.style.display = 'none';
+    } else {
+      btnGuide.style.display = 'none';
+      noGuideNotice.style.display = 'inline-block';
+    }
+
+    updateStageUI();
+    analyzeStructureAdvice();
+    resizeCanvas();
+  }
+
+  function isAnchorCoord(x, y) {
+    const st = STAGES[state.stageIdx];
+    return st.anchors.some(a => Math.abs(a.x - x) < 1 && Math.abs(a.y - y) < 1);
+  }
+
+  function getOrCreateNode(x, y, fixed = false) {
+    const rx = Math.round(x * 100) / 100;
+    const ry = Math.round(y * 100) / 100;
+    let existing = state.nodes.find(n => Math.hypot(n.x - rx, n.y - ry) < 1.5);
+    if (existing) {
+      if (fixed) existing.fixed = true;
+      return existing;
+    }
+    const node = {
+      id: 'n_' + Math.random().toString(36).slice(2, 9),
+      x: rx, y: ry,
+      ox: rx, oy: ry,
+      vx: 0, vy: 0,
+      fixed: fixed || isAnchorCoord(rx, ry),
+      mass: 1.0
+    };
+    state.nodes.push(node);
+    return node;
+  }
+
+  function addSingleSegment(n1, n2, mat) {
+    if (n1 === n2) return false;
+    const dist = Math.hypot(n2.x - n1.x, n2.y - n1.y);
+    if (dist < 2) return false;
+
+    // 道路部材は左岸〜右岸の道路ライン（ROAD_Y）上にのみ配置可能
+    if (mat === 'road') {
+      const st = STAGES[state.stageIdx];
+      const onRoadY = Math.abs(n1.y - ROAD_Y) < 1.5 && Math.abs(n2.y - ROAD_Y) < 1.5;
+      const inSpan = Math.min(n1.x, n2.x) >= st.spanStart - 1 && Math.max(n1.x, n2.x) <= st.spanEnd + 1;
+      if (!onRoadY || !inSpan) return false;
+    }
+
+    // 同一ノード間にすでに同じ材料の部材が存在する場合は重複追加しない
+    const dupExists = state.links.some(l =>
+      l.mat === mat && ((l.n1 === n1 && l.n2 === n2) || (l.n1 === n2 && l.n2 === n1))
+    );
+    if (dupExists) return false;
+
+    state.links.push({
+      id: 'l_' + Math.random().toString(36).slice(2, 9),
+      n1, n2,
+      mat,
+      restLen: dist,
+      stress: 0,
+      maxStressSeen: 0,
+      broken: false
+    });
+    return true;
+  }
+
+  // 点Pが線分ABの厳密な内部にあるか判定
+  function isPointStrictlyOnSegment(px, py, ax, ay, bx, by) {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return false;
+    if (Math.hypot(px - ax, py - ay) <= 1.5 || Math.hypot(px - bx, py - by) <= 1.5) return false;
+    const t = ((px - ax) * dx + (py - ay) * dy) / (len * len);
+    if (t <= 0 || t >= 1) return false;
+    const perp = Math.abs((px - ax) * dy - (py - ay) * dx) / len;
+    return perp < 1.2;
+  }
+
+  // 2線分ABとCDの交点（T字接触含む）を求める
+  function getSegmentIntersection(ax, ay, bx, by, cx, cy, dx, dy) {
+    const denom = (ax - bx) * (cy - dy) - (ay - by) * (cx - dx);
+    if (Math.abs(denom) < 1e-5) return null;
+    const t = ((ax - cx) * (cy - dy) - (ay - cy) * (cx - dx)) / denom;
+    const u = ((ax - cx) * (ay - by) - (ay - cy) * (ax - bx)) / denom;
+    if (t < -1e-4 || t > 1 + 1e-4 || u < -1e-4 || u > 1 + 1e-4) return null;
+    const ix = ax + t * (bx - ax);
+    const iy = ay + t * (by - ay);
+    return { x: ix, y: iy };
+  }
+
+  // 【重要改善②】途中グリッド交点の自動分割・既存部材へのT字接続・交差分割の完全接合実装
+  function addLinkWithAutoSplit(p1, p2, mat) {
+    const totalDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if (totalDist < 10 || totalDist > MAX_DRAW_DIST) return false;
+
+    const st = STAGES[state.stageIdx];
+    if (mat === 'road') {
+      const onRoadY = Math.abs(p1.y - ROAD_Y) < 1.5 && Math.abs(p2.y - ROAD_Y) < 1.5;
+      const inSpan = Math.min(p1.x, p2.x) >= st.spanStart - 1 && Math.max(p1.x, p2.x) <= st.spanEnd + 1;
+      if (!onRoadY || !inSpan) return false;
+    }
+
+    // 1. 新線分 p1 -> p2 上の分割点をすべて収集
+    const splitPoints = [{ x: p1.x, y: p1.y }, { x: p2.x, y: p2.y }];
+
+    const addUniquePoint = (pt) => {
+      if (!splitPoints.some(sp => Math.hypot(sp.x - pt.x, sp.y - pt.y) < 1.5)) {
+        splitPoints.push({ x: pt.x, y: pt.y });
+      }
+    };
+
+    // 1a. 途中のグリッド交点（50px刻み）を自動検出
+    const minGX = Math.floor(Math.min(p1.x, p2.x) / GRID_SIZE) * GRID_SIZE;
+    const maxGX = Math.ceil(Math.max(p1.x, p2.x) / GRID_SIZE) * GRID_SIZE;
+    const minGY = Math.floor(Math.min(p1.y, p2.y) / GRID_SIZE) * GRID_SIZE;
+    const maxGY = Math.ceil(Math.max(p1.y, p2.y) / GRID_SIZE) * GRID_SIZE;
+
+    for (let gx = minGX; gx <= maxGX; gx += GRID_SIZE) {
+      for (let gy = minGY; gy <= maxGY; gy += GRID_SIZE) {
+        if (!isValidGridPoint(gx, gy)) continue;
+        if (isPointStrictlyOnSegment(gx, gy, p1.x, p1.y, p2.x, p2.y)) {
+          addUniquePoint({ x: gx, y: gy });
+        }
+      }
+    }
+
+    // 1b. 既存ノードで線分 p1 -> p2 上にあるものを検出
+    for (const n of state.nodes) {
+      if (isPointStrictlyOnSegment(n.x, n.y, p1.x, p1.y, p2.x, p2.y)) {
+        addUniquePoint({ x: n.x, y: n.y });
+      }
+    }
+
+    // 1c. 既存部材との交差・T字接続点を検出
+    for (const l of state.links) {
+      const inter = getSegmentIntersection(p1.x, p1.y, p2.x, p2.y, l.n1.x, l.n1.y, l.n2.x, l.n2.y);
+      if (inter) {
+        addUniquePoint(inter);
+      }
+    }
+
+    // 2. 既存部材の分割処理（新線分の端点や交点が既存部材の途中に乗る場合、既存部材を自動分割）
+    const nextLinks = [];
+    for (const l of state.links) {
+      const ptsOnExisting = [];
+      for (const sp of splitPoints) {
+        if (isPointStrictlyOnSegment(sp.x, sp.y, l.n1.x, l.n1.y, l.n2.x, l.n2.y)) {
+          if (!ptsOnExisting.some(pe => Math.hypot(pe.x - sp.x, pe.y - sp.y) < 1.5)) {
+            ptsOnExisting.push(sp);
+          }
+        }
+      }
+
+      if (ptsOnExisting.length === 0) {
+        nextLinks.push(l);
+      } else {
+        // l.n1 -> l.n2 の順に並べ替えて複数本の部材に分割・再接続
+        ptsOnExisting.sort((a, b) =>
+          Math.hypot(a.x - l.n1.x, a.y - l.n1.y) - Math.hypot(b.x - l.n1.x, b.y - l.n1.y)
+        );
+        const chainNodes = [l.n1];
+        for (const pt of ptsOnExisting) {
+          chainNodes.push(getOrCreateNode(pt.x, pt.y, isAnchorCoord(pt.x, pt.y)));
+        }
+        chainNodes.push(l.n2);
+
+        for (let i = 0; i < chainNodes.length - 1; i++) {
+          const a = chainNodes[i];
+          const b = chainNodes[i + 1];
+          const d = Math.hypot(b.x - a.x, b.y - a.y);
+          if (a !== b && d >= 2) {
+            nextLinks.push({
+              id: 'l_' + Math.random().toString(36).slice(2, 9),
+              n1: a,
+              n2: b,
+              mat: l.mat,
+              restLen: d,
+              stress: 0,
+              maxStressSeen: 0,
+              broken: false
+            });
+          }
+        }
+      }
+    }
+    state.links = nextLinks;
+
+    // 3. 新線分 p1 -> p2 の分割点を p1 からの距離順にソートし、節点ごとに連続生成
+    splitPoints.sort((a, b) =>
+      Math.hypot(a.x - p1.x, a.y - p1.y) - Math.hypot(b.x - p1.x, b.y - p1.y)
+    );
+
+    const newChainNodes = splitPoints.map(pt =>
+      getOrCreateNode(pt.x, pt.y, isAnchorCoord(pt.x, pt.y))
+    );
+
+    let anyAdded = false;
+    for (let i = 0; i < newChainNodes.length - 1; i++) {
+      if (addSingleSegment(newChainNodes[i], newChainNodes[i + 1], mat)) {
+        anyAdded = true;
+      }
+    }
+
+    return anyAdded;
+  }
+
+  function saveSnapshot() {
+    const snap = {
+      nodes: state.nodes.map(n => ({ x: n.x, y: n.y, fixed: n.fixed })),
+      links: state.links.map(l => ({
+        x1: l.n1.x, y1: l.n1.y,
+        x2: l.n2.x, y2: l.n2.y,
+        mat: l.mat
+      }))
+    };
+    state.history.push(snap);
+    if (state.history.length > 30) state.history.shift();
+  }
+
+  function undoAction() {
+    if (state.phase !== 'build' || state.history.length === 0) return;
+    const snap = state.history.pop();
+    state.nodes = [];
+    state.links = [];
+    snap.nodes.forEach(n => getOrCreateNode(n.x, n.y, n.fixed));
+    snap.links.forEach(l => {
+      const n1 = getOrCreateNode(l.x1, l.y1);
+      const n2 = getOrCreateNode(l.x2, l.y2);
+      addSingleSegment(n1, n2, l.mat);
+    });
+    cleanupOrphanNodes();
+    sound.playErase();
+    updateBudgetUI();
+    analyzeStructureAdvice();
+    draw();
+  }
+
+  function cleanupOrphanNodes() {
+    const used = new Set();
+    state.links.forEach(l => {
+      used.add(l.n1);
+      used.add(l.n2);
+    });
+    state.nodes = state.nodes.filter(n => n.fixed || used.has(n));
+  }
+
+  function calculateTotalCost() {
+    let total = 0;
+    state.links.forEach(l => {
+      const meters = l.restLen / GRID_SIZE;
+      total += meters * MATERIALS[l.mat].costPerMeter;
+    });
+    return Math.round(total);
+  }
+
+  // 設計中のリアルタイム構造解析（道路連結・三角形形成数・四角形警告・道路支えチェック）
+  function analyzeStructureAdvice() {
+    const tagEl = document.getElementById('adviceTag');
+    const textEl = document.getElementById('adviceText');
+    const st = STAGES[state.stageIdx];
+
+    // 1. 道路が左岸〜右岸までつながっているかチェック
+    const roadAdj = new Map();
+    state.nodes.forEach(n => roadAdj.set(n.id, []));
+    const roadLinks = state.links.filter(l => l.mat === 'road');
+    roadLinks.forEach(l => {
+      roadAdj.get(l.n1.id).push(l.n2.id);
+      roadAdj.get(l.n2.id).push(l.n1.id);
+    });
+
+    const leftRoadStart = state.nodes.find(n => Math.abs(n.x - st.spanStart) < 1.5 && Math.abs(n.y - ROAD_Y) < 1.5);
+    const rightRoadEnd = state.nodes.find(n => Math.abs(n.x - st.spanEnd) < 1.5 && Math.abs(n.y - ROAD_Y) < 1.5);
+    let roadConnected = false;
+    if (leftRoadStart && rightRoadEnd) {
+      const vis = new Set([leftRoadStart.id]);
+      const q = [leftRoadStart.id];
+      while (q.length > 0) {
+        const cur = q.shift();
+        if (cur === rightRoadEnd.id) {
+          roadConnected = true;
+          break;
+        }
+        for (const nxt of (roadAdj.get(cur) || [])) {
+          if (!vis.has(nxt)) {
+            vis.add(nxt);
+            q.push(nxt);
+          }
+        }
+      }
+    }
+
+    if (!roadConnected) {
+      tagEl.className = 'advice-tag warn';
+      tagEl.textContent = '🛣️ 道路が途切れています';
+      textEl.textContent = '車両は「道路」のみ走行できます。「🛣️ 道路（無料）」を選んで左岸から右岸までつなぎましょう！';
+      return;
+    }
+
+    // 2. 構造材（木材・鉄骨）の連結・三角形検出
+    const structLinks = state.links.filter(l => l.mat !== 'road');
+    if (structLinks.length === 0) {
+      tagEl.className = 'advice-tag warn';
+      tagEl.textContent = '⚠️ 道路だけの状態';
+      textEl.textContent = '道路単体では車両の重みで折れてしまいます！道路の上または下に木材・鉄骨で三角形トラスを組もう！';
+      return;
+    }
+
+    const adj = new Map();
+    state.nodes.forEach(n => adj.set(n.id, []));
+    state.links.forEach(l => {
+      if (!adj.get(l.n1.id).includes(l.n2.id)) adj.get(l.n1.id).push(l.n2.id);
+      if (!adj.get(l.n2.id).includes(l.n1.id)) adj.get(l.n2.id).push(l.n1.id);
+    });
+
+    const nodeIds = Array.from(adj.keys());
+    let triangles = 0;
+    for (let i = 0; i < nodeIds.length; i++) {
+      for (let j = i + 1; j < nodeIds.length; j++) {
+        if (!adj.get(nodeIds[i]).includes(nodeIds[j])) continue;
+        for (let k = j + 1; k < nodeIds.length; k++) {
+          if (adj.get(nodeIds[i]).includes(nodeIds[k]) && adj.get(nodeIds[j]).includes(nodeIds[k])) {
+            triangles++;
+          }
+        }
+      }
+    }
+
+    let unbracedQuads = 0;
+    for (let i = 0; i < nodeIds.length; i++) {
+      const u = nodeIds[i];
+      const nu = adj.get(u);
+      for (let j = i + 1; j < nodeIds.length; j++) {
+        const w = nodeIds[j];
+        if (nu.includes(w)) continue;
+        const common = nu.filter(v => adj.get(w).includes(v));
+        if (common.length >= 2) {
+          unbracedQuads++;
+        }
+      }
+    }
+
+    const cost = calculateTotalCost();
+
+    if (unbracedQuads > 0 && triangles === 0) {
+      tagEl.className = 'advice-tag warn';
+      tagEl.textContent = '📐 四角形のまま不安定';
+      textEl.textContent = '四角形は横や上からの力で平行四辺形に潰れます！斜めに筋交いを入れて「三角形」を作ろう！';
+    } else if (cost > st.budget) {
+      tagEl.className = 'advice-tag warn';
+      tagEl.textContent = '💰 予算オーバー';
+      textEl.textContent = `三角形(${triangles}個)は良好！ムダな部材を削るか木材に変えて目標予算(${st.budget}万円)以内に収めよう！`;
+    } else if (unbracedQuads > 0) {
+      tagEl.className = 'advice-tag warn';
+      tagEl.textContent = `🔺 三角形 ${triangles}個`;
+      textEl.textContent = `三角形が${triangles}個できましたが、斜め補強のない四角形が残っています。対角線を足すとさらに強くなります！`;
+    } else if (triangles >= 2) {
+      const sHint = cost <= st.sRankBudget
+        ? `現在${cost}万円でSランク圏内！`
+        : `あと${cost - st.sRankBudget}万円削るとSランク目安(${st.sRankBudget}万円以下)！`;
+      tagEl.className = 'advice-tag good';
+      tagEl.textContent = `✨ 良好なトラス (三角形 ${triangles}個)`;
+      textEl.textContent = `三角形の組み合わせで力が分散されています（${sHint}）。「▶ テスト開始」で確かめよう！`;
+    } else {
+      tagEl.className = 'advice-tag';
+      tagEl.textContent = '💡 構造アドバイス';
+      textEl.textContent = '道路の節点と両岸の赤い支点を三角形トラスでつないで、車両の重さを分散させましょう！';
+    }
+  }
+
+  /* =========================================================================
+     6. ポインタ（タッチ・マウス・右クリック）入力処理
+     ========================================================================= */
+  function findNodeNear(pos, radius = 22) {
+    let best = null;
+    let bestD = radius;
+    for (const n of state.nodes) {
+      const d = Math.hypot(n.x - pos.x, n.y - pos.y);
+      if (d < bestD) {
+        bestD = d;
+        best = n;
+      }
+    }
+    return best;
+  }
+
+  function distToSegment(p, v, w) {
+    const l2 = (w.x - v.x) ** 2 + (w.y - v.y) ** 2;
+    if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
+    let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
+  }
+
+  function findLinkNear(pos, radius = 15) {
+    // 同じ位置に構造材と道路が重なっている場合は、構造材（wood/steel）を優先して選択
+    let bestStruct = null;
+    let bestStructD = radius;
+    let bestRoad = null;
+    let bestRoadD = radius;
+
+    for (const l of state.links) {
+      const d = distToSegment(pos, l.n1, l.n2);
+      if (l.mat !== 'road') {
+        if (d < bestStructD) {
+          bestStructD = d;
+          bestStruct = l;
+        }
+      } else {
+        if (d < bestRoadD) {
+          bestRoadD = d;
+          bestRoad = l;
+        }
+      }
+    }
+    return bestStruct || bestRoad;
+  }
+
+  function eraseLink(link) {
+    if (!link) return;
+    saveSnapshot();
+    state.links = state.links.filter(l => l !== link);
+    cleanupOrphanNodes();
+    sound.playErase();
+    updateBudgetUI();
+    analyzeStructureAdvice();
+    draw();
+  }
+
+  let isPointerDown = false;
+  let pointerMoved = false;
+
+  canvas.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    if (state.phase !== 'build') return;
+    const pos = clientToVirtual(e.clientX, e.clientY);
+    const hit = findLinkNear(pos, 18);
+    if (hit) {
+      eraseLink(hit);
+    } else if (state.dragStartNode) {
+      state.dragStartNode = null;
+      draw();
+    }
+  });
+
+  canvas.addEventListener('pointerdown', e => {
+    if (state.phase !== 'build') return;
+    if (e.button === 2) return;
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    isPointerDown = true;
+    pointerMoved = false;
+
+    const pos = clientToVirtual(e.clientX, e.clientY);
+    state.pointerPos = pos;
+
+    if (state.tool === 'eraser') {
+      const hit = findLinkNear(pos, 18);
+      if (hit) eraseLink(hit);
+      return;
+    }
+
+    const snapped = snapToGrid(pos);
+    state.snapPos = snapped;
+
+    // 2点タップ操作：すでに始点が選択されている場合
+    if (state.dragStartNode) {
+      const dist = Math.hypot(snapped.x - state.dragStartNode.x, snapped.y - state.dragStartNode.y);
+      if (dist < 5) {
+        state.dragStartNode = null;
+        draw();
+        return;
+      }
+      if (dist <= MAX_DRAW_DIST) {
+        saveSnapshot();
+        const added = addLinkWithAutoSplit(
+          { x: state.dragStartNode.x, y: state.dragStartNode.y },
+          { x: snapped.x, y: snapped.y },
+          state.tool
+        );
+        if (added) {
+          sound.playPlace(state.tool);
+          updateBudgetUI();
+          analyzeStructureAdvice();
+        } else {
+          state.history.pop();
+          cleanupOrphanNodes();
+        }
+        state.dragStartNode = null;
+        draw();
+        return;
+      }
+    }
+
+    // 新しい始点を設定
+    state.dragStartNode = findNodeNear(snapped, 6) || { x: snapped.x, y: snapped.y };
+    draw();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (state.phase !== 'build') return;
+    const pos = clientToVirtual(e.clientX, e.clientY);
+    state.pointerPos = pos;
+
+    if (state.tool === 'eraser') {
+      state.hoverLink = findLinkNear(pos, 18);
+      if (isPointerDown && state.hoverLink) {
+        eraseLink(state.hoverLink);
+      }
+      draw();
+      return;
+    }
+
+    const snapped = snapToGrid(pos);
+    state.snapPos = snapped;
+
+    if (isPointerDown && state.dragStartNode) {
+      const dist = Math.hypot(snapped.x - state.dragStartNode.x, snapped.y - state.dragStartNode.y);
+      if (dist >= 10) {
+        pointerMoved = true;
+      }
+    }
+    draw();
+  });
+
+  function handlePointerEnd(e) {
+    if (state.phase !== 'build') return;
+    if (e.pointerId !== undefined && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    const wasDown = isPointerDown;
+    isPointerDown = false;
+
+    if (!wasDown || state.tool === 'eraser') return;
+
+    if (pointerMoved && state.dragStartNode && state.snapPos) {
+      const s = state.dragStartNode;
+      const t = state.snapPos;
+      const dist = Math.hypot(t.x - s.x, t.y - s.y);
+      if (dist >= 10 && dist <= MAX_DRAW_DIST) {
+        saveSnapshot();
+        const added = addLinkWithAutoSplit(
+          { x: s.x, y: s.y },
+          { x: t.x, y: t.y },
+          state.tool
+        );
+        if (added) {
+          sound.playPlace(state.tool);
+          updateBudgetUI();
+          analyzeStructureAdvice();
+        } else {
+          state.history.pop();
+          cleanupOrphanNodes();
+        }
+      }
+      state.dragStartNode = null;
+      draw();
+    }
+  }
+
+  canvas.addEventListener('pointerup', handlePointerEnd);
+  canvas.addEventListener('pointercancel', handlePointerEnd);
+
+  /* =========================================================================
+     7. 2D質点ばね（マス・スプリング）物理エンジン＆車両走行シミュレーション
+     ========================================================================= */
+  let animFrameId = null;
+  let lastTimestamp = 0;
+
+  function startTestMode(isExtreme = false) {
+    const st = STAGES[state.stageIdx];
+    state.phase = 'test';
+    state.dragStartNode = null;
+    state.hoverLink = null;
+    state.particles = [];
+    state.testElapsed = 0;
+    state.failureInfo = null;
+
+    if (isExtreme) {
+      state.extremeWave = Math.max(1, state.extremeWave + 1);
+    } else {
+      state.extremeWave = 0;
+      state.currentMaxLoad = 0;
+    }
+
+    // ノードの物理状態初期化（自重を計算）
+    state.nodes.forEach(n => {
+      n.x = n.ox;
+      n.y = n.oy;
+      n.vx = 0;
+      n.vy = 0;
+      n.mass = 0.6;
+    });
+
+    state.links.forEach(l => {
+      l.stress = 0;
+      l.maxStressSeen = 0;
+      l.broken = false;
+      const meters = l.restLen / GRID_SIZE;
+      const halfMass = meters * MATERIALS[l.mat].density * 0.5;
+      l.n1.mass += halfMass;
+      l.n2.mass += halfMass;
+    });
+
+    // 車両生成（極限テスト時は1トンずつ重量が増加する連隊車両）
+    const extraTons = state.extremeWave > 0 ? state.extremeWave * 1.0 : 0;
+    const totalWeight = st.vehicle.weight + extraTons;
+    const vName = state.extremeWave > 0
+      ? `極限連隊 Lv.${state.extremeWave}`
+      : st.vehicle.name;
+
+    state.vehicle = {
+      name: vName,
+      weight: totalWeight,
+      width: st.vehicle.width,
+      height: st.vehicle.height,
+      wheelBase: st.vehicle.wheelBase,
+      speed: st.vehicle.speed,
+      color: state.extremeWave > 0 ? '#ea580c' : st.vehicle.color,
+      x: st.spanStart - 60,
+      y: ROAD_Y,
+      vy: 0,
+      angle: 0,
+      fallen: false
+    };
+
+    // UI切り替え
+    document.getElementById('actionBar').classList.add('testing-mode');
+    document.getElementById('buildControls').style.display = 'none';
+    document.getElementById('testControls').style.display = '';
+    document.getElementById('btnStartTest').style.display = 'none';
+    document.getElementById('btnStopTest').style.display = 'inline-flex';
+    document.getElementById('testVehicleLabel').textContent = `${state.vehicle.name} (${totalWeight.toFixed(1)}t)`;
+    document.getElementById('stressMeterFill').style.width = '0%';
+    document.getElementById('stressMeterText').textContent = '0%';
+    document.getElementById('progressText').textContent = '0%';
+    canvas.style.cursor = 'default';
+
+    sound.playTestStart();
+    lastTimestamp = performance.now();
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = requestAnimationFrame(simulationLoop);
+  }
+
+  function stopTestMode(restoreVisual = true) {
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+    sound.stopEngine();
+    state.phase = 'build';
+    state.vehicle = null;
+    state.particles = [];
+
+    state.nodes.forEach(n => {
+      n.x = n.ox;
+      n.y = n.oy;
+      n.vx = 0;
+      n.vy = 0;
+    });
+    state.links.forEach(l => {
+      l.stress = 0;
+      l.broken = false;
+    });
+
+    document.getElementById('actionBar').classList.remove('testing-mode');
+    document.getElementById('buildControls').style.display = '';
+    document.getElementById('testControls').style.display = 'none';
+    document.getElementById('btnStartTest').style.display = 'inline-flex';
+    document.getElementById('btnStopTest').style.display = 'none';
+    canvas.style.cursor = state.tool === 'eraser' ? 'not-allowed' : 'crosshair';
+
+    if (restoreVisual) draw();
+  }
+
+  function simulationLoop(timestamp) {
+    if (state.phase !== 'test') return;
+    const rawDt = (timestamp - lastTimestamp) / 1000;
+    lastTimestamp = timestamp;
+    const dt = Math.min(Math.max(rawDt, 0.005), 0.033);
+    state.testElapsed += dt;
+
+    const status = stepPhysics(dt);
+    updateParticles(dt);
+    draw();
+
+    if (status === 'clear') {
+      if (state.extremeWave > 0) {
+        // 極限荷重テスト中は自動で次の+1.0t連隊車両ウェーブへ連続突入！
+        state.currentMaxLoad = state.vehicle.weight;
+        sound.playPlace('steel');
+        startTestMode(true);
+        return;
+      } else {
+        state.currentMaxLoad = state.vehicle.weight;
+        finishTest(true);
+        return;
+      }
+    } else if (status === 'fail') {
+      if (state.extremeWave > 0 && state.currentMaxLoad > 0) {
+        finishTest(true, true);
+      } else {
+        finishTest(false);
+      }
+      return;
+    }
+
+    animFrameId = requestAnimationFrame(simulationLoop);
+  }
+
+  // タイヤ接地判定：「道路（road）」属性の部材のみに対して行う（木材・鉄骨はすり抜け通過）
+  function getDeckHeightAt(wx) {
+    const st = STAGES[state.stageIdx];
+    if (wx <= st.spanStart) return { y: ROAD_Y, link: null, t: 0 };
+    if (wx >= st.spanEnd) return { y: ROAD_Y, link: null, t: 0 };
+
+    let bestY = Infinity;
+    let bestLink = null;
+    let bestT = 0;
+
+    for (const l of state.links) {
+      if (l.broken || l.mat !== 'road') continue;
+
+      const x1 = l.n1.x;
+      const x2 = l.n2.x;
+      const minX = Math.min(x1, x2) - 2;
+      const maxX = Math.max(x1, x2) + 2;
+      if (wx >= minX && wx <= maxX) {
+        const span = x2 - x1;
+        const t = Math.abs(span) < 0.001 ? 0.5 : Math.max(0, Math.min(1, (wx - x1) / span));
+        const yAt = l.n1.y + t * (l.n2.y - l.n1.y);
+        if (yAt < bestY) {
+          bestY = yAt;
+          bestLink = l;
+          bestT = t;
+        }
+      }
+    }
+
+    if (bestLink) {
+      return { y: bestY, link: bestLink, t: bestT };
+    }
+    return null;
+  }
+
+  function stepPhysics(dt) {
+    const st = STAGES[state.stageIdx];
+    const v = state.vehicle;
+    const SUBSTEPS = 14;
+    const subDt = dt / SUBSTEPS;
+    const SELF_GRAVITY = 26;
+    const LOAD_SCALE = 210;
+    const ROAD_BENDING_K = 430; // 床版の局所曲げ剛性（2mトラス区間の道路を安定させる）
+
+    // 車両の水平移動
+    if (!v.fallen) {
+      v.x += v.speed * dt;
+    }
+
+    const halfWB = v.wheelBase * 0.45;
+    const rearX = v.x - halfWB;
+    const frontX = v.x + halfWB;
+
+    const rearSurf = getDeckHeightAt(rearX);
+    const frontSurf = getDeckHeightAt(frontX);
+
+    // 車両の高さ・傾き・水没判定
+    if (!v.fallen) {
+      if (rearSurf && frontSurf) {
+        const targetY = (rearSurf.y + frontSurf.y) * 0.5;
+        if (targetY - v.y > 26) {
+          v.fallen = true;
+        } else {
+          v.y = targetY;
+          v.vy = 0;
+          v.angle = Math.atan2(frontSurf.y - rearSurf.y, v.wheelBase * 0.9);
+        }
+      } else {
+        v.vy += 540 * dt;
+        v.y += v.vy * dt;
+        v.angle += (frontSurf ? -1.4 : 1.8) * dt;
+        if (v.y > ROAD_Y + 34) {
+          v.fallen = true;
+        }
+      }
+
+      if (frontX >= st.spanEnd - 2 && v.y > ROAD_Y + 14) {
+        v.fallen = true;
+      }
+    } else {
+      v.vy += 640 * dt;
+      v.y += v.vy * dt;
+      v.angle += 2.2 * dt;
+    }
+
+    // 道路の連続チェーン（曲げ剛性計算用）を特定
+    const activeRoadLinks = state.links.filter(l => !l.broken && l.mat === 'road');
+    const roadNeighbors = new Map();
+    for (const rl of activeRoadLinks) {
+      if (!roadNeighbors.has(rl.n1)) roadNeighbors.set(rl.n1, []);
+      if (!roadNeighbors.has(rl.n2)) roadNeighbors.set(rl.n2, []);
+      roadNeighbors.get(rl.n1).push(rl.n2);
+      roadNeighbors.get(rl.n2).push(rl.n1);
+    }
+
+    let peakStress = 0;
+
+    for (let step = 0; step < SUBSTEPS; step++) {
+      const forces = new Map();
+      for (const n of state.nodes) {
+        forces.set(n, { fx: 0, fy: n.fixed ? 0 : n.mass * SELF_GRAVITY });
+      }
+
+      // 車両の車輪荷重を道路部材の節点へ分配
+      if (!v.fallen) {
+        const wheelForce = v.weight * 0.5 * LOAD_SCALE;
+        if (rearSurf && rearSurf.link) {
+          const f1 = forces.get(rearSurf.link.n1);
+          const f2 = forces.get(rearSurf.link.n2);
+          if (f1) f1.fy += wheelForce * (1 - rearSurf.t);
+          if (f2) f2.fy += wheelForce * rearSurf.t;
+        }
+        if (frontSurf && frontSurf.link) {
+          const f1 = forces.get(frontSurf.link.n1);
+          const f2 = forces.get(frontSurf.link.n2);
+          if (f1) f1.fy += wheelForce * (1 - frontSurf.t);
+          if (f2) f2.fy += wheelForce * frontSurf.t;
+        }
+      }
+
+      // 道路床版の曲げ剛性（隣接する2本の道路セグメントの直線維持復元力）
+      for (const [midNode, nbrs] of roadNeighbors.entries()) {
+        if (nbrs.length === 2) {
+          const nL = nbrs[0];
+          const nR = nbrs[1];
+          const midTargetY = (nL.y + nR.y) * 0.5;
+          const dy = midTargetY - midNode.y;
+          const bendForce = dy * ROAD_BENDING_K;
+          forces.get(midNode).fy += bendForce;
+          forces.get(nL).fy -= bendForce * 0.5;
+          forces.get(nR).fy -= bendForce * 0.5;
+        }
+      }
+
+      // ばねの伸縮・減衰・応力計算
+      for (const l of state.links) {
+        if (l.broken) continue;
+        const dx = l.n2.x - l.n1.x;
+        const dy = l.n2.y - l.n1.y;
+        const dist = Math.hypot(dx, dy) || 0.0001;
+        const ux = dx / dist;
+        const uy = dy / dist;
+
+        const strain = (dist - l.restLen) / l.restLen;
+        const k = MATERIALS[l.mat].stiffness * 2800;
+        const springF = strain * k;
+
+        const rvx = l.n2.vx - l.n1.vx;
+        const rvy = l.n2.vy - l.n1.vy;
+        const relVel = rvx * ux + rvy * uy;
+        const totalF = springF + relVel * 20;
+
+        const f1 = forces.get(l.n1);
+        const f2 = forces.get(l.n2);
+        f1.fx += totalF * ux;
+        f1.fy += totalF * uy;
+        f2.fx -= totalF * ux;
+        f2.fy -= totalF * uy;
+
+        const settleFactor = state.testElapsed < 0.12 ? 0.45 : 1.0;
+        const stress = (Math.abs(springF) / 500) / MATERIALS[l.mat].maxForce * settleFactor;
+        l.stress = stress;
+        if (stress > l.maxStressSeen) l.maxStressSeen = stress;
+        if (stress > peakStress) peakStress = stress;
+
+        // 限界（100%）を超えたら破断！
+        if (stress >= 1.0 && state.testElapsed >= 0.12) {
+          l.broken = true;
+          sound.playSnap();
+          const mx = (l.n1.x + l.n2.x) * 0.5;
+          const my = (l.n1.y + l.n2.y) * 0.5;
+          spawnSnapParticles(mx, my, l.mat);
+
+          if (!state.failureInfo) {
+            const spanRatio = (mx - st.spanStart) / Math.max(1, st.spanEnd - st.spanStart);
+            const locDesc = spanRatio < 0.35 ? '左岸の近く' : spanRatio > 0.65 ? '右岸の近く' : '橋の中央付近';
+            const forceType = strain >= 0 ? '引っ張る力（引張力）' : '押しつぶす力（圧縮力）';
+            state.failureInfo = {
+              reason: 'break',
+              matName: MATERIALS[l.mat].name,
+              matKey: l.mat,
+              locationDesc: locDesc,
+              forceType
+            };
+          }
+        }
+      }
+
+      // 速度・位置の積分（減衰付きシンプレクティックオイラー法）
+      for (const n of state.nodes) {
+        if (n.fixed) continue;
+        const f = forces.get(n);
+        n.vx = (n.vx + (f.fx / n.mass) * subDt) * 0.992;
+        n.vy = (n.vy + (f.fy / n.mass) * subDt) * 0.992;
+        n.x += n.vx * subDt;
+        n.y += n.vy * subDt;
+      }
+    }
+
+    // メーターUI更新
+    const stressPct = Math.min(100, Math.round(peakStress * 100));
+    const sFill = document.getElementById('stressMeterFill');
+    sFill.style.width = stressPct + '%';
+    sFill.style.background = getStressColor(peakStress);
+    document.getElementById('stressMeterText').textContent = stressPct + '%';
+
+    const prog = Math.max(0, Math.min(100, Math.round(((v.x - st.spanStart) / (st.spanEnd - st.spanStart)) * 100)));
+    document.getElementById('progressText').textContent = prog + '%';
+
+    // 水没判定
+    if (v.y >= WATER_Y) {
+      spawnSplashParticles(v.x, WATER_Y);
+      if (!state.failureInfo) {
+        state.failureInfo = { reason: 'fall' };
+      }
+      return 'fail';
+    }
+
+    // 対岸通過判定
+    if (!v.fallen && v.x >= st.spanEnd + 42) {
+      return 'clear';
+    }
+
+    return 'running';
+  }
+
+  function spawnSnapParticles(x, y, mat) {
+    const color = mat === 'steel' ? '#64748b' : mat === 'road' ? '#334155' : '#d97706';
+    for (let i = 0; i < 12; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 140;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 60,
+        size: 3 + Math.random() * 4,
+        color,
+        life: 0.7 + Math.random() * 0.4
+      });
+    }
+  }
+
+  function spawnSplashParticles(x, y) {
+    for (let i = 0; i < 18; i++) {
+      const ang = -Math.PI * (0.15 + Math.random() * 0.7);
+      const spd = 80 + Math.random() * 180;
+      state.particles.push({
+        x: x + (Math.random() - 0.5) * 30,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        size: 3.5 + Math.random() * 4,
+        color: '#38bdf8',
+        life: 0.75
+      });
+    }
+  }
+
+  function updateParticles(dt) {
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.vy += 420 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) {
+        state.particles.splice(i, 1);
+      }
+    }
+  }
+
+  /* =========================================================================
+     8. テスト終了・ランク評価（S / A / B / C / E）・原因分析・豆知識カード
+     ========================================================================= */
+  function finishTest(success, fromExtremeCollapse = false) {
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+    sound.stopEngine();
+
+    const st = STAGES[state.stageIdx];
+    const cost = calculateTotalCost();
+    const recordedLoad = success ? Math.max(st.vehicle.weight, state.currentMaxLoad) : 0;
+    const eff = success ? (recordedLoad * 100) / Math.max(1, cost) : 0;
+    const aRankBudget = Math.round(st.budget * 0.85);
+
+    // 納得感のあるランク判定（S / A / B / C / E）
+    let rank = 'E';
+    if (success) {
+      if (cost > st.budget) {
+        rank = 'C';
+      } else if (cost <= st.sRankBudget || (fromExtremeCollapse && state.extremeWave >= 3)) {
+        rank = 'S';
+      } else if (cost <= aRankBudget) {
+        rank = 'A';
+      } else {
+        rank = 'B';
+      }
+    }
+
+    if (success) {
+      sound.playFanfare();
+      const rankOrder = { E: 0, C: 1, B: 2, A: 3, S: 4 };
+      const prev = state.records[state.mode][state.stageIdx];
+      const isNewBest = !prev
+        || rankOrder[rank] > rankOrder[prev.rank]
+        || (rankOrder[rank] === rankOrder[prev.rank] && recordedLoad > prev.load)
+        || (rankOrder[rank] === rankOrder[prev.rank] && recordedLoad === prev.load && cost < prev.cost);
+
+      if (isNewBest) {
+        state.records[state.mode][state.stageIdx] = { rank, load: recordedLoad, eff, cost };
+        saveRecords();
+        updateStageUI();
+      }
+    } else {
+      sound.playFail();
+    }
+
+    // 結果モーダルの表示構築
+    const badge = document.getElementById('resRankBadge');
+    badge.className = `rank-badge-lg rank-${rank}-bg`;
+    document.getElementById('resRankChar').textContent = rank;
+
+    const headline = document.getElementById('resHeadline');
+    const subline = document.getElementById('resSubline');
+    if (!success) {
+      headline.textContent = '橋が崩壊してしまいました…';
+      subline.textContent = '赤く光った場所（力の集中点）を補強して再挑戦しよう！';
+    } else if (fromExtremeCollapse) {
+      headline.textContent = `極限荷重テスト記録：${recordedLoad.toFixed(1)} トン達成！`;
+      subline.textContent = `限界まで耐え抜きました！（使用コスト: ${cost}万円 / コスパ指数: ${eff.toFixed(2)}）`;
+    } else if (rank === 'C') {
+      headline.textContent = 'クリア！（目標予算オーバー）';
+      subline.textContent = `車両は渡りきりましたが、目標予算(${st.budget}万円)を超えています。ムダな部材を減らしてB/A/Sランクを目指そう！`;
+    } else if (rank === 'S') {
+      headline.textContent = '最適化マスター！Sランク達成！';
+      subline.textContent = `Sランク目安(${st.sRankBudget}万円以下)をクリア！丈夫さと低コストを両立した理想の構造です！`;
+    } else if (rank === 'A') {
+      headline.textContent = '優秀な構造！Aランククリア！';
+      subline.textContent = `目標予算の85%以下でクリア！あと${cost - st.sRankBudget}万円削るとSランク達成です！`;
+    } else {
+      headline.textContent = 'ステージクリア！（Bランク）';
+      subline.textContent = `目標予算(${st.budget}万円)内で安全に通過！ムダな部材を削るとA・Sランクが狙えます。`;
+    }
+
+    document.getElementById('resLoadVal').textContent = success ? `${recordedLoad.toFixed(1)} t` : `0.0 t (失敗)`;
+    document.getElementById('resCostVal').textContent = `${cost} / ${st.budget} 万円`;
+    document.getElementById('resEfficiencyVal').textContent = success ? `${st.sRankBudget}万以下 / ${eff.toFixed(2)}` : `${st.sRankBudget}万円以下`;
+
+    const analysisBox = document.getElementById('resAnalysisBox');
+    const triviaCard = document.getElementById('resTriviaCard');
+
+    if (!success) {
+      analysisBox.style.display = 'block';
+      triviaCard.style.display = 'none';
+      document.getElementById('resAnalysisText').innerHTML = buildFailureAnalysis();
+    } else {
+      analysisBox.style.display = 'none';
+      triviaCard.style.display = 'flex';
+      const card = selectTriviaCard(st);
+      document.getElementById('resTriviaSvg').innerHTML = card.svg;
+      document.getElementById('resTriviaTitle').textContent = `🏛 現実の建築物：${card.title}`;
+      document.getElementById('resTriviaDesc').textContent = card.desc;
+    }
+
+    // ボタン表示制御
+    const btnExtreme = document.getElementById('btnExtremeTest');
+    btnExtreme.style.display = (state.mode === 'challenge' && success && !fromExtremeCollapse) ? 'inline-flex' : 'none';
+
+    const btnNext = document.getElementById('btnNextStage');
+    btnNext.style.display = (success && state.stageIdx < STAGES.length - 1) ? 'inline-flex' : 'none';
+
+    openModal('resultModal');
+  }
+
+  function buildFailureAnalysis() {
+    const info = state.failureInfo;
+    if (info && info.reason === 'break') {
+      if (info.matKey === 'road') {
+        return `<strong>${info.locationDesc}の「道路（床版）」</strong>が、強い<strong>${info.forceType}</strong>に耐えきれず限界（100%）を超えて折れました。<br>👉 <strong>次の改善アクション：</strong>道路単体では弱いため、道路の上や下に木材・鉄骨で<strong>三角形トラスやアーチ</strong>を組んで道路を支えましょう！`;
+      }
+      const steelHint = STAGES[state.stageIdx].allowedMaterials.includes('steel') && info.matKey === 'wood'
+        ? 'または、赤く光っていた部分だけを頑丈な<strong>「鉄骨」</strong>に変えてみましょう。'
+        : 'この部分に斜めの筋交いを入れて<strong>「三角形」</strong>を増やし、力を分散させてみましょう！';
+      return `最も負担が集中した<strong>${info.locationDesc}の「${info.matName}」</strong>が、強い<strong>${info.forceType}</strong>に耐えきれず限界（100%）を超えて折れました。<br>👉 <strong>次の改善アクション：</strong>${steelHint}`;
+    }
+    return '車両が通る「道路」が途切れているため川に落ちてしまいました。<br>👉 <strong>次の改善アクション：</strong>「🛣️ 道路（無料）」を選んで左岸から右岸まで道路を途切れなくつなぎ、上下から三角形トラスで支えましょう！';
+  }
+
+  function selectTriviaCard(st) {
+    const usedSteel = state.links.some(l => l.mat === 'steel');
+    let candidates = TRIVIA_CARDS.filter(c =>
+      st.triviaTags.includes('all') || c.tags.some(t => st.triviaTags.includes(t))
+    );
+    if (usedSteel) {
+      const steelCards = candidates.filter(c => c.tags.includes('steel') || c.tags.includes('hybrid'));
+      if (steelCards.length > 0) candidates = steelCards;
+    }
+    if (candidates.length === 0) candidates = TRIVIA_CARDS;
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  /* =========================================================================
+     9. ライト／ダークテーマ対応カラーパレット & 応力ヒートマップ色
+     ========================================================================= */
+  function isDarkTheme() {
+    if (state.theme === 'dark') return true;
+    if (state.theme === 'light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function getCanvasPalette() {
+    if (isDarkTheme()) {
+      return {
+        bg: '#0d1526',
+        gridMinor: 'rgba(56, 189, 248, 0.08)',
+        gridMajor: 'rgba(56, 189, 248, 0.19)',
+        roadGuide: 'rgba(56, 189, 248, 0.25)',
+        guideWood: 'rgba(34, 211, 238, 0.58)',
+        guideSteel: 'rgba(251, 191, 36, 0.72)',
+        bankFill: '#1e293b',
+        bankStroke: '#334155',
+        bankTop: '#22c55e',
+        waterTop: 'rgba(14, 165, 233, 0.35)',
+        waterBottom: 'rgba(2, 132, 199, 0.65)',
+        roadMain: '#475569',
+        roadBorder: '#0f172a',
+        roadCenter: '#f8fafc',
+        woodMain: '#f59e0b',
+        woodBorder: '#78350f',
+        steelMain: '#cbd5e1',
+        steelBorder: '#334155',
+        nodeFill: '#f8fafc',
+        nodeStroke: '#0f172a',
+        anchorFill: '#ef4444',
+        anchorRing: 'rgba(239, 68, 68, 0.35)',
+        labelMuted: '#94a3b8'
+      };
+    }
+    return {
+      bg: '#ffffff',
+      gridMinor: 'rgba(2, 132, 199, 0.08)',
+      gridMajor: 'rgba(2, 132, 199, 0.18)',
+      roadGuide: 'rgba(2, 132, 199, 0.28)',
+      guideWood: 'rgba(6, 182, 212, 0.65)',
+      guideSteel: 'rgba(217, 119, 6, 0.75)',
+      bankFill: '#cbd5e1',
+      bankStroke: '#94a3b8',
+      bankTop: '#16a34a',
+      waterTop: 'rgba(56, 189, 248, 0.38)',
+      waterBottom: 'rgba(2, 132, 199, 0.68)',
+      roadMain: '#334155',
+      roadBorder: '#0f172a',
+      roadCenter: '#f8fafc',
+      woodMain: '#d97706',
+      woodBorder: '#78350f',
+      steelMain: '#64748b',
+      steelBorder: '#1e293b',
+      nodeFill: '#ffffff',
+      nodeStroke: '#1e293b',
+      anchorFill: '#dc2626',
+      anchorRing: 'rgba(220, 38, 38, 0.25)',
+      labelMuted: '#64748b'
+    };
+  }
+
+  // 応力ヒートマップ：0〜50% 緑 -> 50〜80% 黄 -> 80%〜 赤
+  function getStressColor(stress) {
+    const s = Math.max(0, Math.min(1.2, stress));
+    if (s <= 0.5) {
+      const t = s / 0.5;
+      const r = Math.round(34 + (234 - 34) * t);
+      const g = Math.round(197 + (179 - 197) * t);
+      const b = Math.round(94 + (8 - 94) * t);
+      return `rgb(${r},${g},${b})`;
+    } else if (s <= 0.8) {
+      const t = (s - 0.5) / 0.3;
+      const r = Math.round(234 + (239 - 234) * t);
+      const g = Math.round(179 + (68 - 179) * t);
+      const b = Math.round(8 + (68 - 8) * t);
+      return `rgb(${r},${g},${b})`;
+    }
+    return '#ef4444';
+  }
+
+  /* =========================================================================
+     10. HTML5 Canvas 描画エンジン（設計ガイド線・3部材・応力ヒートマップ）
+     ========================================================================= */
+  function draw() {
+    const pal = getCanvasPalette();
+    const { scale, offsetX, offsetY, dpr } = viewTransform;
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, offsetX * dpr, offsetY * dpr);
+
+    drawGrid(pal);
+    drawWater(pal);
+    drawBanks(pal);
+
+    // Stage 1〜3 設計ガイド線（うっすら半透明のシアン・アンバー点線）
+    if (state.phase === 'build' && state.showGuide) {
+      drawStageBlueprintGuide(pal);
+    }
+
+    drawLinks(pal);
+    if (state.phase === 'build') {
+      drawBuildGuides(pal);
+    }
+    drawNodes(pal);
+    drawParticles();
+
+    if (state.phase === 'test' && state.vehicle) {
+      drawVehicle(state.vehicle);
+    } else if (state.phase === 'build') {
+      const st = STAGES[state.stageIdx];
+      drawVehicle({
+        ...st.vehicle,
+        x: st.spanStart - 56,
+        y: ROAD_Y,
+        angle: 0
+      }, 0.85);
+    }
+
+    ctx.restore();
+  }
+
+  function drawGrid(pal) {
+    const startX = -300;
+    const endX = VIRTUAL_W + 300;
+    const startY = -100;
+    const endY = VIRTUAL_H + 100;
+
+    for (let x = startX; x <= endX; x += GRID_SIZE) {
+      const major = (x % (GRID_SIZE * 2) === 0);
+      ctx.strokeStyle = major ? pal.gridMajor : pal.gridMinor;
+      ctx.lineWidth = major ? 1.2 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(x, startY);
+      ctx.lineTo(x, endY);
+      ctx.stroke();
+    }
+
+    for (let y = startY; y <= endY; y += GRID_SIZE) {
+      const major = (y % (GRID_SIZE * 2) === 0);
+      ctx.strokeStyle = major ? pal.gridMajor : pal.gridMinor;
+      ctx.lineWidth = major ? 1.2 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(startX, y);
+      ctx.lineTo(endX, y);
+      ctx.stroke();
+    }
+
+    // 道路の高さ基準ガイド線
+    const st = STAGES[state.stageIdx];
+    ctx.save();
+    ctx.strokeStyle = pal.roadGuide;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(st.spanStart, ROAD_Y);
+    ctx.lineTo(st.spanEnd, ROAD_Y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Stage 1〜3 模範構造ガイド線（シアン=木材 / アンバー=鉄骨の半透明点線）
+  function drawStageBlueprintGuide(pal) {
+    const st = STAGES[state.stageIdx];
+    if (!st.hasGuide || !st.guideLines || st.guideLines.length === 0) return;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.setLineDash([7, 6]);
+
+    for (const g of st.guideLines) {
+      const isSteelGuide = g.mat === 'steel';
+      ctx.strokeStyle = isSteelGuide ? pal.guideSteel : pal.guideWood;
+      ctx.lineWidth = isSteelGuide ? 5 : 4;
+      ctx.beginPath();
+      ctx.moveTo(g.x1, g.y1);
+      ctx.lineTo(g.x2, g.y2);
+      ctx.stroke();
+
+      // ガイド節点の小さなマーカー
+      ctx.fillStyle = isSteelGuide ? pal.guideSteel : pal.guideWood;
+      ctx.beginPath();
+      ctx.arc(g.x1, g.y1, 3.5, 0, Math.PI * 2);
+      ctx.arc(g.x2, g.y2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // ガイド凡例ラベルを左上に小さく表示
+    ctx.setLineDash([]);
+    const labelX = st.spanStart;
+    const labelY = 205;
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    if (st.allowedMaterials.includes('steel')) {
+      ctx.fillStyle = pal.guideWood;
+      ctx.fillText('--- 木材ガイド', labelX, labelY);
+      ctx.fillStyle = pal.guideSteel;
+      ctx.fillText('--- 鉄骨ガイド（負担集中部）', labelX + 95, labelY);
+    } else {
+      ctx.fillStyle = pal.guideWood;
+      ctx.fillText(`💡 設計ガイド線（${st.guideLabel}）`, labelX, labelY);
+    }
+
+    ctx.restore();
+  }
+
+  function drawWater(pal) {
+    const grad = ctx.createLinearGradient(0, WATER_Y, 0, VIRTUAL_H + 120);
+    grad.addColorStop(0, pal.waterTop);
+    grad.addColorStop(1, pal.waterBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(-400, WATER_Y, VIRTUAL_W + 800, VIRTUAL_H - WATER_Y + 200);
+
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = -400; x <= VIRTUAL_W + 400; x += 25) {
+      const waveY = WATER_Y + Math.sin((x + state.testElapsed * 60) * 0.05) * 2.5;
+      if (x === -400) ctx.moveTo(x, waveY);
+      else ctx.lineTo(x, waveY);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBanks(pal) {
+    const st = STAGES[state.stageIdx];
+
+    // 左岸
+    ctx.fillStyle = pal.bankFill;
+    ctx.strokeStyle = pal.bankStroke;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.rect(-400, ROAD_Y, st.spanStart + 400, VIRTUAL_H - ROAD_Y + 200);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = pal.bankTop;
+    ctx.fillRect(-400, ROAD_Y, st.spanStart + 400, 10);
+
+    // 右岸
+    ctx.fillStyle = pal.bankFill;
+    ctx.beginPath();
+    ctx.rect(st.spanEnd, ROAD_Y, VIRTUAL_W - st.spanEnd + 400, VIRTUAL_H - ROAD_Y + 200);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = pal.bankTop;
+    ctx.fillRect(st.spanEnd, ROAD_Y, VIRTUAL_W - st.spanEnd + 400, 10);
+
+    // スパン（川幅）寸法線表示
+    const spanMeters = (st.spanEnd - st.spanStart) / GRID_SIZE;
+    const midX = (st.spanStart + st.spanEnd) * 0.5;
+    const dimY = WATER_Y - 14;
+    ctx.save();
+    ctx.strokeStyle = pal.labelMuted;
+    ctx.fillStyle = pal.labelMuted;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(st.spanStart + 8, dimY);
+    ctx.lineTo(st.spanEnd - 8, dimY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`川幅（スパン）：${spanMeters.toFixed(1)} m`, midX, dimY - 5);
+    ctx.restore();
+  }
+
+  function drawLinks(pal) {
+    // 道路を先に描き、その上に木材・鉄骨を描画（道路と構造材が重なっても視認しやすい）
+    const sortedLinks = [...state.links].sort((a, b) => {
+      if (a.mat === 'road' && b.mat !== 'road') return -1;
+      if (a.mat !== 'road' && b.mat === 'road') return 1;
+      return 0;
+    });
+
+    for (const l of sortedLinks) {
+      if (l.broken) continue;
+
+      const isHoveredErase = (state.phase === 'build' && state.tool === 'eraser' && state.hoverLink === l);
+      const isRoad = l.mat === 'road';
+      const thickness = isRoad ? 11 : (l.mat === 'steel' ? 8.5 : 6.5);
+
+      ctx.save();
+      ctx.lineCap = 'round';
+
+      // 外枠
+      ctx.strokeStyle = isHoveredErase
+        ? '#ef4444'
+        : isRoad
+          ? pal.roadBorder
+          : (l.mat === 'steel' ? pal.steelBorder : pal.woodBorder);
+      ctx.lineWidth = thickness + 3;
+      ctx.beginPath();
+      ctx.moveTo(l.n1.x, l.n1.y);
+      ctx.lineTo(l.n2.x, l.n2.y);
+      ctx.stroke();
+
+      // 本体色
+      if (isHoveredErase) {
+        ctx.strokeStyle = '#fca5a5';
+      } else if (state.phase === 'test') {
+        ctx.strokeStyle = getStressColor(l.stress);
+      } else if (isRoad) {
+        ctx.strokeStyle = pal.roadMain;
+      } else {
+        ctx.strokeStyle = l.mat === 'steel' ? pal.steelMain : pal.woodMain;
+      }
+      ctx.lineWidth = thickness;
+      ctx.beginPath();
+      ctx.moveTo(l.n1.x, l.n1.y);
+      ctx.lineTo(l.n2.x, l.n2.y);
+      ctx.stroke();
+
+      // 道路のセンターライン（白破線）
+      if (isRoad && !isHoveredErase) {
+        ctx.strokeStyle = pal.roadCenter;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(l.n1.x, l.n1.y);
+        ctx.lineTo(l.n2.x, l.n2.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 鉄骨のリベット模様
+      if (l.mat === 'steel' && state.phase === 'build' && !isHoveredErase) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(l.n1.x, l.n1.y);
+        ctx.lineTo(l.n2.x, l.n2.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // テスト中に応力72%以上の危険部材へパーセント数値バッジ表示
+      if (state.phase === 'test' && l.stress >= 0.72) {
+        const mx = (l.n1.x + l.n2.x) * 0.5;
+        const my = (l.n1.y + l.n2.y) * 0.5 - 11;
+        const pct = Math.min(100, Math.round(l.stress * 100));
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.roundRect(mx - 17, my - 9, 34, 15, 4);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(pct + '%', mx, my + 2);
+      }
+
+      ctx.restore();
+    }
+  }
+
+  function drawBuildGuides(pal) {
+    if (state.snapPos && state.tool !== 'eraser') {
+      ctx.save();
+      ctx.strokeStyle = state.tool === 'road' ? '#0ea5e9' : state.tool === 'steel' ? '#64748b' : '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(state.snapPos.x, state.snapPos.y, 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (state.dragStartNode && state.snapPos) {
+      const s = state.dragStartNode;
+      const e = state.snapPos;
+      const dist = Math.hypot(e.x - s.x, e.y - s.y);
+      const valid = dist >= 10 && dist <= MAX_DRAW_DIST;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.25)';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (dist >= 10) {
+        ctx.strokeStyle = valid
+          ? (state.tool === 'road' ? '#0ea5e9' : state.tool === 'steel' ? '#38bdf8' : '#f59e0b')
+          : '#ef4444';
+        ctx.lineWidth = 5;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(e.x, e.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const meters = dist / GRID_SIZE;
+        const cost = Math.round(meters * MATERIALS[state.tool].costPerMeter);
+        const mx = (s.x + e.x) * 0.5;
+        const my = (s.y + e.y) * 0.5 - 14;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(mx - 42, my - 10, 84, 18, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        const costLabel = state.tool === 'road' ? '無料' : `${cost}万`;
+        ctx.fillText(valid ? `${meters.toFixed(1)}m / ${costLabel}` : '長すぎます', mx, my + 3);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawNodes(pal) {
+    for (const n of state.nodes) {
+      ctx.save();
+      if (n.fixed) {
+        ctx.fillStyle = pal.anchorRing;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = pal.anchorFill;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = pal.nodeFill;
+        ctx.strokeStyle = pal.nodeStroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawParticles() {
+    for (const p of state.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawVehicle(v, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(v.x, v.y);
+    ctx.rotate(v.angle || 0);
+
+    const w = v.width;
+    const h = v.height;
+
+    ctx.fillStyle = v.color;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.48, -h + 4, w * 0.62, h * 0.65, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.14, -h * 0.72, w * 0.34, h * 0.68, [4, 10, 3, 3]);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(w * 0.24, -h * 0.62, w * 0.18, h * 0.32);
+
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(-w * 0.48, -4, w * 0.96, 6);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${v.weight.toFixed(1)}t`, -w * 0.17, -h * 0.35);
+
+    const wb = v.wheelBase * 0.45;
+    [-wb, wb].forEach(wx => {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(wx, 4, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(wx, 4, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
+  /* =========================================================================
+     11. UIイベント配線＆状態同期
+     ========================================================================= */
+  function selectTool(toolName) {
+    state.tool = toolName;
+    state.dragStartNode = null;
+    state.hoverLink = null;
+    document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tool === toolName);
+    });
+    canvas.style.cursor = toolName === 'eraser' ? 'not-allowed' : 'crosshair';
+    draw();
+  }
+
+  function updateBudgetUI() {
+    const st = STAGES[state.stageIdx];
+    const cost = calculateTotalCost();
+    const pct = Math.min(100, Math.round((cost / st.budget) * 100));
+    const over = cost > st.budget;
+    const isSRankCost = cost <= st.sRankBudget;
+
+    const fill = document.getElementById('budgetFill');
+    fill.style.width = pct + '%';
+    fill.style.background = over
+      ? '#ef4444'
+      : isSRankCost
+        ? 'var(--accent-green)'
+        : pct > 85
+          ? '#f59e0b'
+          : 'var(--accent-primary)';
+
+    const text = document.getElementById('budgetText');
+    text.textContent = `${cost} / ${st.budget} 万円`;
+    text.classList.toggle('over', over);
+
+    const subText = document.getElementById('budgetSubText');
+    subText.innerHTML = `目標予算：${st.budget}万円（<strong>Sランク目安：${st.sRankBudget}万円以下</strong>）`;
+  }
+
+  function updateStageUI() {
+    const st = STAGES[state.stageIdx];
+    document.getElementById('stageBadge').textContent = st.badge;
+    document.getElementById('stageTitle').textContent = st.title;
+    document.getElementById('stageGoal').textContent = st.goal;
+
+    document.querySelectorAll('.stage-tab').forEach((tab, idx) => {
+      tab.classList.toggle('active', idx === state.stageIdx);
+      const pill = document.getElementById(`pill-${idx}`);
+      const rec = state.records[state.mode][idx];
+      if (rec) {
+        pill.textContent = rec.rank;
+        pill.className = `rank-pill rank-${rec.rank}`;
+      } else {
+        pill.textContent = '-';
+        pill.className = 'rank-pill';
+      }
+    });
+
+    const curRec = state.records[state.mode][state.stageIdx];
+    const bestEl = document.getElementById('bestRecordText');
+    if (curRec) {
+      bestEl.textContent = `自己ベスト: ランク${curRec.rank} / 最大${curRec.load.toFixed(1)}t / コスパ${curRec.eff.toFixed(2)}`;
+    } else {
+      bestEl.textContent = '自己ベスト: 未クリア';
+    }
+
+    updateBudgetUI();
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // モード切替
+  document.getElementById('btnModeBeginner').addEventListener('click', () => {
+    if (state.mode === 'beginner') return;
+    state.mode = 'beginner';
+    document.getElementById('btnModeBeginner').classList.add('active');
+    document.getElementById('btnModeChallenge').classList.remove('active');
+    sound.playClick();
+    loadStage(state.stageIdx, true);
+  });
+
+  document.getElementById('btnModeChallenge').addEventListener('click', () => {
+    if (state.mode === 'challenge') return;
+    state.mode = 'challenge';
+    document.getElementById('btnModeChallenge').classList.add('active');
+    document.getElementById('btnModeBeginner').classList.remove('active');
+    sound.playClick();
+    loadStage(state.stageIdx, false);
+  });
+
+  // ステージタブ
+  document.querySelectorAll('.stage-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const idx = Number(tab.dataset.stage);
+      sound.playClick();
+      loadStage(idx, true);
+    });
+  });
+
+  // ツール選択
+  document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      sound.playClick();
+      selectTool(btn.dataset.tool);
+    });
+  });
+
+  // ガイド線 ON/OFF 切替（Stage 1〜3）
+  document.getElementById('btnGuideToggle').addEventListener('click', () => {
+    state.showGuide = !state.showGuide;
+    const btn = document.getElementById('btnGuideToggle');
+    btn.textContent = state.showGuide ? '💡 ガイド線 ON' : '💡 ガイド線 OFF';
+    btn.classList.toggle('guide-active', state.showGuide);
+    sound.playClick();
+    draw();
+  });
+
+  // 戻す・リセット（初期道路・プリセット状態へ戻す）
+  document.getElementById('btnUndo').addEventListener('click', undoAction);
+
+  document.getElementById('btnClear').addEventListener('click', () => {
+    if (state.phase !== 'build') return;
+    sound.playErase();
+    loadStage(state.stageIdx, true);
+  });
+
+  // テスト開始・停止
+  document.getElementById('btnStartTest').addEventListener('click', () => startTestMode(false));
+  document.getElementById('btnStopTest').addEventListener('click', () => {
+    sound.playClick();
+    stopTestMode(true);
+  });
+
+  // サウンド切替
+  document.getElementById('btnSoundToggle').addEventListener('click', () => {
+    const on = sound.toggle();
+    document.getElementById('btnSoundToggle').textContent = on ? '🔊 音ON' : '🔇 音OFF';
+  });
+
+  // テーマ切替（auto -> light -> dark -> auto）
+  document.getElementById('btnThemeToggle').addEventListener('click', () => {
+    const order = ['auto', 'light', 'dark'];
+    const labels = { auto: '🌓 自動', light: '☀️ ライト', dark: '🌙 ダーク' };
+    const next = order[(order.indexOf(state.theme) + 1) % order.length];
+    state.theme = next;
+    if (next === 'auto') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', next);
+    }
+    document.getElementById('btnThemeToggle').textContent = labels[next];
+    sound.playClick();
+    draw();
+  });
+
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
+  }
+
+  // 初回導入モーダル閉じる
+  document.getElementById('btnStartApp').addEventListener('click', () => {
+    closeModal('introModal');
+    sound.playClick();
+    resizeCanvas();
+  });
+
+  // ヘルプモーダル
+  document.getElementById('btnHelpOpen').addEventListener('click', () => {
+    sound.playClick();
+    openModal('helpModal');
+  });
+  document.getElementById('btnCloseHelp').addEventListener('click', () => closeModal('helpModal'));
+  document.getElementById('btnCloseHelp2').addEventListener('click', () => closeModal('helpModal'));
+
+  document.querySelectorAll('.help-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.help-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.htab;
+      document.getElementById('helpTabShapes').style.display = tab === 'shapes' ? 'block' : 'none';
+      document.getElementById('helpTabHints').style.display = tab === 'hints' ? 'block' : 'none';
+      document.getElementById('helpTabControls').style.display = tab === 'controls' ? 'block' : 'none';
+    });
+  });
+
+  // 結果モーダルアクション
+  document.getElementById('btnCloseResultX').addEventListener('click', () => {
+    closeModal('resultModal');
+    stopTestMode(true);
+  });
+  document.getElementById('btnBackToBuild').addEventListener('click', () => {
+    closeModal('resultModal');
+    sound.playClick();
+    stopTestMode(true);
+  });
+  document.getElementById('btnExtremeTest').addEventListener('click', () => {
+    closeModal('resultModal');
+    startTestMode(true);
+  });
+  document.getElementById('btnNextStage').addEventListener('click', () => {
+    closeModal('resultModal');
+    sound.playClick();
+    const nextIdx = Math.min(STAGES.length - 1, state.stageIdx + 1);
+    loadStage(nextIdx, true);
+  });
+
+  // 記録リセット確認ダイアログ
+  document.getElementById('btnResetScores').addEventListener('click', () => {
+    sound.playClick();
+    openModal('resetModal');
+  });
+  document.getElementById('btnCancelReset').addEventListener('click', () => {
+    closeModal('resetModal');
+  });
+  document.getElementById('btnConfirmReset').addEventListener('click', () => {
+    state.records = { beginner: {}, challenge: {} };
+    saveRecords();
+    updateStageUI();
+    closeModal('resetModal');
+    sound.playErase();
+  });
+
+  // 初期起動
+  loadStage(0, true);
+  resizeCanvas();
+  requestAnimationFrame(() => resizeCanvas());
+})();
+</script>
+</body>
+</html>

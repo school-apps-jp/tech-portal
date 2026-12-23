@@ -1,0 +1,19 @@
+# 開発用の裏側資料・設計メモはGitHubへ公開しない
+docs/
+
+# OSが自動生成する不要ファイルも除外
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# エディタ・IDEの一時ファイルおよび設定フォルダ
+*.swp
+*.swo
+*~
+*.tmp
+*.bak
+.vscode/
+.idea/
+

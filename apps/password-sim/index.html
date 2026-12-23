@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パスワード安全性シミュレーション｜情報セキュリティ学習ツール</title>
+<style>
+  /* ==========================================================================
+     1. テーマ定義 & CSS変数 (システム設定連動 / 攻撃画面 / 結果画面)
+     ========================================================================== */
+  :root {
+    color-scheme: light dark;
+    --bg-main: #eef5ff;
+    --bg-card: #ffffff;
+    --bg-sub: #e6f0ff;
+    --bg-input: #f8fafc;
+    --text-main: #0f172a;
+    --text-sub: #334155;
+    --text-muted: #64748b;
+    --border-color: #cbd5e1;
+    --accent-primary: #2563eb;
+    --accent-primary-hover: #1d4ed8;
+    --accent-secondary: #0284c7;
+    --btn-primary-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+    --btn-primary-text: #ffffff;
+    --tab-active-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+    --tab-active-text: #ffffff;
+    --tab-active-border: #1d4ed8;
+    --option-selected-bg: #dbeafe;
+    --option-selected-border: #2563eb;
+    --danger: #ef4444;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --shadow-card: 0 10px 25px -5px rgba(37, 99, 235, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    --font-base: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+    --font-mono: "Consolas", "Monaco", "Courier New", monospace;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  /* 端末システム設定がダークモードの場合の配色（設定・入力フェーズ） */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #162032;
+      --bg-sub: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --accent-primary: #38bdf8;
+      --accent-primary-hover: #0ea5e9;
+      --accent-secondary: #60a5fa;
+      --btn-primary-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      --btn-primary-text: #ffffff;
+      --tab-active-bg: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      --tab-active-text: #ffffff;
+      --tab-active-border: #38bdf8;
+      --option-selected-bg: #1e3a5f;
+      --option-selected-border: #38bdf8;
+      --danger: #f87171;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --shadow-card: 0 10px 28px -5px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  /* 攻撃シミュレーション中：サイバー・ハッカー風ダークテーマ */
+  body[data-theme="attack"] {
+    --bg-main: #0b0f14;
+    --bg-card: #111822;
+    --bg-sub: #16202e;
+    --bg-input: #080b0f;
+    --text-main: #e2e8f0;
+    --text-sub: #00ff88;
+    --text-muted: #94a3b8;
+    --border-color: #00ff8855;
+    --accent-primary: #00ff88;
+    --accent-primary-hover: #00cc6a;
+    --accent-secondary: #38bdf8;
+    --danger: #ff3355;
+    --success: #00ff88;
+    --warning: #ffcc00;
+    --shadow-card: 0 0 28px rgba(0, 255, 136, 0.16);
+  }
+
+  /* 結果画面：突破された場合（警告レッド基調） */
+  body[data-theme="result-breached"] {
+    --bg-main: #18090d;
+    --bg-card: #240e14;
+    --bg-sub: #33131c;
+    --bg-input: #14070a;
+    --text-main: #fff1f2;
+    --text-sub: #fda4af;
+    --text-muted: #fb7185;
+    --border-color: #ff335588;
+    --accent-primary: #ff3355;
+    --accent-primary-hover: #e11d48;
+    --accent-secondary: #fb7185;
+    --btn-primary-bg: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+    --btn-primary-text: #ffffff;
+    --shadow-card: 0 0 32px rgba(255, 51, 85, 0.25);
+  }
+
+  /* 結果画面：防衛成功した場合（防衛グリーン基調） */
+  body[data-theme="result-protected"] {
+    --bg-main: #071b13;
+    --bg-card: #0c291d;
+    --bg-sub: #133b2b;
+    --bg-input: #06140e;
+    --text-main: #ecfdf5;
+    --text-sub: #6ee7b7;
+    --text-muted: #34d399;
+    --border-color: #00e67677;
+    --accent-primary: #00e676;
+    --accent-primary-hover: #00c853;
+    --accent-secondary: #34d399;
+    --btn-primary-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
+    --btn-primary-text: #ffffff;
+    --shadow-card: 0 0 32px rgba(0, 230, 118, 0.22);
+  }
+
+  /* ==========================================================================
+     2. ベースレイアウト & ヘッダー & ナビゲーションタブ
+     ========================================================================== */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-base);
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
+    transition: background-color 0.35s ease, color 0.35s ease;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 攻撃中のスキャンライン背景演出 */
+  body[data-theme="attack"]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 255, 136, 0.03) 0px,
+      rgba(0, 255, 136, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 16px 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ヘッダー */
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 14px;
+    transition: all 0.35s ease;
+  }
+
+  .header-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .header-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  }
+
+  .header-title {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.3;
+  }
+
+  .header-subtitle {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* ステージ切り替えナビゲーションタブ */
+  .stage-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .stage-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stage-tab:last-child {
+      grid-column: span 2;
+    }
+  }
+
+  .stage-tab {
+    appearance: none;
+    border: 2px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-radius: var(--radius-md);
+    padding: 10px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    position: relative;
+    font-family: inherit;
+    min-width: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  }
+
+  .stage-tab:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-1px);
+  }
+
+  .stage-tab.active {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-text);
+    border-color: var(--tab-active-border);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .tab-num {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+  }
+
+  .stage-tab.active .tab-num {
+    color: #e0f2fe;
+    opacity: 1;
+  }
+
+  .tab-name {
+    font-size: 0.9rem;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .stage-tab.active .tab-name {
+    color: #ffffff;
+  }
+
+  .tab-best-badge {
+    position: absolute;
+    top: -7px;
+    right: 6px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #0f172a;
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  /* ==========================================================================
+     3. メインカード & フォーム & ボタンスタイル
+     ========================================================================== */
+  .main-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 18px;
+    transition: all 0.35s ease;
+  }
+
+  .stage-header {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--border-color);
+  }
+
+  .stage-badge {
+    display: inline-block;
+    background: var(--bg-sub);
+    color: var(--accent-primary);
+    border: 1.5px solid var(--accent-primary);
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .stage-title {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+
+  .stage-desc {
+    font-size: 0.92rem;
+    color: var(--text-sub);
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 8px;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .text-input {
+    width: 100%;
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 1.15rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .text-input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  }
+
+  .preset-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* 共通ボタンデザイン */
+  .btn {
+    appearance: none;
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    line-height: 1.3;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    padding: 15px 20px;
+    font-size: 1.08rem;
+    border-radius: var(--radius-md);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
+  }
+
+  .btn-secondary {
+    background: var(--bg-sub);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-color);
+    padding: 10px 14px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent-primary);
+    background: var(--option-selected-bg);
+  }
+
+  .btn-danger-outline {
+    background: transparent;
+    color: var(--danger);
+    border: 1.5px solid var(--danger);
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .btn-danger-outline:hover {
+    background: rgba(239, 68, 68, 0.12);
+  }
+
+  /* オプション選択カード */
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .option-card {
+    background: var(--bg-input);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .option-card:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .option-card.selected {
+    background: var(--option-selected-bg);
+    border-color: var(--option-selected-border);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+  }
+
+  .option-card-title {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 4px;
+  }
+
+  .option-card-desc {
+    font-size: 0.8rem;
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+
+  /* Stage 3 リアルタイム分析ボックス */
+  .analysis-box {
+    margin-top: 12px;
+    background: var(--bg-sub);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px;
+  }
+
+  .char-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+
+  .char-badge {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1.5px solid var(--border-color);
+    transition: all 0.2s ease;
+  }
+
+  .char-badge.active {
+    background: var(--accent-primary);
+    color: #ffffff;
+    border-color: var(--accent-primary);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .char-badge.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+  }
+
+  .combo-display {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: var(--accent-primary);
+    margin-top: 2px;
+    word-break: break-all;
+  }
+
+  /* Stage 4 & 5 補助スタイル */
+  .notice-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fef3c7;
+    border: 1.5px solid #f59e0b;
+    color: #78350f;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .notice-box {
+      background: #451a03;
+      border-color: #d97706;
+      color: #fde68a;
+    }
+  }
+
+  .two-col-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .service-card {
+    background: var(--bg-input);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px;
+  }
+
+  .service-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .tag-leak {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tag-leak {
+      background: #450a0a;
+      color: #fca5a5;
+    }
+  }
+
+  /* ==========================================================================
+     4. 攻撃シミュレーション画面 & 結果レポート画面
+     ========================================================================== */
+  .attack-screen {
+    font-family: var(--font-mono);
+  }
+
+  .attack-status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-sub);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.84rem;
+    color: #00ff88;
+  }
+
+  .blink-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff3355;
+    margin-right: 8px;
+    animation: pulseDot 0.7s infinite alternate;
+  }
+
+  @keyframes pulseDot {
+    from { opacity: 0.3; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1.15); }
+  }
+
+  .cracker-display {
+    background: #080b0f;
+    border: 2px solid #00ff88;
+    border-radius: var(--radius-md);
+    padding: 20px 14px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: inset 0 0 20px rgba(0, 255, 136, 0.12);
+  }
+
+  .cracker-label {
+    font-size: 0.82rem;
+    color: #38bdf8;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .cracker-value {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #00ff88;
+    letter-spacing: 0.14em;
+    margin: 6px 0;
+    text-shadow: 0 0 12px rgba(0, 255, 136, 0.6);
+    word-break: break-all;
+  }
+
+  .cracker-sub {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 12px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: 1px solid #334155;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00ff88, #38bdf8);
+    transition: width 0.12s linear;
+  }
+
+  .terminal-log {
+    background: #05080c;
+    border: 1.5px solid #1e293b;
+    border-radius: var(--radius-md);
+    padding: 12px;
+    height: 170px;
+    overflow-y: auto;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .log-highlight { color: #00ff88; font-weight: bold; }
+  .log-warn { color: #ffcc00; }
+  .log-danger { color: #ff3355; font-weight: bold; }
+
+  .stage5-attack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .s5-target-card {
+    background: #0d131c;
+    border: 2px solid #334155;
+    border-radius: var(--radius-md);
+    padding: 12px 10px;
+    text-align: center;
+    transition: all 0.25s ease;
+  }
+
+  .s5-target-card.testing {
+    border-color: #ffcc00;
+    box-shadow: 0 0 14px rgba(255, 204, 0, 0.25);
+  }
+
+  .s5-target-card.hacked {
+    border-color: #ff3355;
+    background: #240c12;
+  }
+
+  .s5-target-card.blocked {
+    border-color: #00ff88;
+    background: #0a2419;
+  }
+
+  /* 結果表示 */
+  .result-banner {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .result-status-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 900;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .breached-tag {
+    background: #ff3355;
+    color: #ffffff;
+  }
+
+  .protected-tag {
+    background: #00e676;
+    color: #052e16;
+  }
+
+  .result-headline {
+    font-size: 1.48rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+
+  .rank-and-stats {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 640px) {
+    .rank-and-stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rank-box {
+    background: var(--bg-sub);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .rank-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-sub);
+  }
+
+  .rank-letter {
+    font-family: var(--font-mono);
+    font-size: 3.4rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 4px 0;
+  }
+
+  .rank-desc {
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  .rank-S { color: #10b981; }
+  .rank-A { color: #38bdf8; }
+  .rank-B { color: #60a5fa; }
+  .rank-C { color: #f59e0b; }
+  .rank-D { color: #fb923c; }
+  .rank-E { color: #ef4444; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-item {
+    background: var(--bg-sub);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .stat-title {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 1.02rem;
+    font-weight: 900;
+    color: var(--text-main);
+    word-break: break-word;
+  }
+
+  .explanation-card {
+    background: var(--bg-sub);
+    border: 1.5px solid var(--border-color);
+    border-left: 5px solid var(--accent-primary);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+
+  .explanation-title {
+    font-size: 0.96rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+
+  .explanation-body {
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .clue-highlight {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(255, 51, 85, 0.2);
+    border: 1px solid #ff3355;
+    color: #fda4af;
+    font-weight: 800;
+  }
+
+  /* ==========================================================================
+     5. 自己ベスト & 挑戦履歴パネル
+     ========================================================================== */
+  .records-panel {
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .records-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .records-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .best-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+    width: 100%;
+  }
+
+  @media (max-width: 720px) {
+    .best-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .best-item:last-child {
+      grid-column: span 2;
+    }
+  }
+
+  .best-item {
+    background: var(--bg-sub);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 10px 8px;
+    text-align: center;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .best-stage-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .best-rank-val {
+    font-size: 1.5rem;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    line-height: 1.1;
+  }
+
+  .best-detail-val {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .history-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-sub);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+
+  .history-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .history-badge-protected {
+    background: rgba(16, 185, 129, 0.18);
+    color: #10b981;
+    border: 1px solid #10b981;
+  }
+
+  .history-badge-breached {
+    background: rgba(239, 68, 68, 0.18);
+    color: #ef4444;
+    border: 1px solid #ef4444;
+  }
+
+  /* ==========================================================================
+     6. カスタムモーダルダイアログ（初期状態は完全に非表示）
+     ========================================================================== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(3px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 22px 20px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    text-align: center;
+  }
+
+  .modal-title {
+    font-size: 1.12rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+
+  .modal-msg {
+    font-size: 0.9rem;
+    color: var(--text-sub);
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  /* ==========================================================================
+     7. スマートフォン（iPhone等・狭幅画面）専用レイアウト最適化
+     ========================================================================== */
+  @media (max-width: 600px) {
+    .app-container {
+      padding: 10px 10px 32px;
+    }
+
+    .app-header {
+      padding: 12px 14px;
+      gap: 10px;
+    }
+
+    .header-icon {
+      width: 38px;
+      height: 38px;
+    }
+
+    .header-title {
+      font-size: 1.02rem;
+      line-height: 1.3;
+    }
+
+    .header-subtitle {
+      font-size: 0.72rem;
+    }
+
+    .header-controls {
+      width: 100%;
+      justify-content: flex-end;
+    }
+
+    .stage-tabs {
+      gap: 6px;
+    }
+
+    .stage-tab {
+      padding: 8px 6px;
+    }
+
+    .tab-name {
+      font-size: 0.8rem;
+    }
+
+    .main-card,
+    .records-panel {
+      padding: 14px 12px;
+      border-radius: 14px;
+    }
+
+    .stage-title {
+      font-size: 1.15rem;
+      line-height: 1.35;
+    }
+
+    .stage-desc {
+      font-size: 0.86rem;
+    }
+
+    /* iOS Safariでのフォーカス時自動ズームを防止 */
+    .text-input {
+      font-size: 16px !important;
+      padding: 11px 12px;
+    }
+
+    .input-row {
+      flex-wrap: wrap;
+    }
+
+    .input-row .text-input {
+      flex: 1 1 160px;
+    }
+
+    .option-grid,
+    .two-col-grid,
+    .stats-grid,
+    .stage5-attack-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .preset-group .btn-secondary {
+      flex: 1 1 auto;
+      font-size: 0.8rem;
+      padding: 9px 10px;
+    }
+
+    .btn-primary {
+      font-size: 1rem;
+      padding: 14px 16px;
+    }
+
+    .result-headline {
+      font-size: 1.25rem;
+    }
+
+    .records-title {
+      font-size: 0.96rem;
+    }
+
+    .history-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 8px 10px;
+    }
+  }
+
+  /* ==========================================================================
+     8. ヘルプモーダル & 2026年頻出パスワードランキングページ用スタイル
+     ========================================================================== */
+  .header-controls {
+    flex-wrap: wrap;
+  }
+
+  .guide-modal-box {
+    max-width: 560px;
+    text-align: left;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  .guide-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .guide-step-item {
+    background: var(--bg-sub);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .ranking-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .ranking-tab-btn {
+    flex: 1;
+    padding: 11px 12px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+
+  .ranking-tab-btn.active {
+    background: var(--tab-active-bg);
+    color: #ffffff;
+    border-color: var(--tab-active-border);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  }
+
+  .ranking-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: 14px;
+  }
+
+  .ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    text-align: left;
+  }
+
+  .ranking-table th {
+    background: var(--bg-sub);
+    color: var(--text-main);
+    font-weight: 800;
+    padding: 10px 10px;
+    border-bottom: 1.5px solid var(--border-color);
+    white-space: nowrap;
+  }
+
+  .ranking-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+  }
+
+  .ranking-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .rank-num-pill {
+    display: inline-block;
+    min-width: 28px;
+    text-align: center;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--bg-sub);
+  }
+
+  .rank-num-pill.top3 {
+    background: #ef4444;
+    color: #ffffff;
+  }
+
+  .pw-code-pill {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.94rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    padding: 2px 8px;
+    border-radius: 6px;
+    color: var(--danger);
+  }
+
+  .source-citation {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    background: var(--bg-sub);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .source-citation a {
+    color: var(--accent-primary);
+    word-break: break-all;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body data-theme="setup">
+
+<div class="app-container">
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-title-group">
+      <div class="header-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <rect x="9" y="10" width="6" height="5" rx="1"></rect>
+          <path d="M10 10V8a2 2 0 1 1 4 0v2"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="header-title">パスワード安全性シミュレーション</div>
+        <div class="header-subtitle">中学校 技術・家庭科（技術分野）情報セキュリティ学習</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button type="button" id="rankingPageBtn" class="btn btn-secondary" onclick="openRankingPage()" title="2026年世界・日本の頻出パスワード一覧を見る">
+        📊 2026頻出ランキング
+      </button>
+      <button type="button" id="helpBtn" class="btn btn-secondary" onclick="openHelpModal(false)" title="アプリの使い方・遊び方を確認">
+        ❓ ヘルプ・使い方
+      </button>
+      <button type="button" id="soundToggleBtn" class="btn btn-secondary" title="効果音のオン・オフ切り替え">
+        🔇 効果音: OFF
+      </button>
+    </div>
+  </header>
+
+  <!-- 5ステージ切り替えタブ -->
+  <nav class="stage-tabs" aria-label="学習ステージ選択">
+    <button type="button" class="stage-tab active" data-stage="1">
+      <span class="tab-num">STAGE 1</span>
+      <span class="tab-name">4桁総当たり</span>
+      <span class="tab-best-badge hidden" id="tabBest1">-</span>
+    </button>
+    <button type="button" class="stage-tab" data-stage="2">
+      <span class="tab-num">STAGE 2</span>
+      <span class="tab-name">アカウントロック</span>
+      <span class="tab-best-badge hidden" id="tabBest2">-</span>
+    </button>
+    <button type="button" class="stage-tab" data-stage="3">
+      <span class="tab-num">STAGE 3</span>
+      <span class="tab-name">桁数と文字種</span>
+      <span class="tab-best-badge hidden" id="tabBest3">-</span>
+    </button>
+    <button type="button" class="stage-tab" data-stage="4">
+      <span class="tab-num">STAGE 4</span>
+      <span class="tab-name">SNS推測攻撃</span>
+      <span class="tab-best-badge hidden" id="tabBest4">-</span>
+    </button>
+    <button type="button" class="stage-tab" data-stage="5">
+      <span class="tab-num">STAGE 5</span>
+      <span class="tab-name">使い回し攻撃</span>
+      <span class="tab-best-badge hidden" id="tabBest5">-</span>
+    </button>
+  </nav>
+
+  <!-- メインステージコンテンツエリア -->
+  <main class="main-card" id="mainCard">
+    <!-- ================= フェーズ1：設定・入力画面 ================= -->
+    <div id="setupPhase">
+      <!-- Stage 1 -->
+      <section id="stage1Setup" class="stage-section">
+        <div class="stage-header">
+          <span class="stage-badge">STAGE 1：基本体験</span>
+          <h1 class="stage-title">🔢 4桁数字・総当たり攻撃（ブルートフォース）体験</h1>
+          <p class="stage-desc">スマホの画面ロックや暗証番号で使われる「数字4桁」。コンピュータが本気で攻撃すると、何秒で突破されてしまうか体験しよう！</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="s1Input">1. 突破されないと思う「4桁の数字」を設定しよう</label>
+          <div class="input-row">
+            <input type="password" id="s1Input" class="text-input" inputmode="numeric" maxlength="4" placeholder="例: 4829" autocomplete="off">
+            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s1Input">👁️ 表示</button>
+          </div>
+          <div class="preset-group">
+            <button type="button" class="btn btn-secondary" onclick="setRandom4Digits('s1Input')">🎲 ランダムな4桁を入れる</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">2. 攻撃スピードを選ぼう</label>
+          <div class="option-grid" id="s1SpeedOptions">
+            <div class="option-card selected" data-value="realtime">
+              <div class="option-card-title">⚡ リアル速度（超高速）</div>
+              <div class="option-card-desc">実際のコンピュータの速さで一気に攻撃します（数秒で完了）。</div>
+            </div>
+            <div class="option-card" data-value="slow">
+              <div class="option-card-title">🔍 スロー観察モード</div>
+              <div class="option-card-desc">頻出番号から順番に試す様子を、目で追える速さで観察します。</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="startStage1()">🚀 攻撃シミュレーション開始</button>
+      </section>
+
+      <!-- Stage 2 -->
+      <section id="stage2Setup" class="stage-section hidden">
+        <div class="stage-header">
+          <span class="stage-badge">STAGE 2：システム側の防御</span>
+          <h1 class="stage-title">🔒 アカウントロック＆遅延ペナルティ体験</h1>
+          <p class="stage-desc">4桁の数字でも、ログインする「システム側の仕組み」を工夫すると攻撃を防げるのでしょうか？3つの設定で比べてみよう！</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="s2Input">1. 4桁の数字を設定しよう</label>
+          <div class="input-row">
+            <input type="password" id="s2Input" class="text-input" inputmode="numeric" maxlength="4" placeholder="例: 7391" autocomplete="off">
+            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s2Input">👁️ 表示</button>
+          </div>
+          <div class="preset-group">
+            <button type="button" class="btn btn-secondary" onclick="setRandom4Digits('s2Input')">🎲 ランダムな4桁</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('s2Input').value='1234'">⚠️ あえて「1234」にする</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">2. システム側の防御ルールを選ぼう</label>
+          <div class="option-grid" id="s2DefenseOptions">
+            <div class="option-card selected" data-value="none">
+              <div class="option-card-title">🔓 ① ロックなし（脆弱）</div>
+              <div class="option-card-desc">何回間違えても制限なし。何度でも連続で入力できます。</div>
+            </div>
+            <div class="option-card" data-value="lock3">
+              <div class="option-card-title">🛑 ② 回数制限ロック（3回ミスで凍結）</div>
+              <div class="option-card-desc">3回連続で間違えるとアカウントをロックして攻撃を遮断します。</div>
+            </div>
+            <div class="option-card" data-value="delay">
+              <div class="option-card-title">⏳ ③ 遅延ペナルティ（待機時間倍増）</div>
+              <div class="option-card-desc">ミスするたびに次の入力までの待ち時間が 1秒→2秒→4秒→8秒… と倍増します。</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="startStage2()">🚀 攻撃シミュレーション開始</button>
+      </section>
+
+      <!-- Stage 3 -->
+      <section id="stage3Setup" class="stage-section hidden">
+        <div class="stage-header">
+          <span class="stage-badge">STAGE 3：数学的な強さ</span>
+          <h1 class="stage-title">🧮 桁数・文字種の威力比較（タイムマシン検証）</h1>
+          <p class="stage-desc">パスワードの「長さ（桁数）」と「文字の種類」を増やすと、組み合わせの数は爆発的に増えます。毎秒1,000万回試すスパコンで検証しよう！</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="s3Input">検証したいパスワードを入力（または下のボタンで例を選択）</label>
+          <div class="input-row">
+            <input type="text" id="s3Input" class="text-input" maxlength="24" placeholder="半角英数字・記号で入力" autocomplete="off">
+            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s3Input">🙈 隠す</button>
+          </div>
+          <div class="preset-group">
+            <button type="button" class="btn btn-secondary" onclick="applyS3Preset('4829')">🔢 数字4桁 (4829)</button>
+            <button type="button" class="btn btn-secondary" onclick="applyS3Preset('kurogane')">🔤 英小文字8桁 (kurogane)</button>
+            <button type="button" class="btn btn-secondary" onclick="applyS3Preset('T3ch#2026!')">🛡️ 英大小+数字+記号10桁 (T3ch#2026!)</button>
+          </div>
+
+          <!-- リアルタイム分析パネル -->
+          <div class="analysis-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong>📊 リアルタイム強度分析</strong>
+              <span id="s3LengthInfo" style="font-weight:800;">桁数: 0桁 / 文字種プール: 0種</span>
+            </div>
+            <div class="char-badges">
+              <span class="char-badge" id="badgeDigit">数字 (0-9: 10種)</span>
+              <span class="char-badge" id="badgeLower">英小文字 (a-z: 26種)</span>
+              <span class="char-badge" id="badgeUpper">英大文字 (A-Z: 26種)</span>
+              <span class="char-badge" id="badgeSymbol">記号 (!@#$等: 32種)</span>
+            </div>
+            <div style="font-size:0.82rem; color:var(--text-sub);">総組み合わせ数（文字種<sup>桁数</sup>）：</div>
+            <div class="combo-display" id="s3ComboDisplay">0 通り</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="startStage3()">🚀 高性能コンピュータで攻撃開始</button>
+      </section>
+
+      <!-- Stage 4 -->
+      <section id="stage4Setup" class="stage-section hidden">
+        <div class="stage-header">
+          <span class="stage-badge">STAGE 4：ソーシャルエンジニアリング</span>
+          <h1 class="stage-title">🕵️ SNSプロフィールからの推測攻撃体験</h1>
+          <p class="stage-desc">攻撃者はSNSの投稿やプロフィールから「好きなもの・誕生日・ペットの名前」などを調べ、専用の推測辞書を作って攻撃してきます。</p>
+        </div>
+
+        <div class="notice-box">
+          <span style="font-size:1.3rem;">⚠️</span>
+          <span>【安全ルール】自分の本名や本当の誕生日は絶対に入力せず、架空のキャラクター設定で試そう！</span>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span class="form-label" style="margin:0;">1. SNSに公開している架空プロフィール</span>
+            <button type="button" class="btn btn-secondary" onclick="fillDummyProfile()">🎲 架空プロフィールを自動入力</button>
+          </div>
+
+          <div class="two-col-grid">
+            <div>
+              <label style="font-size:0.82rem; font-weight:700;">ニックネーム（ローマ字）</label>
+              <input type="text" id="pNick" class="text-input" style="font-size:0.95rem; padding:9px 12px;" placeholder="例: sora">
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:700;">誕生日（月日4桁）</label>
+              <input type="text" id="pBirth" class="text-input" inputmode="numeric" maxlength="4" style="font-size:0.95rem; padding:9px 12px;" placeholder="例: 0815">
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:700;">ペットの名前（ローマ字）</label>
+              <input type="text" id="pPet" class="text-input" style="font-size:0.95rem; padding:9px 12px;" placeholder="例: pochi">
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:700;">好きな部活・趣味（ローマ字）</label>
+              <input type="text" id="pHobby" class="text-input" style="font-size:0.95rem; padding:9px 12px;" placeholder="例: soccer">
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label style="font-size:0.82rem; font-weight:700;">推しの名前や好きな数字（半角英数字）</label>
+              <input type="text" id="pFav" class="text-input" style="font-size:0.95rem; padding:9px 12px;" placeholder="例: 777 または star">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="s4Password">2. この人になりきってパスワードを設定しよう</label>
+          <div class="input-row">
+            <input type="text" id="s4Password" class="text-input" placeholder="例: sora0815 や推測されないパスワード" autocomplete="off">
+            <button type="button" class="btn btn-secondary toggle-vis-btn" data-target="s4Password">🙈 隠す</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="startStage4()">🚀 SNS情報から推測攻撃を開始</button>
+      </section>
+
+      <!-- Stage 5 -->
+      <section id="stage5Setup" class="stage-section hidden">
+        <div class="stage-header">
+          <span class="stage-badge">STAGE 5：パスワード使い回しの危険性</span>
+          <h1 class="stage-title">🕸️ リスト型攻撃・連鎖乗っ取り体験</h1>
+          <p class="stage-desc">もし1つのサイトからパスワードが流出したとき、他のサービスで「同じパスワード」を使い回しているとどうなるでしょうか？</p>
+        </div>
+
+        <div class="form-group">
+          <div class="preset-group" style="margin-bottom:12px;">
+            <button type="button" class="btn btn-secondary" onclick="applyS5Preset('same')">⚠️ 全部同じパスワードにする</button>
+            <button type="button" class="btn btn-secondary" onclick="applyS5Preset('similar')">⚡ 末尾の数字だけ変える</button>
+            <button type="button" class="btn btn-secondary" onclick="applyS5Preset('unique')">🛡️ 全部バラバラにする</button>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="service-card" style="border-color:#f59e0b;">
+              <div class="service-card-header">
+                <span>① 無料ゲームサイト</span>
+                <span class="tag-leak">⚠️ 流出元サイト</span>
+              </div>
+              <input type="text" id="s5Pw1" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="game2026" placeholder="パスワードを入力">
+            </div>
+
+            <div class="service-card">
+              <div class="service-card-header">
+                <span>② SNSアプリ</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">防衛対象</span>
+              </div>
+              <input type="text" id="s5Pw2" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="game2026" placeholder="パスワードを入力">
+            </div>
+
+            <div class="service-card">
+              <div class="service-card-header">
+                <span>③ ネット通販サイト</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">防衛対象</span>
+              </div>
+              <input type="text" id="s5Pw3" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="game2026" placeholder="パスワードを入力">
+            </div>
+
+            <div class="service-card">
+              <div class="service-card-header">
+                <span>④ 学校用アカウント</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">防衛対象</span>
+              </div>
+              <input type="text" id="s5Pw4" class="text-input" style="font-size:0.98rem; padding:9px 12px;" value="game2026" placeholder="パスワードを入力">
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="startStage5()">🚨 リスト型攻撃シミュレーション開始</button>
+      </section>
+    </div>
+
+    <!-- ================= フェーズ2：攻撃シミュレーション実行画面 ================= -->
+    <div id="attackPhase" class="attack-screen hidden">
+      <div class="attack-status-bar">
+        <div><span class="blink-dot"></span><strong id="attackModeLabel">ATTACK SCRIPT RUNNING...</strong></div>
+        <div id="attackPhaseDetail">PHASE 1: DICTIONARY ATTACK</div>
+      </div>
+
+      <!-- 汎用クラッカーカウンター表示（Stage 1〜4） -->
+      <div id="genericCrackerBox" class="cracker-display">
+        <div class="cracker-label" id="crackerLabel">TESTING PASSWORD CANDIDATE</div>
+        <div class="cracker-value" id="crackerValue">----</div>
+        <div class="cracker-sub" id="crackerSub">試行回数: 0 回 / 経過時間: 0.00 秒</div>
+      </div>
+
+      <!-- Stage 5 専用：連鎖乗っ取りアニメーション表示 -->
+      <div id="stage5CrackerBox" class="hidden">
+        <div class="cracker-display" style="padding:14px; border-color:#ff3355;">
+          <div class="cracker-label" style="color:#ff3355;">🚨 DATA BREACH ALERT（情報流出発生）</div>
+          <div style="font-size:1.05rem; color:#fff; font-weight:bold;" id="s5LeakedBanner">
+            「① 無料ゲームサイト」からパスワードが流出！
+          </div>
+        </div>
+        <div class="stage5-attack-grid" id="s5AttackCards"></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-fill" id="attackProgressFill"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:0.8rem; color:#00ff88;">&gt;_ SYSTEM CONSOLE LOG</span>
+        <button type="button" id="skipFastBtn" class="btn btn-secondary hidden" style="padding:5px 12px; font-size:0.78rem;" onclick="triggerFastForward()">⏩ 早送りする</button>
+      </div>
+      <div class="terminal-log" id="terminalLog"></div>
+    </div>
+
+    <!-- ================= フェーズ3：結果・解説レポート画面 ================= -->
+    <div id="resultPhase" class="hidden">
+      <div class="result-banner">
+        <span class="result-status-tag" id="resStatusTag">BREACHED / 突破されました</span>
+        <h2 class="result-headline" id="resHeadline">パスワードが突破されました！</h2>
+        <p id="resSubHeadline" style="font-size:0.95rem; color:var(--text-sub);"></p>
+      </div>
+
+      <div class="rank-and-stats">
+        <div class="rank-box">
+          <div class="rank-label">セキュリティ強度ランク</div>
+          <div class="rank-letter rank-E" id="resRankLetter">E</div>
+          <div class="rank-desc" id="resRankDesc">即突破・超危険</div>
+        </div>
+
+        <div class="stats-grid" id="resStatsGrid">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+
+      <!-- Stage 4 推測ヒット詳細表示エリア -->
+      <div id="resClueBox" class="explanation-card hidden" style="border-left-color:#ff3355;">
+        <div class="explanation-title">🕵️ 攻撃者が特定したあなたの弱点</div>
+        <div class="explanation-body" id="resClueBody"></div>
+      </div>
+
+      <!-- Stage 5 サービス別防衛結果一覧 -->
+      <div id="resS5SummaryBox" class="hidden" style="margin-bottom:18px;">
+        <div class="stage5-attack-grid" id="resS5Cards"></div>
+      </div>
+
+      <!-- 解説カード -->
+      <div class="explanation-card">
+        <div class="explanation-title">💡 なぜこの結果になったのか？（ポイント解説）</div>
+        <div class="explanation-body" id="resExplanationBody"></div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="returnToSetup()">🔄 条件を変えてもう一度挑戦する</button>
+    </div>
+
+    <!-- ================= フェーズ4：2026年 頻出パスワードランキング閲覧ページ ================= -->
+    <div id="rankingPhase" class="hidden">
+      <div class="stage-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span class="stage-badge">DATA ARCHIVE：最新調査レポート</span>
+          <h1 class="stage-title">📊 世界＆日本の頻出パスワードランキング 2026</h1>
+          <p class="stage-desc">実際に情報漏えいで確認された「使われすぎていて一瞬で突破される危険なパスワード」を確認しよう！</p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="closeRankingPage()">← シミュレーションに戻る</button>
+      </div>
+
+      <div class="source-citation">
+        <strong>引用・出典：</strong>NordPass「Top 200 Most Common Passwords 2026」（調査期間：2025年9月〜2026年9月・44か国分析）<br>
+        参照URL：<a href="https://nordpass.com/most-common-passwords-list/" target="_blank" rel="noopener noreferrer">https://nordpass.com/most-common-passwords-list/</a>
+      </div>
+
+      <div class="ranking-tabs">
+        <button type="button" class="ranking-tab-btn active" id="rankTabGlobal" onclick="switchRankingTab('global')">🌍 世界ランキング TOP20</button>
+        <button type="button" class="ranking-tab-btn" id="rankTabJapan" onclick="switchRankingTab('japan')">🇯🇵 日本ランキング TOP20</button>
+      </div>
+
+      <div id="rankingInsightBox" class="explanation-card" style="margin-bottom:14px;">
+        <div class="explanation-title" id="rankingInsightTitle">🌍 世界トレンドの分析ポイント</div>
+        <div class="explanation-body" id="rankingInsightBody"></div>
+      </div>
+
+      <div class="ranking-table-wrap">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>順位</th>
+              <th>パスワード</th>
+              <th>特徴・危険な理由</th>
+              <th>検証</th>
+            </tr>
+          </thead>
+          <tbody id="rankingTableBody"></tbody>
+        </table>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="closeRankingPage()">🔙 ステージ画面に戻って体験する</button>
+    </div>
+  </main>
+
+  <!-- 自己ベスト & 挑戦履歴パネル -->
+  <section class="records-panel" aria-label="自己ベストと挑戦履歴">
+    <div class="records-header">
+      <div class="records-title">🏆 この端末の自己ベスト＆挑戦履歴</div>
+      <button type="button" class="btn btn-danger-outline" onclick="openResetModal()">🗑️ 記録リセット</button>
+    </div>
+
+    <div class="best-grid">
+      <div class="best-item">
+        <div class="best-stage-label">STAGE 1: 4桁総当たり</div>
+        <div class="best-rank-val" id="bestRank1">-</div>
+        <div class="best-detail-val" id="bestDetail1">未挑戦</div>
+      </div>
+      <div class="best-item">
+        <div class="best-stage-label">STAGE 2: ロック防御</div>
+        <div class="best-rank-val" id="bestRank2">-</div>
+        <div class="best-detail-val" id="bestDetail2">未挑戦</div>
+      </div>
+      <div class="best-item">
+        <div class="best-stage-label">STAGE 3: 桁数・文字種</div>
+        <div class="best-rank-val" id="bestRank3">-</div>
+        <div class="best-detail-val" id="bestDetail3">未挑戦</div>
+      </div>
+      <div class="best-item">
+        <div class="best-stage-label">STAGE 4: SNS推測</div>
+        <div class="best-rank-val" id="bestRank4">-</div>
+        <div class="best-detail-val" id="bestDetail4">未挑戦</div>
+      </div>
+      <div class="best-item">
+        <div class="best-stage-label">STAGE 5: 使い回し</div>
+        <div class="best-rank-val" id="bestRank5">-</div>
+        <div class="best-detail-val" id="bestDetail5">未挑戦</div>
+      </div>
+    </div>
+
+    <div style="font-size:0.82rem; font-weight:800; color:var(--text-sub); margin-bottom:6px;">📜 直近の挑戦履歴（最新10件）</div>
+    <div class="history-list" id="historyList">
+      <div style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:12px;">まだ挑戦履歴がありません。上のステージからシミュレーションを開始しよう！</div>
+    </div>
+  </section>
+</div>
+
+<!-- カスタム確認・通知モーダル（alert/confirm不使用・初期非表示） -->
+<div class="modal-overlay" id="customModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">確認</div>
+    <div class="modal-msg" id="modalMsg">メッセージ</div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- 初回導入＆ヘルプ・使い方ガイドモーダル -->
+<div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal-box guide-modal-box">
+    <div class="modal-title" id="guideModalTitle" style="font-size:1.2rem; text-align:center;">🛡️ パスワード安全性シミュレーションへようこそ！</div>
+    <div class="modal-msg" style="margin-bottom:10px;">
+      このアプリは、攻撃者がどのようにパスワードを突破するのかを<strong>安全に体験しながら学べる情報セキュリティ学習ツール</strong>です。
+    </div>
+
+    <div class="guide-step-list">
+      <div class="guide-step-item">
+        <strong>① 上部のタブで5つのステージを順番に体験しよう</strong><br>
+        ・<strong>STAGE 1（4桁総当たり）</strong>：暗証番号が何秒で破られるか体験<br>
+        ・<strong>STAGE 2（アカウントロック）</strong>：回数制限や遅延防御の威力を比較<br>
+        ・<strong>STAGE 3（桁数と文字種）</strong>：長さと文字種を増やして100年超えに挑戦<br>
+        ・<strong>STAGE 4（SNS推測攻撃）</strong>：誕生日や好きなものからの推測を体験<br>
+        ・<strong>STAGE 5（使い回し攻撃）</strong>：1サイト流出からの連鎖乗っ取りを検証
+      </div>
+      <div class="guide-step-item">
+        <strong>② 右上の「📊 2026頻出ランキング」もチェック！</strong><br>
+        世界と日本で実際に多く使われて流出した危険なパスワードTOP20を確認でき、そのままシミュレーションで試すこともできます。
+      </div>
+      <div class="guide-step-item" style="border-color:#f59e0b;">
+        <strong>⚠️ 大切な安全ルール</strong><br>
+        自分が普段本当に使っているパスワードや本名・本当の誕生日は<strong>絶対に入力せず</strong>、テスト用の文字列や架空の設定で試してください。
+      </div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" style="width:auto; padding:11px 28px;" onclick="closeHelpModal()">さっそく始める！</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. グローバル状態・ユーティリティ・効果音エンジン
+   ============================================================================ */
+let currentStage = 1;
+let isSimulating = false;
+let activeTimerId = null;
+let fastForwardRequested = false;
+let soundEnabled = false;
+let audioCtx = null;
+
+const STORAGE_KEY = 'jhs_security_sim_records_v1';
+const INTRO_SEEN_KEY = 'jhs_security_sim_intro_seen_v1';
+const RANK_ORDER = { 'S': 6, 'A': 5, 'B': 4, 'C': 3, 'D': 2, 'E': 1 };
+const RANK_LABELS = {
+  'S': '鉄壁・最高評価',
+  'A': 'かなり安全',
+  'B': 'まずまず安全',
+  'C': 'やや危険・注意',
+  'D': '危険・破られやすい',
+  'E': '即突破・超危険'
+};
+
+// 出典: NordPass "Top 200 Most Common Passwords 2026" (Global & Japan TOP 20)
+const NORDPASS_2026_GLOBAL = [
+  { rank: 1, pw: '123456', note: '723万件超・過去8年中7年で世界1位の定番連番' },
+  { rank: 2, pw: 'admin', note: '445万件超・初期設定のまま放置されがちな管理語' },
+  { rank: 3, pw: '12345678', note: '295万件超・8桁制限を満たすだけの単純連番' },
+  { rank: 4, pw: '123456789', note: '188万件超・数字を1から9まで並べただけ' },
+  { rank: 5, pw: '1234', note: '187万件超・4桁暗証番号の代表格（2026年TOP5入り）' },
+  { rank: 6, pw: '12345', note: '129万件超・単純な5桁の連番' },
+  { rank: 7, pw: 'password', note: '124万件超・単語そのままの典型例' },
+  { rank: 8, pw: 'Aa123456', note: '52万件超・大文字小文字を混ぜたつもりでも超頻出' },
+  { rank: 9, pw: 'Pass@123', note: '51万件超・記号「@」を入れても世界9位の有名パターン' },
+  { rank: 10, pw: '1234567890', note: '51万件超・10桁でも連番なら0.001秒未満で突破' },
+  { rank: 11, pw: 'admin123', note: '管理語＋123の定番組み合わせ' },
+  { rank: 12, pw: '1234567', note: '7桁の単純な数字並び' },
+  { rank: 13, pw: '123123', note: '同じ3桁数字の繰り返し' },
+  { rank: 14, pw: 'qwerty', note: 'キーボード左上段の横並び' },
+  { rank: 15, pw: 'qwerty123', note: 'キーボード配列＋123の組み合わせ' },
+  { rank: 16, pw: '111111', note: '同じ数字「1」の6回連続' },
+  { rank: 17, pw: '000000', note: '同じ数字「0」の6回連続' },
+  { rank: 18, pw: 'Password', note: '先頭だけ大文字にした定番単語' },
+  { rank: 19, pw: 'P@ssw0rd', note: '文字置き換え（リート表記）の典型例' },
+  { rank: 20, pw: 'iloveyou', note: '有名な英語フレーズそのまま' }
+];
+
+const NORDPASS_2026_JAPAN = [
+  { rank: 1, pw: 'pass1111', note: '11万4,401件・日本でダントツ1位！単語＋ゾロ目' },
+  { rank: 2, pw: 'asdf12345', note: '約5.1万件・キーボード中段左＋連番の日本定番' },
+  { rank: 3, pw: '159753qq', note: 'テンキーの縦横クロス入力＋qq' },
+  { rank: 4, pw: '123456', note: '世界1位の連番は日本でも4位にランクイン' },
+  { rank: 5, pw: 'sakurazima', note: '約1.2万件・日本の地名（桜島）ローマ字表記' },
+  { rank: 6, pw: 'password', note: '単語そのままの定番パスワード' },
+  { rank: 7, pw: 'admin', note: '8,435件・初期設定のまま使われやすい文字列' },
+  { rank: 8, pw: '12345678', note: '8,327件・8桁の単純な連番' },
+  { rank: 9, pw: 'Onepiece1', note: '6,530件・人気アニメ作品名＋数字1の典型例' },
+  { rank: 10, pw: '123456789', note: '5,911件・1〜9の連番' },
+  { rank: 11, pw: 'qwertyuiop', note: 'キーボード最上段の端から端までの横並び' },
+  { rank: 12, pw: 'asdfghjk', note: 'キーボード中段の横並び' },
+  { rank: 13, pw: 'aa123456', note: '同じ英字2文字＋連番' },
+  { rank: 14, pw: '111222', note: 'ゾロ目3桁の連続' },
+  { rank: 15, pw: '1qaz2wsx', note: 'キーボードを縦に2列なぞった配列' },
+  { rank: 16, pw: '1234', note: '最も単純な4桁の数字並び' },
+  { rank: 17, pw: '1qazxsw2', note: 'キーボードを縦に往復してなぞった配列' },
+  { rank: 18, pw: 'b1234567', note: '英字1文字＋連番' },
+  { rank: 19, pw: 'A123123a', note: '大文字小文字で連番を挟んだ日本特有のパターン' },
+  { rank: 20, pw: 'asdf1234', note: 'キーボード中段4文字＋1234' }
+];
+
+let currentRankingRegion = 'global';
+
+document.getElementById('soundToggleBtn').addEventListener('click', function () {
+  soundEnabled = !soundEnabled;
+  this.textContent = soundEnabled ? '🔊 効果音: ON' : '🔇 効果音: OFF';
+  if (soundEnabled) playTone(660, 0.08, 'sine', 0.1);
+});
+
+// 共通ユーティリティ関数（全角→半角変換・HTMLエスケープ・Web Audio効果音）
+function toHalfWidth(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/　/g, ' ');
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function playTone(freq = 440, duration = 0.08, type = 'sine', volume = 0.06) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      audioCtx = new AudioCtx();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+
+function playResultSound(isProtected) {
+  if (!soundEnabled) return;
+  if (isProtected) {
+    playTone(523.25, 0.12, 'sine', 0.08);
+    setTimeout(() => playTone(659.25, 0.12, 'sine', 0.08), 110);
+    setTimeout(() => playTone(783.99, 0.22, 'sine', 0.09), 220);
+  } else {
+    playTone(220, 0.16, 'sawtooth', 0.08);
+    setTimeout(() => playTone(164.81, 0.26, 'sawtooth', 0.09), 150);
+  }
+}
+
+// カスタムモーダル制御
+function showAlertModal(title, message) {
+  const modal = document.getElementById('customModal');
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = message;
+  const actions = document.getElementById('modalActions');
+  actions.innerHTML = `<button type="button" class="btn btn-primary" style="width:auto; padding:10px 28px;" onclick="closeModal()">OK</button>`;
+  modal.setAttribute('aria-hidden', 'false');
+  modal.classList.add('open');
+}
+
+function openResetModal() {
+  const modal = document.getElementById('customModal');
+  document.getElementById('modalTitle').textContent = '🗑️ 記録のリセット確認';
+  document.getElementById('modalMsg').textContent = 'この端末に保存されている「全ステージの自己ベスト」と「挑戦履歴」をすべて消去しますか？（次の授業クラスへ引き継ぐ際などに使用します）';
+  const actions = document.getElementById('modalActions');
+  actions.innerHTML = `
+    <button type="button" class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+    <button type="button" class="btn btn-primary" style="width:auto; background:#ef4444; padding:10px 22px;" onclick="confirmResetRecords()">リセットする</button>
+  `;
+  modal.setAttribute('aria-hidden', 'false');
+  modal.classList.add('open');
+}
+
+function closeModal() {
+  const modal = document.getElementById('customModal');
+  modal.setAttribute('aria-hidden', 'true');
+  modal.classList.remove('open');
+}
+
+function confirmResetRecords() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+  renderRecords();
+  closeModal();
+  showAlertModal('完了', '記録をすべてリセットしました。');
+}
+
+// 初回導入・ヘルプモーダル制御
+function openHelpModal(isFirstVisit = false) {
+  const modal = document.getElementById('guideModal');
+  document.getElementById('guideModalTitle').textContent = isFirstVisit
+    ? '🛡️ パスワード安全性シミュレーションへようこそ！'
+    : '❓ アプリの使い方・学習ガイド';
+  modal.setAttribute('aria-hidden', 'false');
+  modal.classList.add('open');
+}
+
+function closeHelpModal() {
+  const modal = document.getElementById('guideModal');
+  modal.setAttribute('aria-hidden', 'true');
+  modal.classList.remove('open');
+  try {
+    localStorage.setItem(INTRO_SEEN_KEY, '1');
+  } catch (e) {}
+}
+
+// 2026年頻出パスワードランキングページの開閉・描画
+function openRankingPage() {
+  stopActiveSimulation();
+  document.body.setAttribute('data-theme', 'setup');
+  document.getElementById('setupPhase').classList.add('hidden');
+  document.getElementById('attackPhase').classList.add('hidden');
+  document.getElementById('resultPhase').classList.add('hidden');
+  document.getElementById('rankingPhase').classList.remove('hidden');
+  renderRankingTable(currentRankingRegion);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeRankingPage() {
+  document.getElementById('rankingPhase').classList.add('hidden');
+  returnToSetup();
+}
+
+function switchRankingTab(region) {
+  currentRankingRegion = region;
+  document.getElementById('rankTabGlobal').classList.toggle('active', region === 'global');
+  document.getElementById('rankTabJapan').classList.toggle('active', region === 'japan');
+  renderRankingTable(region);
+}
+
+function renderRankingTable(region) {
+  const list = region === 'global' ? NORDPASS_2026_GLOBAL : NORDPASS_2026_JAPAN;
+  const titleEl = document.getElementById('rankingInsightTitle');
+  const bodyEl = document.getElementById('rankingInsightBody');
+
+  if (region === 'global') {
+    titleEl.textContent = '🌍 世界ランキング（2026年版）から分かる危険な傾向';
+    bodyEl.innerHTML = '世界1位は8年中7年で<strong>「123456」</strong>（723万件超）。注目すべきは8位の<strong>「Aa123456」</strong>や9位の<strong>「Pass@123」</strong>のように、大文字や記号を混ぜてルールを満たしたつもりでも、定番パターンは攻撃者の辞書に真っ先に登録されるため<strong>0.001秒未満で突破</strong>されます。';
+  } else {
+    titleEl.textContent = '🇯🇵 日本ランキング（2026年版）から分かる危険な傾向';
+    bodyEl.innerHTML = '日本の1位は<strong>「pass1111」</strong>（11万件超）、2位はキーボード配列の<strong>「asdf12345」</strong>でした。さらに5位の<strong>「sakurazima（桜島）」</strong>や9位の<strong>「Onepiece1」</strong>のように、日本の地名やアニメ作品名に数字を1つ足しただけのパスワードが多く使われており、推測攻撃の標的になっています。';
+  }
+
+  const tbody = document.getElementById('rankingTableBody');
+  tbody.innerHTML = list.map(item => `
+    <tr>
+      <td><span class="rank-num-pill ${item.rank <= 3 ? 'top3' : ''}">${item.rank}位</span></td>
+      <td><span class="pw-code-pill">${escapeHtml(item.pw)}</span></td>
+      <td style="font-size:0.8rem; color:var(--text-sub);">${escapeHtml(item.note)}</td>
+      <td>
+        <button type="button" class="btn btn-secondary" style="padding:5px 9px; font-size:0.75rem;" onclick="testRankedPasswordInStage3('${escapeHtml(item.pw)}')">
+          🧪 試す
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function testRankedPasswordInStage3(pw) {
+  document.getElementById('rankingPhase').classList.add('hidden');
+  currentStage = 3;
+  document.querySelectorAll('.stage-tab').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.stage) === 3);
+  });
+  document.querySelectorAll('.stage-section').forEach(sec => sec.classList.add('hidden'));
+  document.getElementById('stage3Setup').classList.remove('hidden');
+  returnToSetup();
+  applyS3Preset(pw);
+  startStage3();
+}
+
+/* ============================================================================
+   2. 記録保存（localStorage） & 表示管理
+   ============================================================================ */
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { bestRanks: {}, bestDetails: {}, history: [] };
+}
+
+function saveRecord(stage, stageName, rank, isProtected, summaryText) {
+  const data = loadRecords();
+  const prevRank = data.bestRanks[stage];
+  if (!prevRank || RANK_ORDER[rank] > RANK_ORDER[prevRank]) {
+    data.bestRanks[stage] = rank;
+    data.bestDetails[stage] = summaryText;
+  }
+
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  data.history.unshift({
+    stage,
+    stageName,
+    rank,
+    isProtected,
+    summary: summaryText,
+    time: timeStr
+  });
+  if (data.history.length > 10) data.history.length = 10;
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {}
+  renderRecords();
+}
+
+function renderRecords() {
+  const data = loadRecords();
+  for (let s = 1; s <= 5; s++) {
+    const rank = data.bestRanks[s];
+    const detail = data.bestDetails[s];
+    const rankEl = document.getElementById(`bestRank${s}`);
+    const detailEl = document.getElementById(`bestDetail${s}`);
+    const tabBadge = document.getElementById(`tabBest${s}`);
+
+    if (rank) {
+      rankEl.textContent = rank;
+      rankEl.className = `best-rank-val rank-${rank}`;
+      detailEl.textContent = detail || '';
+      tabBadge.textContent = rank;
+      tabBadge.classList.remove('hidden');
+    } else {
+      rankEl.textContent = '-';
+      rankEl.className = 'best-rank-val';
+      detailEl.textContent = '未挑戦';
+      tabBadge.classList.add('hidden');
+    }
+  }
+
+  const historyList = document.getElementById('historyList');
+  if (!data.history || data.history.length === 0) {
+    historyList.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem; text-align:center; padding:12px;">まだ挑戦履歴がありません。上のステージからシミュレーションを開始しよう！</div>`;
+    return;
+  }
+
+  historyList.innerHTML = data.history.map(item => {
+    const statusBadge = item.isProtected
+      ? `<span class="history-badge history-badge-protected">防衛成功</span>`
+      : `<span class="history-badge history-badge-breached">突破</span>`;
+    return `
+      <div class="history-row">
+        <div>
+          <strong>${escapeHtml(item.stageName)}</strong>
+          <span style="color:var(--text-muted); margin-left:6px;">(${escapeHtml(item.time)})</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>${escapeHtml(item.summary)}</span>
+          ${statusBadge}
+          <strong class="rank-${item.rank}" style="font-family:var(--font-mono); font-size:1rem;">ランク${item.rank}</strong>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============================================================================
+   3. UIナビゲーション・入力補助・画面フェーズ遷移
+   ============================================================================ */
+function stopActiveSimulation() {
+  isSimulating = false;
+  fastForwardRequested = false;
+  if (activeTimerId) {
+    clearTimeout(activeTimerId);
+    clearInterval(activeTimerId);
+    activeTimerId = null;
+  }
+}
+
+// タブ切り替え
+document.querySelectorAll('.stage-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const targetStage = Number(btn.dataset.stage);
+    stopActiveSimulation();
+    currentStage = targetStage;
+
+    document.querySelectorAll('.stage-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('.stage-section').forEach(sec => sec.classList.add('hidden'));
+    document.getElementById(`stage${targetStage}Setup`).classList.remove('hidden');
+
+    returnToSetup();
+  });
+});
+
+// 伏せ字表示/非表示ボタン
+document.querySelectorAll('.toggle-vis-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.target);
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '🙈 隠す';
+    } else {
+      input.type = 'password';
+      btn.textContent = '👁️ 表示';
+    }
+  });
+});
+
+// オプションカード選択
+document.querySelectorAll('.option-grid').forEach(grid => {
+  grid.querySelectorAll('.option-card').forEach(card => {
+    card.addEventListener('click', () => {
+      grid.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+});
+
+// 4桁数字入力制限
+['s1Input', 's2Input', 'pBirth'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    el.value = toHalfWidth(el.value).replace(/[^0-9]/g, '').slice(0, 4);
+  });
+});
+
+function setRandom4Digits(inputId) {
+  const num = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+  document.getElementById(inputId).value = num;
+}
+
+// 画面フェーズ切り替え
+function enterAttackPhase(modeLabel, phaseDetail, showSkip = false) {
+  stopActiveSimulation();
+  isSimulating = true;
+  document.body.setAttribute('data-theme', 'attack');
+  document.getElementById('setupPhase').classList.add('hidden');
+  document.getElementById('resultPhase').classList.add('hidden');
+  document.getElementById('attackPhase').classList.remove('hidden');
+
+  document.getElementById('genericCrackerBox').classList.remove('hidden');
+  document.getElementById('stage5CrackerBox').classList.add('hidden');
+  document.getElementById('attackModeLabel').textContent = modeLabel;
+  document.getElementById('attackPhaseDetail').textContent = phaseDetail;
+  document.getElementById('attackProgressFill').style.width = '0%';
+  document.getElementById('terminalLog').innerHTML = '';
+
+  const skipBtn = document.getElementById('skipFastBtn');
+  if (showSkip) {
+    skipBtn.classList.remove('hidden');
+  } else {
+    skipBtn.classList.add('hidden');
+  }
+}
+
+function triggerFastForward() {
+  fastForwardRequested = true;
+  appendLog('⏩ [USER] 早送りモードが有効化されました...', 'log-warn');
+}
+
+function appendLog(text, cls = '') {
+  const logBox = document.getElementById('terminalLog');
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = text;
+  logBox.appendChild(line);
+  if (logBox.children.length > 40) {
+    logBox.removeChild(logBox.firstChild);
+  }
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+function returnToSetup() {
+  stopActiveSimulation();
+  document.body.setAttribute('data-theme', 'setup');
+  document.getElementById('attackPhase').classList.add('hidden');
+  document.getElementById('resultPhase').classList.add('hidden');
+  document.getElementById('rankingPhase').classList.add('hidden');
+  document.getElementById('setupPhase').classList.remove('hidden');
+}
+
+function showResultScreen({ isProtected, headline, subHeadline, rank, stats, explanation, clueHtml = '', s5CardsHtml = '' }) {
+  stopActiveSimulation();
+  playResultSound(isProtected);
+
+  document.body.setAttribute('data-theme', isProtected ? 'result-protected' : 'result-breached');
+  document.getElementById('attackPhase').classList.add('hidden');
+  document.getElementById('setupPhase').classList.add('hidden');
+  document.getElementById('resultPhase').classList.remove('hidden');
+
+  const tagEl = document.getElementById('resStatusTag');
+  if (isProtected) {
+    tagEl.textContent = 'PROTECTED / 防衛成功';
+    tagEl.className = 'result-status-tag protected-tag';
+  } else {
+    tagEl.textContent = 'BREACHED / 突破されました';
+    tagEl.className = 'result-status-tag breached-tag';
+  }
+
+  document.getElementById('resHeadline').textContent = headline;
+  document.getElementById('resSubHeadline').textContent = subHeadline;
+
+  const rankLetterEl = document.getElementById('resRankLetter');
+  rankLetterEl.textContent = rank;
+  rankLetterEl.className = `rank-letter rank-${rank}`;
+  document.getElementById('resRankDesc').textContent = RANK_LABELS[rank] || '';
+
+  document.getElementById('resStatsGrid').innerHTML = stats.map(st => `
+    <div class="stat-item">
+      <div class="stat-title">${escapeHtml(st.label)}</div>
+      <div class="stat-value">${escapeHtml(st.value)}</div>
+    </div>
+  `).join('');
+
+  const clueBox = document.getElementById('resClueBox');
+  if (clueHtml) {
+    document.getElementById('resClueBody').innerHTML = clueHtml;
+    clueBox.classList.remove('hidden');
+  } else {
+    clueBox.classList.add('hidden');
+  }
+
+  const s5Box = document.getElementById('resS5SummaryBox');
+  if (s5CardsHtml) {
+    document.getElementById('resS5Cards').innerHTML = s5CardsHtml;
+    s5Box.classList.remove('hidden');
+  } else {
+    s5Box.classList.add('hidden');
+  }
+
+  document.getElementById('resExplanationBody').innerHTML = explanation;
+}
+
+/* ============================================================================
+   4. Stage 1 & Stage 2 共通辞書生成・シミュレーションロジック
+   ============================================================================ */
+function build4DigitAttackQueue() {
+  const seen = new Set();
+  const queue = [];
+
+  const addCandidate = (code, reason) => {
+    if (!seen.has(code)) {
+      seen.add(code);
+      queue.push({ code, phase: 1, reason });
+    }
+  };
+
+  // 超頻出パターン
+  const topCommon = [
+    '1234', '0000', '1111', '1212', '1122', '2525', '0123', '9999',
+    '7777', '4649', '8888', '2222', '3333', '4444', '5555', '6666',
+    '1004', '2000', '1357', '2468', '4321', '9876', '1010', '2020'
+  ];
+  topCommon.forEach(c => addCandidate(c, '頻出パスワードランキング上位'));
+
+  // 西暦年号 (1990〜2026)
+  for (let y = 2026; y >= 1990; y--) {
+    addCandidate(String(y), 'よく使われる西暦・年号リスト');
+  }
+
+  // 誕生日パターン (0101〜1231)
+  const daysInMonth = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  for (let m = 1; m <= 12; m++) {
+    for (let d = 1; d <= daysInMonth[m - 1]; d++) {
+      const mmdd = String(m).padStart(2, '0') + String(d).padStart(2, '0');
+      addCandidate(mmdd, '誕生日（月日4桁）リスト');
+    }
+  }
+
+  // フェーズ2: 残りの全数字 (0000〜9999)
+  for (let i = 0; i < 10000; i++) {
+    const code = String(i).padStart(4, '0');
+    if (!seen.has(code)) {
+      seen.add(code);
+      queue.push({ code, phase: 2, reason: '全桁総当たり攻撃（0000〜9999）' });
+    }
+  }
+  return queue;
+}
+
+// Stage 1 実行
+function startStage1() {
+  const target = toHalfWidth(document.getElementById('s1Input').value).trim();
+  if (!/^\d{4}$/.test(target)) {
+    showAlertModal('入力エラー', '半角数字4桁（例: 4829）を入力してください。');
+    return;
+  }
+
+  const speedMode = document.querySelector('#s1SpeedOptions .option-card.selected').dataset.value;
+  const queue = build4DigitAttackQueue();
+  const targetIndex = queue.findIndex(item => item.code === target);
+  const foundItem = queue[targetIndex];
+  const totalTries = targetIndex + 1;
+
+  enterAttackPhase(
+    speedMode === 'realtime' ? 'BRUTE-FORCE [HIGH SPEED]' : 'BRUTE-FORCE [SLOW OBSERVE]',
+    'PHASE 1: COMMON PIN DICTIONARY',
+    speedMode === 'slow'
+  );
+
+  appendLog(`[INIT] ターゲット認証システムに接続完了 (4桁数字モード)`);
+  appendLog(`[STEP 1] 頻出番号・年号・誕生日リストから優先攻撃を開始...`, 'log-highlight');
+
+  let idx = 0;
+  let phase2Notified = false;
+  const simulatedRealSeconds = Math.max(0.01, totalTries / 3500);
+
+  function step() {
+    if (!isSimulating) return;
+
+    let batchSize;
+    let delay;
+    if (fastForwardRequested) {
+      batchSize = 450;
+      delay = 16;
+    } else if (speedMode === 'realtime') {
+      batchSize = Math.max(1, Math.ceil(totalTries / 55));
+      delay = 22;
+    } else {
+      batchSize = 1;
+      delay = 42;
+    }
+
+    const nextIdx = Math.min(targetIndex, idx + batchSize);
+    const currentItem = queue[nextIdx];
+
+    if (currentItem.phase === 2 && !phase2Notified) {
+      phase2Notified = true;
+      document.getElementById('attackPhaseDetail').textContent = 'PHASE 2: FULL EXHAUSTIVE SEARCH (0000-9999)';
+      appendLog(`[STEP 2] 頻出リストに該当なし。0000〜9999の全通り総当たりへ移行！`, 'log-warn');
+    }
+
+    document.getElementById('crackerLabel').textContent =
+      currentItem.phase === 1 ? `PHASE 1: ${currentItem.reason}` : 'PHASE 2: 全組み合わせ総当たり中';
+    document.getElementById('crackerValue').textContent = currentItem.code;
+
+    const currentSec = ((nextIdx + 1) / 3500).toFixed(2);
+    document.getElementById('crackerSub').textContent = `試行回数: ${(nextIdx + 1).toLocaleString()} 回 / 経過時間: ${currentSec} 秒`;
+    document.getElementById('attackProgressFill').style.width = `${Math.min(100, ((nextIdx + 1) / totalTries) * 100)}%`;
+
+    if (nextIdx % Math.max(1, Math.floor(batchSize * 3)) === 0 || nextIdx === targetIndex) {
+      appendLog(`TRY #${nextIdx + 1}: [${currentItem.code}] -> ${nextIdx === targetIndex ? 'MATCH FOUND!!' : 'FAILED'}`);
+    }
+    if (soundEnabled && nextIdx % 2 === 0) {
+      playTone(300 + (nextIdx % 20) * 25, 0.03, 'square', 0.03);
+    }
+
+    idx = nextIdx + 1;
+    if (nextIdx >= targetIndex) {
+      appendLog(`[SUCCESS] パスワード「${target}」を特定しました！`, 'log-danger');
+      activeTimerId = setTimeout(() => {
+        finishStage1(target, totalTries, simulatedRealSeconds, foundItem);
+      }, 450);
+    } else {
+      activeTimerId = setTimeout(step, delay);
+    }
+  }
+
+  step();
+}
+
+function finishStage1(target, totalTries, sec, foundItem) {
+  let rank = 'D';
+  if (totalTries <= 30) rank = 'E';
+  else if (totalTries <= 450) rank = 'E';
+  else if (totalTries <= 4000) rank = 'D';
+  else rank = 'C';
+
+  const timeFormatted = sec < 1 ? `${sec.toFixed(2)} 秒（一瞬）` : `${sec.toFixed(2)} 秒`;
+  const summary = `${totalTries.toLocaleString()}回目で突破 (${sec.toFixed(2)}秒)`;
+
+  saveRecord(1, 'Stage 1: 4桁総当たり', rank, false, summary);
+
+  const explanation = foundItem.phase === 1
+    ? `設定した「<strong>${escapeHtml(target)}</strong>」は、攻撃者の<strong>「${escapeHtml(foundItem.reason)}」</strong>に含まれていたため、全通り試す前にわずか<strong>${totalTries}回目</strong>で瞬時に見破られました。<br>数字4桁は全部で10,000通りしかなく、コンピュータならランダムな数字でも数秒で突破されてしまいます。`
+    : `ランダムな数字を選んだため頻出リストは回避できましたが、<strong>数字4桁は全部で10,000通り（0000〜9999）しかありません</strong>。<br>コンピュータの総当たり攻撃なら数秒ですべての番号を試せるため、4桁の数字だけでは安全を守りきることができません。`;
+
+  showResultScreen({
+    isProtected: false,
+    headline: `パスワード「${target}」が突破されました！`,
+    subHeadline: 'システムに回数制限がないため、すべての番号を試されてしまいました。',
+    rank,
+    stats: [
+      { label: '突破までの試行回数', value: `${totalTries.toLocaleString()} 回目` },
+      { label: '突破にかかった時間', value: timeFormatted },
+      { label: '突破された原因', value: foundItem.reason }
+    ],
+    explanation
+  });
+}
+
+// Stage 2 実行
+function startStage2() {
+  const target = toHalfWidth(document.getElementById('s2Input').value).trim();
+  if (!/^\d{4}$/.test(target)) {
+    showAlertModal('入力エラー', '半角数字4桁を入力してください。');
+    return;
+  }
+
+  const defenseType = document.querySelector('#s2DefenseOptions .option-card.selected').dataset.value;
+  const queue = build4DigitAttackQueue();
+  const targetIndex = queue.findIndex(item => item.code === target);
+  const totalTriesIfUnlimited = targetIndex + 1;
+
+  if (defenseType === 'none') {
+    enterAttackPhase('DEFENSE TEST: NO LOCK', 'SYSTEM PROTECTION: DISABLED (脆弱)');
+    appendLog('[WARN] このシステムにはログイン試行回数制限がありません！', 'log-warn');
+
+    let idx = 0;
+    const simSec = Math.max(0.01, totalTriesIfUnlimited / 3500);
+    function stepNone() {
+      if (!isSimulating) return;
+      const batch = Math.max(1, Math.ceil(totalTriesIfUnlimited / 45));
+      const nextIdx = Math.min(targetIndex, idx + batch);
+      document.getElementById('crackerValue').textContent = queue[nextIdx].code;
+      document.getElementById('crackerSub').textContent = `試行回数: ${(nextIdx + 1).toLocaleString()} 回 / ロック制限: なし`;
+      document.getElementById('attackProgressFill').style.width = `${((nextIdx + 1) / totalTriesIfUnlimited) * 100}%`;
+      idx = nextIdx + 1;
+      if (nextIdx >= targetIndex) {
+        activeTimerId = setTimeout(() => {
+          const rank = totalTriesIfUnlimited <= 450 ? 'E' : 'D';
+          const summary = `ロックなしで突破 (${totalTriesIfUnlimited.toLocaleString()}回)`;
+          saveRecord(2, 'Stage 2: ロック防御', rank, false, summary);
+          showResultScreen({
+            isProtected: false,
+            headline: 'ロック機能がなく、突破されました！',
+            subHeadline: '何度間違えても制限がかからないため、総当たり攻撃を防げませんでした。',
+            rank,
+            stats: [
+              { label: 'システム防御設定', value: 'ロックなし（脆弱）' },
+              { label: '突破までの試行回数', value: `${totalTriesIfUnlimited.toLocaleString()} 回` },
+              { label: '所要時間', value: `${simSec.toFixed(2)} 秒` }
+            ],
+            explanation: 'パスワードが4桁であっても、システム側に「連続失敗を止める仕組み」がないと、プログラムによって何千回も連続でパスワードを入力されてしまいます。'
+          });
+        }, 400);
+      } else {
+        activeTimerId = setTimeout(stepNone, 24);
+      }
+    }
+    stepNone();
+
+  } else if (defenseType === 'lock3') {
+    enterAttackPhase('DEFENSE TEST: 3-STRIKE LOCK', 'SYSTEM PROTECTION: MAX 3 ATTEMPTS');
+    appendLog('[SYSTEM] セキュリティ機能有効：連続3回失敗でアカウントを凍結します。', 'log-highlight');
+
+    let attempt = 0;
+    function stepLock3() {
+      if (!isSimulating) return;
+      const item = queue[attempt];
+      attempt++;
+      const isHit = item.code === target;
+
+      document.getElementById('crackerLabel').textContent = `試行 ${attempt} / 3 回目`;
+      document.getElementById('crackerValue').textContent = item.code;
+      document.getElementById('crackerSub').textContent = isHit ? 'パスワード一致！' : `認証失敗（残りチャンス: ${3 - attempt}回）`;
+      document.getElementById('attackProgressFill').style.width = `${(attempt / 3) * 100}%`;
+      appendLog(`ATTEMPT ${attempt}/3: [${item.code}] -> ${isHit ? 'BREACHED!' : 'DENIED'}`, isHit ? 'log-danger' : 'log-warn');
+      playTone(isHit ? 200 : 440, 0.08, 'square', 0.07);
+
+      if (isHit) {
+        activeTimerId = setTimeout(() => {
+          const summary = `ロック前の${attempt}回目で突破`;
+          saveRecord(2, 'Stage 2: ロック防御', 'E', false, summary);
+          showResultScreen({
+            isProtected: false,
+            headline: `ロックされる前の「${attempt}回目」で突破されました！`,
+            subHeadline: '超頻出番号だったため、3回の制限内に当てられてしまいました。',
+            rank: 'E',
+            stats: [
+              { label: 'システム防御設定', value: '3回ミスでロック' },
+              { label: '試行回数', value: `${attempt} 回目で一致` },
+              { label: '防衛結果', value: '突破（ロック発動前）' }
+            ],
+            explanation: `「3回ミスでロック」は非常に強力ですが、設定した「<strong>${escapeHtml(target)}</strong>」が攻撃者のリストの<strong>上位3つ以内（${escapeHtml(item.code)}）</strong>に入っていたため、ロックされる前に突破されました。推測されにくい番号にすれば100%防げます！`
+          });
+        }, 550);
+      } else if (attempt >= 3) {
+        appendLog('[LOCKED] 3回連続失敗を検知！アカウントを凍結し、攻撃通信を遮断しました！', 'log-highlight');
+        activeTimerId = setTimeout(() => {
+          const summary = '3回ミスでロック防衛成功';
+          saveRecord(2, 'Stage 2: ロック防御', 'S', true, summary);
+          showResultScreen({
+            isProtected: true,
+            headline: 'アカウントロック発動！攻撃を完全に防ぎました！',
+            subHeadline: '3回失敗した時点でシステムが凍結され、攻撃プログラムが強制停止しました。',
+            rank: 'S',
+            stats: [
+              { label: 'システム防御設定', value: '3回ミスでロック' },
+              { label: '試行回数', value: '3 回試行して強制停止' },
+              { label: '突破確率', value: 'わずか 0.03% (3/10000)' }
+            ],
+            explanation: '銀行ATMやスマホの画面ロックで使われている仕組みです。<strong>「回数制限ロック」</strong>があることで、たとえ4桁の数字であっても総当たり攻撃を無力化できます。'
+          });
+        }, 650);
+      } else {
+        activeTimerId = setTimeout(stepLock3, 650);
+      }
+    }
+    stepLock3();
+
+  } else if (defenseType === 'delay') {
+    enterAttackPhase('DEFENSE TEST: EXPONENTIAL DELAY', 'SYSTEM PROTECTION: WAIT TIME x2 PER FAIL');
+    appendLog('[SYSTEM] 遅延ペナルティ有効：失敗するたびに待機時間が2倍になります。', 'log-highlight');
+
+    let attempt = 0;
+    let totalWaitSeconds = 0;
+
+    function stepDelay() {
+      if (!isSimulating) return;
+      const item = queue[attempt];
+      attempt++;
+      const isHit = item.code === target;
+
+      document.getElementById('crackerLabel').textContent =
+        attempt <= 4 ? `試行 ${attempt} 回目（通常速度）` : `試行 ${attempt} 回目（タイムワープ早送り中）`;
+      document.getElementById('crackerValue').textContent = item.code;
+
+      if (isHit) {
+        document.getElementById('crackerSub').textContent = `一致！経過待機時間: ${totalWaitSeconds} 秒`;
+        appendLog(`ATTEMPT #${attempt}: [${item.code}] -> MATCH!`, 'log-danger');
+        activeTimerId = setTimeout(() => {
+          const summary = `遅延突破 (${attempt}回目 / ${totalWaitSeconds}秒)`;
+          saveRecord(2, 'Stage 2: ロック防御', 'E', false, summary);
+          showResultScreen({
+            isProtected: false,
+            headline: `待機時間が長くなる前の「${attempt}回目」で突破されました！`,
+            subHeadline: '頻出番号だったため、序盤の短い待ち時間で当てられてしまいました。',
+            rank: 'E',
+            stats: [
+              { label: 'システム防御設定', value: '遅延ペナルティ（倍増）' },
+              { label: '突破までの試行回数', value: `${attempt} 回目` },
+              { label: '合計待機時間', value: `${totalWaitSeconds} 秒` }
+            ],
+            explanation: `遅延ペナルティは後半になるほど強力になりますが、設定した「<strong>${escapeHtml(target)}</strong>」が超頻出番号だったため、待ち時間が数秒のうちに突破されました。`
+          });
+        }, 500);
+        return;
+      }
+
+      const waitNext = Math.pow(2, attempt - 1);
+      totalWaitSeconds += waitNext;
+      const formattedWait = formatSecondsJapanese(totalWaitSeconds);
+
+      document.getElementById('crackerSub').textContent = `失敗！次の待機: ${formatSecondsJapanese(waitNext)} / 累計待機: ${formattedWait}`;
+      document.getElementById('attackProgressFill').style.width = `${Math.min(100, (attempt / 28) * 100)}%`;
+      appendLog(`ATTEMPT #${attempt}: [${item.code}] FAILED -> 次回まで ${formatSecondsJapanese(waitNext)} 待機`, 'log-warn');
+      playTone(320 + attempt * 18, 0.05, 'sine', 0.06);
+
+      if (attempt >= 28) {
+        appendLog(`[TIMEOUT] 次の試行まで約4年以上の待機が発生！攻撃プログラムがギブアップしました！`, 'log-highlight');
+        activeTimerId = setTimeout(() => {
+          const summary = `遅延防御成功 (累計 ${formattedWait})`;
+          saveRecord(2, 'Stage 2: ロック防御', 'S', true, summary);
+          showResultScreen({
+            isProtected: true,
+            headline: '待機時間が爆発的に増加！攻撃者が諦めて防衛成功！',
+            subHeadline: '28回の試行で累計待機時間が約8.5年に達し、攻撃が不可能になりました。',
+            rank: 'S',
+            stats: [
+              { label: 'システム防御設定', value: '遅延ペナルティ（倍増）' },
+              { label: '攻撃者がギブアップした回数', value: `${attempt} 回目` },
+              { label: '累計待機時間', value: formattedWait }
+            ],
+            explanation: 'iPhoneのパスコードロックなどで使われる「指数バックオフ（遅延ペナルティ）」です。<strong>1秒→2秒→4秒→8秒…と2倍ずつ増える</strong>ため、30回ほど間違えるだけで何十年も待たされることになり、総当たり攻撃を完全に防げます。'
+          });
+        }, 650);
+      } else {
+        const animDelay = attempt <= 3 ? 650 : 110;
+        activeTimerId = setTimeout(stepDelay, animDelay);
+      }
+    }
+    stepDelay();
+  }
+}
+
+/* ============================================================================
+   5. Stage 3：【複雑さ】桁数・文字種の威力比較 & タイムマシン演出
+   ============================================================================ */
+const s3InputEl = document.getElementById('s3Input');
+
+function analyzePasswordComplexity(pw) {
+  const len = pw.length;
+  const hasDigit = /[0-9]/.test(pw);
+  const hasLower = /[a-z]/.test(pw);
+  const hasUpper = /[A-Z]/.test(pw);
+  const hasSymbol = /[^0-9a-zA-Z]/.test(pw);
+
+  let pool = 0;
+  if (hasDigit) pool += 10;
+  if (hasLower) pool += 26;
+  if (hasUpper) pool += 26;
+  if (hasSymbol) pool += 32;
+
+  const combinations = len > 0 && pool > 0 ? Math.pow(pool, len) : 0;
+  return { len, hasDigit, hasLower, hasUpper, hasSymbol, pool, combinations };
+}
+
+function formatLargeNumberJapanese(num) {
+  if (num === 0) return '0 通り';
+  if (!isFinite(num) || num >= 1e36) {
+    return `${num.toExponential(2)} 通り（天文学的な天の川以上の数）`;
+  }
+  const units = [
+    { val: 1e32, name: '溝' },
+    { val: 1e28, name: '穣' },
+    { val: 1e24, name: '𥝱' },
+    { val: 1e20, name: '垓' },
+    { val: 1e16, name: '京' },
+    { val: 1e12, name: '兆' },
+    { val: 1e8, name: '億' },
+    { val: 1e4, name: '万' }
+  ];
+  for (const u of units) {
+    if (num >= u.val) {
+      const scaled = (num / u.val).toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+      return `約 ${scaled}${u.name} 通り (${num.toExponential(2)})`;
+    }
+  }
+  return `${Math.round(num).toLocaleString('ja-JP')} 通り`;
+}
+
+function formatSecondsJapanese(sec) {
+  if (sec < 0.001) return '0.001秒未満（一瞬）';
+  if (sec < 1) return `${sec.toFixed(3)} 秒`;
+  if (sec < 60) return `${sec.toFixed(1)} 秒`;
+  const min = sec / 60;
+  if (min < 60) return `約 ${Math.round(min)} 分`;
+  const hour = min / 60;
+  if (hour < 24) return `約 ${Math.round(hour)} 時間`;
+  const day = hour / 24;
+  if (day < 365) return `約 ${Math.round(day)} 日`;
+  const year = day / 365.25;
+  if (year < 10000) return `約 ${Math.round(year).toLocaleString()} 年`;
+  if (year < 1e8) return `約 ${(year / 10000).toFixed(1)} 万年`;
+  if (year < 1e12) return `約 ${(year / 1e8).toFixed(1)} 億年`;
+  return `約 ${(year / 1e12).toFixed(1)} 兆年以上（宇宙の年齢超え）`;
+}
+
+function updateS3RealtimeAnalysis() {
+  const val = toHalfWidth(s3InputEl.value);
+  const info = analyzePasswordComplexity(val);
+
+  document.getElementById('s3LengthInfo').textContent = `桁数: ${info.len}桁 / 文字種プール: ${info.pool}種`;
+  document.getElementById('badgeDigit').classList.toggle('active', info.hasDigit);
+  document.getElementById('badgeLower').classList.toggle('active', info.hasLower);
+  document.getElementById('badgeUpper').classList.toggle('active', info.hasUpper);
+  document.getElementById('badgeSymbol').classList.toggle('active', info.hasSymbol);
+  document.getElementById('s3ComboDisplay').textContent = formatLargeNumberJapanese(info.combinations);
+}
+
+s3InputEl.addEventListener('input', updateS3RealtimeAnalysis);
+
+function applyS3Preset(presetText) {
+  s3InputEl.value = presetText;
+  updateS3RealtimeAnalysis();
+}
+
+function startStage3() {
+  const pw = toHalfWidth(s3InputEl.value).trim();
+  if (!pw) {
+    showAlertModal('入力エラー', '検証したいパスワードを入力するか、プリセットボタンを押してください。');
+    return;
+  }
+
+  const info = analyzePasswordComplexity(pw);
+  const globalMatch = NORDPASS_2026_GLOBAL.find(item => item.pw.toLowerCase() === pw.toLowerCase());
+  const japanMatch = NORDPASS_2026_JAPAN.find(item => item.pw.toLowerCase() === pw.toLowerCase());
+  const commonWeakWords = ['password', '123456', '12345678', 'qwerty', 'admin', 'welcome', 'iloveyou', '11111111', '00000000', 'abc12345', 'sakurazima', 'onepiece1', 'pass1111', 'asdf12345'];
+  const isDictionaryHit = Boolean(globalMatch || japanMatch || commonWeakWords.includes(pw.toLowerCase()));
+
+  let rankingSourceLabel = '';
+  if (japanMatch && globalMatch) {
+    rankingSourceLabel = `NordPass 2026 日本${japanMatch.rank}位・世界${globalMatch.rank}位`;
+  } else if (japanMatch) {
+    rankingSourceLabel = `NordPass 2026 日本ランキング${japanMatch.rank}位`;
+  } else if (globalMatch) {
+    rankingSourceLabel = `NordPass 2026 世界ランキング${globalMatch.rank}位`;
+  }
+
+  const attacksPerSec = 10_000_000;
+  const expectedTries = isDictionaryHit ? (japanMatch ? japanMatch.rank : (globalMatch ? globalMatch.rank : 15)) : Math.max(1, info.combinations * 0.5);
+  const estimatedSec = isDictionaryHit ? 0.0001 : expectedTries / attacksPerSec;
+  const years = estimatedSec / (365.25 * 86400);
+  const isProtected = years >= 100;
+
+  enterAttackPhase('GPU CLUSTER [10,000,000 TRIES/SEC]', 'TIME-MACHINE COMPLEXITY SIMULATION');
+  appendLog(`[TARGET] 桁数: ${info.len}桁 / 文字種: ${info.pool}種類 / 総パターン: ${formatLargeNumberJapanese(info.combinations)}`, 'log-highlight');
+  appendLog(`[ATTACK] 高性能コンピュータ（毎秒1,000万回試行）で総当たり開始...`);
+
+  const charset = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%&*?';
+  let frame = 0;
+  const maxFrames = isDictionaryHit ? 18 : (estimatedSec < 1 ? 30 : 75);
+
+  function animateS3() {
+    if (!isSimulating) return;
+    frame++;
+    const progress = frame / maxFrames;
+
+    let scramble = '';
+    for (let i = 0; i < info.len; i++) {
+      if (!isProtected && progress > 0.85 && i < Math.floor(((progress - 0.85) / 0.15) * info.len)) {
+        scramble += pw[i];
+      } else {
+        scramble += charset[Math.floor(Math.random() * charset.length)];
+      }
+    }
+    document.getElementById('crackerValue').textContent = scramble;
+    document.getElementById('attackProgressFill').style.width = `${Math.min(100, progress * 100)}%`;
+
+    const targetCapSec = isProtected ? 100 * 365.25 * 86400 : estimatedSec;
+    const currentSimSec = Math.pow(targetCapSec + 1, progress) - 1;
+    const currentSimTries = Math.floor(currentSimSec * attacksPerSec);
+
+    if (currentSimSec > 60) {
+      document.getElementById('attackPhaseDetail').textContent = '⏩ TIME-MACHINE ACCELERATION MODE';
+      document.getElementById('crackerLabel').textContent = 'タイムマシン早送り検証中...';
+    } else {
+      document.getElementById('crackerLabel').textContent = '高速総当たり攻撃中（毎秒1,000万回）';
+    }
+
+    document.getElementById('crackerSub').textContent =
+      `経過時間: ${formatSecondsJapanese(currentSimSec)} / 試行回数: 約 ${currentSimTries.toLocaleString()} 回`;
+
+    if (frame % 12 === 0) {
+      appendLog(`[TIME WARP] 経過: ${formatSecondsJapanese(currentSimSec)} 突破せず...`, currentSimSec > 86400 * 365 ? 'log-highlight' : '');
+    }
+    if (soundEnabled && frame % 3 === 0) {
+      playTone(260 + frame * 7, 0.03, 'sawtooth', 0.03);
+    }
+
+    if (frame >= maxFrames) {
+      if (isProtected) {
+        appendLog(`[OVERHEAT] 推定突破時間が100年を超過！攻撃マシンがギブアップしました！`, 'log-highlight');
+      } else {
+        document.getElementById('crackerValue').textContent = pw;
+        appendLog(`[CRACKED] パスワードを解読しました！ (${formatSecondsJapanese(estimatedSec)})`, 'log-danger');
+      }
+      activeTimerId = setTimeout(() => {
+        finishStage3(pw, info, expectedTries, estimatedSec, years, isDictionaryHit, isProtected, rankingSourceLabel);
+      }, 500);
+    } else {
+      activeTimerId = setTimeout(animateS3, 35);
+    }
+  }
+
+  animateS3();
+}
+
+function finishStage3(pw, info, expectedTries, estimatedSec, years, isDictionaryHit, isProtected, rankingSourceLabel = '') {
+  let rank = 'E';
+  if (isDictionaryHit || estimatedSec < 1) rank = 'E';
+  else if (estimatedSec < 3600) rank = 'D';
+  else if (estimatedSec < 86400 * 30) rank = 'C';
+  else if (years < 10) rank = 'B';
+  else if (years < 100) rank = 'A';
+  else rank = 'S';
+
+  const timeText = formatSecondsJapanese(estimatedSec);
+  const summary = isProtected ? `防衛成功 (推定 ${timeText})` : `${timeText}で突破`;
+  saveRecord(3, 'Stage 3: 桁数・文字種', rank, isProtected, summary);
+
+  let explanation = '';
+  if (isDictionaryHit) {
+    const rankDetail = rankingSourceLabel ? `<strong>【${escapeHtml(rankingSourceLabel)}】</strong>にランクインしている超頻出パスワードのため、` : '世界中でよく使われる超有名なパスワードのため、';
+    explanation = `「<strong>${escapeHtml(pw)}</strong>」は${rankDetail}総当たりをするまでもなく<strong>「頻出パスワード辞書」で0.001秒未満に突破</strong>されました。<br>たとえ大文字・記号・数字が混ざっていても、多くの人が思いつく定番パターンや作品名・地名は辞書攻撃で一瞬で見破られます。`;
+  } else if (isProtected) {
+    explanation = `<strong>${info.len}桁 × ${info.pool}種類の文字</strong>を組み合わせることで、総パターン数が<strong>${formatLargeNumberJapanese(info.combinations)}</strong>という天文学的な数になりました！<br>毎秒1,000万回試す高性能コンピュータでも<strong>${timeText}</strong>かかるため、現実的に突破不可能な「鉄壁のパスワード」です。`;
+  } else {
+    explanation = `総組み合わせ数は<strong>${formatLargeNumberJapanese(info.combinations)}</strong>ですが、毎秒1,000万回試すコンピュータなら<strong>${timeText}</strong>で突破されてしまいます。<br><strong>「10桁以上の長さ」</strong>にし、<strong>「英大文字・英小文字・数字・記号」</strong>を混ぜることで安全性を劇的に高められます！`;
+  }
+
+  showResultScreen({
+    isProtected,
+    headline: isProtected ? '攻撃マシンがギブアップ！防衛成功です！' : `推定「${timeText}」で突破されました！`,
+    subHeadline: isProtected ? '桁数と文字種の組み合わせにより、解読に100年以上かかる強固な壁を作りました。' : '現代のコンピュータの計算速度では、まだ短時間で解読されてしまいます。',
+    rank,
+    stats: [
+      { label: '総組み合わせ数', value: formatLargeNumberJapanese(info.combinations) },
+      { label: '推定突破時間', value: timeText },
+      { label: '推定試行回数', value: isDictionaryHit ? `${expectedTries}回目（${rankingSourceLabel || '辞書一致'}）` : `約 ${formatLargeNumberJapanese(expectedTries).replace(' 通り', ' 回')}` }
+    ],
+    explanation
+  });
+}
+
+/* ============================================================================
+   6. Stage 4：【個人情報】SNS推測攻撃（ソーシャルエンジニアリング）
+   ============================================================================ */
+const DUMMY_PROFILES = [
+  { nick: 'sora', birth: '0815', pet: 'pochi', hobby: 'soccer', fav: '777', samplePw: 'sora0815' },
+  { nick: 'yui', birth: '1123', pet: 'momo', hobby: 'piano', fav: '2026', samplePw: 'momo1123' },
+  { nick: 'ren', birth: '0402', pet: 'leo', hobby: 'basket', fav: '10', samplePw: 'renbasket' },
+  { nick: 'hinata', birth: '0519', pet: 'choco', hobby: 'tennis', fav: 'star', samplePw: 'Hinata0519' }
+];
+let dummyIndex = 0;
+
+function fillDummyProfile() {
+  const p = DUMMY_PROFILES[dummyIndex % DUMMY_PROFILES.length];
+  dummyIndex++;
+  document.getElementById('pNick').value = p.nick;
+  document.getElementById('pBirth').value = p.birth;
+  document.getElementById('pPet').value = p.pet;
+  document.getElementById('pHobby').value = p.hobby;
+  document.getElementById('pFav').value = p.fav;
+  document.getElementById('s4Password').value = p.samplePw;
+}
+
+function generateSocialDictionary(profile) {
+  const dict = [];
+  const seen = new Set();
+
+  const add = (word, sourceDesc) => {
+    if (!word || word.length < 2) return;
+    if (!seen.has(word)) {
+      seen.add(word);
+      dict.push({ word, sourceDesc });
+    }
+  };
+
+  const items = [];
+  if (profile.nick) items.push({ val: profile.nick, label: `ニックネーム(${profile.nick})` });
+  if (profile.birth) items.push({ val: profile.birth, label: `誕生日(${profile.birth})` });
+  if (profile.pet) items.push({ val: profile.pet, label: `ペット名(${profile.pet})` });
+  if (profile.hobby) items.push({ val: profile.hobby, label: `部活・趣味(${profile.hobby})` });
+  if (profile.fav) items.push({ val: profile.fav, label: `推し・数字(${profile.fav})` });
+
+  const variants = (str) => {
+    const low = str.toLowerCase();
+    const cap = low.charAt(0).toUpperCase() + low.slice(1);
+    const up = str.toUpperCase();
+    const rev = low.split('').reverse().join('');
+    return [
+      { v: str, tag: '' },
+      { v: low, tag: '' },
+      { v: cap, tag: '［先頭大文字］' },
+      { v: up, tag: '［全大文字］' },
+      { v: rev, tag: '［逆さ読み］' }
+    ];
+  };
+
+  const commonSuffixes = ['123', '1234', '12345', '1111', '01', '00', '777', '2026', '!'];
+  items.forEach(item => {
+    variants(item.val).forEach(vObj => {
+      add(vObj.v, `${item.label}${vObj.tag}`);
+      commonSuffixes.forEach(suf => {
+        add(vObj.v + suf, `${item.label}${vObj.tag} ＋ 定番数字(${suf})`);
+      });
+    });
+  });
+
+  const joiners = ['', '_', '-', '.'];
+  for (let i = 0; i < items.length; i++) {
+    for (let j = 0; j < items.length; j++) {
+      if (i === j) continue;
+      const vA = variants(items[i].val).slice(0, 3);
+      const vB = variants(items[j].val).slice(0, 3);
+      vA.forEach(a => {
+        vB.forEach(b => {
+          joiners.forEach(jn => {
+            const jnLabel = jn ? ` ＋ 記号(${jn}) ＋ ` : ' ＋ ';
+            add(`${a.v}${jn}${b.v}`, `${items[i].label}${a.tag}${jnLabel}${items[j].label}${b.tag}`);
+          });
+        });
+      });
+    }
+  }
+
+  if (items.length >= 3) {
+    for (let i = 0; i < items.length; i++) {
+      for (let j = 0; j < items.length; j++) {
+        for (let k = 0; k < items.length; k++) {
+          if (i === j || j === k || i === k) continue;
+          add(
+            items[i].val.toLowerCase() + items[j].val.toLowerCase() + items[k].val.toLowerCase(),
+            `${items[i].label} ＋ ${items[j].label} ＋ ${items[k].label}`
+          );
+        }
+      }
+    }
+  }
+
+  return dict;
+}
+
+function startStage4() {
+  const profile = {
+    nick: toHalfWidth(document.getElementById('pNick').value).trim(),
+    birth: toHalfWidth(document.getElementById('pBirth').value).trim(),
+    pet: toHalfWidth(document.getElementById('pPet').value).trim(),
+    hobby: toHalfWidth(document.getElementById('pHobby').value).trim(),
+    fav: toHalfWidth(document.getElementById('pFav').value).trim()
+  };
+  const targetPw = toHalfWidth(document.getElementById('s4Password').value).trim();
+
+  if (!profile.nick && !profile.birth && !profile.pet && !profile.hobby && !profile.fav) {
+    showAlertModal('プロフィール未入力', '架空のプロフィールを1つ以上入力するか、「架空プロフィールを自動入力」ボタンを押してください。');
+    return;
+  }
+  if (!targetPw) {
+    showAlertModal('パスワード未入力', 'キャラクターになりきってパスワードを設定してください。');
+    return;
+  }
+
+  const dict = generateSocialDictionary(profile);
+  const hitIndex = dict.findIndex(entry => entry.word === targetPw);
+  const isBreached = hitIndex !== -1;
+  const totalCheck = isBreached ? hitIndex + 1 : dict.length;
+
+  enterAttackPhase('OSINT PROFILER [SOCIAL ENGINEERING]', `GENERATED ${dict.length} TARGETED CANDIDATES`);
+  appendLog(`[OSINT] SNSの公開プロフィールから ${dict.length} パターンの推測辞書を自動生成！`, 'log-highlight');
+
+  let idx = 0;
+  function stepS4() {
+    if (!isSimulating) return;
+    const batch = Math.max(1, Math.ceil(totalCheck / 48));
+    const nextIdx = Math.min(totalCheck - 1, idx + batch);
+    const current = dict[nextIdx];
+
+    document.getElementById('crackerLabel').textContent = `推測根拠: ${current.sourceDesc}`;
+    document.getElementById('crackerValue').textContent = current.word;
+    document.getElementById('crackerSub').textContent = `推測辞書チェック: ${nextIdx + 1} / ${dict.length} パターン`;
+    document.getElementById('attackProgressFill').style.width = `${((nextIdx + 1) / totalCheck) * 100}%`;
+
+    if (nextIdx % Math.max(1, batch * 2) === 0 || nextIdx === totalCheck - 1) {
+      appendLog(`GUESS #${nextIdx + 1}: [${current.word}] (${current.sourceDesc})`);
+    }
+    if (soundEnabled && nextIdx % 2 === 0) {
+      playTone(380 + (nextIdx % 15) * 20, 0.03, 'triangle', 0.04);
+    }
+
+    idx = nextIdx + 1;
+    if (nextIdx >= totalCheck - 1) {
+      if (isBreached) {
+        appendLog(`[BREACHED] プロフィール情報からパスワードを特定しました！`, 'log-danger');
+      } else {
+        appendLog(`[SAFE] 生成された ${dict.length} パターンの推測辞書をすべて回避しました！`, 'log-highlight');
+      }
+      activeTimerId = setTimeout(() => {
+        finishStage4(targetPw, isBreached, totalCheck, dict.length, isBreached ? dict[hitIndex] : null);
+      }, 500);
+    } else {
+      activeTimerId = setTimeout(stepS4, 28);
+    }
+  }
+
+  stepS4();
+}
+
+function finishStage4(targetPw, isBreached, tries, dictTotal, hitObj) {
+  const sec = Math.max(0.01, tries / 1500);
+  let rank = 'S';
+  if (isBreached) {
+    rank = tries <= 50 ? 'E' : 'D';
+  } else {
+    rank = targetPw.length >= 8 ? 'S' : 'B';
+  }
+
+  const summary = isBreached ? `${tries}回目の推測で突破` : `推測回避・防衛成功 (${rank})`;
+  saveRecord(4, 'Stage 4: SNS推測', rank, !isBreached, summary);
+
+  const clueHtml = isBreached
+    ? `あなたのパスワード「<strong>${escapeHtml(targetPw)}</strong>」は、SNSから読み取れる以下の情報から推測されました：<br><span class="clue-highlight">🎯 ${escapeHtml(hitObj.sourceDesc)}</span>`
+    : '';
+
+  const explanation = isBreached
+    ? `誕生日の数字やペットの名前、ニックネームなどを組み合わせたパスワードは人間には覚えやすい反面、<strong>SNSを見た攻撃者の推測プログラムに数秒で見破られます</strong>。<br>パスワードには個人情報と一切関係のない文字列を使いましょう。`
+    : `プロフィールから自動生成された<strong>${dictTotal}通り</strong>の推測パターンをすべて回避しました！<br>SNSに公開している情報（誕生日・学校名・ペット・推しなど）をパスワードに使わないことが、アカウントを守る鉄則です。`;
+
+  showResultScreen({
+    isProtected: !isBreached,
+    headline: isBreached ? 'SNSの情報からパスワードが推測されました！' : '推測攻撃を回避！防衛成功です！',
+    subHeadline: isBreached ? '個人情報を組み合わせたパスワードは、攻撃者の格好の標的になります。' : '個人情報に頼らないパスワード設定で、推測プログラムを跳ね返しました。',
+    rank,
+    stats: [
+      { label: '試行回数', value: isBreached ? `${tries} 回目で突破` : `${dictTotal} パターン全回避` },
+      { label: '所要時間', value: `${sec.toFixed(2)} 秒` },
+      { label: '判定結果', value: isBreached ? '推測辞書に一致' : '推測リスト該当なし' }
+    ],
+    clueHtml,
+    explanation
+  });
+}
+
+/* ============================================================================
+   7. Stage 5：【使い回し】リスト型攻撃・連鎖乗っ取り
+   ============================================================================ */
+function applyS5Preset(mode) {
+  if (mode === 'same') {
+    document.getElementById('s5Pw1').value = 'game2026';
+    document.getElementById('s5Pw2').value = 'game2026';
+    document.getElementById('s5Pw3').value = 'game2026';
+    document.getElementById('s5Pw4').value = 'game2026';
+  } else if (mode === 'similar') {
+    document.getElementById('s5Pw1').value = 'game2026';
+    document.getElementById('s5Pw2').value = 'game2026_1';
+    document.getElementById('s5Pw3').value = 'game2026_2';
+    document.getElementById('s5Pw4').value = 'k8#mP9$vQ2';
+  } else {
+    document.getElementById('s5Pw1').value = 'game2026';
+    document.getElementById('s5Pw2').value = 'Sns#94kLm!';
+    document.getElementById('s5Pw3').value = 'Shop$72xQp';
+    document.getElementById('s5Pw4').value = 'Sch00l@85z';
+  }
+}
+
+function startStage5() {
+  const pw1 = toHalfWidth(document.getElementById('s5Pw1').value).trim();
+  const pw2 = toHalfWidth(document.getElementById('s5Pw2').value).trim();
+  const pw3 = toHalfWidth(document.getElementById('s5Pw3').value).trim();
+  const pw4 = toHalfWidth(document.getElementById('s5Pw4').value).trim();
+
+  if (!pw1 || !pw2 || !pw3 || !pw4) {
+    showAlertModal('入力エラー', '4つすべてのサービスにパスワードを設定してください。');
+    return;
+  }
+
+  enterAttackPhase('CREDENTIAL STUFFING BOT', 'LIST-BASED ACCOUNT TAKEOVER');
+  document.getElementById('genericCrackerBox').classList.add('hidden');
+  document.getElementById('stage5CrackerBox').classList.remove('hidden');
+  document.getElementById('s5LeakedBanner').textContent = `「① 無料ゲームサイト」からパスワード【 ${pw1} 】が流出！`;
+
+  const targets = [
+    { id: 't2', icon: '💬', name: '② SNSアプリ', actualPw: pw2 },
+    { id: 't3', icon: '🛒', name: '③ ネット通販サイト', actualPw: pw3 },
+    { id: 't4', icon: '🏫', name: '④ 学校用アカウント', actualPw: pw4 }
+  ];
+
+  const botCandidates = [
+    pw1,
+    pw1 + '1',
+    pw1 + '_1',
+    pw1 + '_2',
+    pw1 + '123',
+    pw1 + '!'
+  ];
+
+  const cardsContainer = document.getElementById('s5AttackCards');
+  cardsContainer.innerHTML = targets.map(t => `
+    <div class="s5-target-card" id="card_${t.id}">
+      <div style="font-size:1.8rem; margin-bottom:4px;">${t.icon}</div>
+      <div style="font-weight:800; font-size:0.95rem; margin-bottom:6px; color:#fff;">${escapeHtml(t.name)}</div>
+      <div id="status_${t.id}" style="font-size:0.82rem; color:#94a3b8; font-weight:bold;">待機中...</div>
+    </div>
+  `).join('');
+
+  appendLog(`[LEAK] ① 無料ゲームサイトのデータベースからID・パスワード「${pw1}」が流出！`, 'log-danger');
+  appendLog(`[BOT] 攻撃ボットが他サービスへ一斉に自動ログイン試行（リスト型攻撃）を開始...`, 'log-warn');
+
+  let tIdx = 0;
+  let cIdx = 0;
+  let totalAttempts = 0;
+  let hackedCount = 0;
+  const results = [];
+
+  function stepS5() {
+    if (!isSimulating) return;
+    if (tIdx >= targets.length) {
+      activeTimerId = setTimeout(() => {
+        finishStage5(pw1, results, hackedCount, totalAttempts);
+      }, 650);
+      return;
+    }
+
+    const target = targets[tIdx];
+    const cardEl = document.getElementById(`card_${target.id}`);
+    const statusEl = document.getElementById(`status_${target.id}`);
+    cardEl.classList.add('testing');
+
+    const tryPw = botCandidates[cIdx];
+    totalAttempts++;
+    statusEl.textContent = `試行中: ${tryPw}`;
+    statusEl.style.color = '#ffcc00';
+    appendLog(`[ATTACK -> ${target.name}] パスワード「${tryPw}」でログイン試行...`);
+
+    if (tryPw === target.actualPw) {
+      cardEl.classList.remove('testing');
+      cardEl.classList.add('hacked');
+      const isExactSame = tryPw === pw1;
+      statusEl.innerHTML = `🚨 乗っ取り完了 (HACKED)<br><span style="font-size:0.74rem;">${isExactSame ? '完全使い回し一致' : '類似パターン一致'}</span>`;
+      statusEl.style.color = '#ff3355';
+      appendLog(`[HACKED!] ${target.name} に不正ログイン成功！乗っ取り完了！`, 'log-danger');
+      playTone(190, 0.16, 'sawtooth', 0.1);
+
+      hackedCount++;
+      results.push({ ...target, hacked: true, reason: isExactSame ? '同じパスワードの使い回し' : '末尾を変えただけの類似パスワード' });
+      tIdx++;
+      cIdx = 0;
+      document.getElementById('attackProgressFill').style.width = `${(tIdx / targets.length) * 100}%`;
+      activeTimerId = setTimeout(stepS5, 550);
+    } else {
+      cIdx++;
+      playTone(480, 0.04, 'sine', 0.04);
+      if (cIdx >= botCandidates.length) {
+        cardEl.classList.remove('testing');
+        cardEl.classList.add('blocked');
+        statusEl.innerHTML = `🛡️ 防衛成功 (BLOCKED)<br><span style="font-size:0.74rem;">異なるパスワードで遮断</span>`;
+        statusEl.style.color = '#00ff88';
+        appendLog(`[BLOCKED] ${target.name} は別のパスワードのためログイン拒否！`, 'log-highlight');
+
+        results.push({ ...target, hacked: false, reason: '固有の別パスワードを設定' });
+        tIdx++;
+        cIdx = 0;
+        document.getElementById('attackProgressFill').style.width = `${(tIdx / targets.length) * 100}%`;
+        activeTimerId = setTimeout(stepS5, 550);
+      } else {
+        activeTimerId = setTimeout(stepS5, 160);
+      }
+    }
+  }
+
+  activeTimerId = setTimeout(stepS5, 600);
+}
+
+function finishStage5(leakedPw, results, hackedCount, totalAttempts) {
+  const protectedCount = results.length - hackedCount;
+  const isAllProtected = hackedCount === 0;
+
+  let rank = 'S';
+  if (hackedCount === 3) rank = 'E';
+  else if (hackedCount === 2) rank = 'D';
+  else if (hackedCount === 1) rank = 'C';
+  else rank = 'S';
+
+  const summary = isAllProtected ? '全3サービス防衛成功！' : `${hackedCount}サービス乗っ取り被害`;
+  saveRecord(5, 'Stage 5: 使い回し', rank, isAllProtected, summary);
+
+  const s5CardsHtml = results.map(r => `
+    <div class="s5-target-card ${r.hacked ? 'hacked' : 'blocked'}" style="color:#fff;">
+      <div style="font-size:1.6rem;">${r.icon}</div>
+      <div style="font-weight:800; margin:4px 0;">${escapeHtml(r.name)}</div>
+      <div style="font-weight:900; color:${r.hacked ? '#ff3355' : '#00ff88'};">
+        ${r.hacked ? '🚨 乗っ取り完了' : '🛡️ 防衛成功'}
+      </div>
+      <div style="font-size:0.76rem; color:#cbd5e1; margin-top:4px;">${escapeHtml(r.reason)}</div>
+    </div>
+  `).join('');
+
+  const explanation = isAllProtected
+    ? `すべてのサービスに<strong>まったく異なるパスワード</strong>を設定していたため、①無料ゲームサイトから情報が流出しても、②SNS・③ネット通販・④学校用アカウントへの連鎖乗っ取りを<strong>完全に防ぎました</strong>！<br>覚えきれない場合は、ブラウザやOSの<strong>「パスワードマネージャー」</strong>や<strong>「二段階認証」</strong>を活用するのが現代の安全な管理術です。`
+    : `他のサイトから流出したパスワードを使って別サービスにログインを試みる攻撃を<strong>「リスト型攻撃（パスワードリスト攻撃）」</strong>と呼びます。<br>同じパスワードや末尾の数字だけを変えたパスワードを使い回していると、<strong>1か所の情報流出がすべてのアカウント乗っ取りに直結</strong>してしまいます。サービスごとに異なるパスワードを設定しましょう！`;
+
+  showResultScreen({
+    isProtected: isAllProtected,
+    headline: isAllProtected ? '連鎖乗っ取りを100%阻止！防衛成功です！' : `3つ中「${hackedCount}つ」のアカウントが乗っ取られました！`,
+    subHeadline: isAllProtected ? 'パスワードを使い回さないことで、被害を流出元だけに食い止めました。' : 'リスト型攻撃により、同じ・似たパスワードのサービスへ次々と不正ログインされました。',
+    rank,
+    stats: [
+      { label: '乗っ取られたサービス数', value: `${hackedCount} / 3 サービス` },
+      { label: '守りきったサービス数', value: `${protectedCount} / 3 サービス` },
+      { label: 'ボットの総試行回数', value: `${totalAttempts} 回 (約0.4秒)` }
+    ],
+    s5CardsHtml,
+    explanation
+  });
+}
+
+/* ============================================================================
+   8. 初期化処理
+   ============================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  updateS3RealtimeAnalysis();
+  renderRecords();
+  renderRankingTable('global');
+
+  try {
+    if (!localStorage.getItem(INTRO_SEEN_KEY)) {
+      openHelpModal(true);
+    }
+  } catch (e) {
+    openHelpModal(true);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>技術科 製図3D学習ビューア（基本モード）</title>
+  <style>
+    /* =========================================================
+       1. デザイン変数（ライト／ダークテーマ対応）
+       ========================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #e2e8f0;
+      --bg-chip: #f8fafc;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --accent-text: #1e40af;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #1e293b;
+      --bg-subtle: #334155;
+      --bg-chip: #0f172a;
+      --border: #334155;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --accent-text: #7dd3fc;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* =========================================================
+       2. ヘッダー（左上常設ヘルプ・タイトル・右上テーマ切替）
+       ========================================================= */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .help-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 40px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .help-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .help-btn:active {
+      transform: scale(0.96);
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-title-short {
+      display: none;
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .theme-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================
+       3. 立体モデル選択バー（横スクロール対応チップ）
+       ========================================================= */
+    .model-bar-wrap {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+    }
+
+    .model-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-bottom: 2px;
+    }
+
+    .model-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      min-height: 36px;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .model-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .model-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .level-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .level-easy { background: #dcfce7; color: #166534; }
+    .level-mid  { background: #fef3c7; color: #92400e; }
+    .level-hard { background: #fee2e2; color: #991b1b; }
+
+    [data-theme="dark"] .level-easy { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    [data-theme="dark"] .level-mid  { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    [data-theme="dark"] .level-hard { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+    .model-chip.active .level-badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       4. メインレイアウト（PC 2カラム / タブレット / スマホ）
+       ========================================================= */
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 14px;
+      padding: 14px;
+      align-items: start;
+    }
+
+    .viewport-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 205px);
+      min-height: 400px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    #mainCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #mainCanvas:active {
+      cursor: grabbing;
+    }
+
+    .mode-pill {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      opacity: 0.92;
+      pointer-events: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 展開コントロールバー（第三角法モード時のみ表示） */
+    .unfold-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      flex-wrap: wrap;
+    }
+
+    .unfold-bar.visible {
+      display: flex;
+    }
+
+    .unfold-bar label {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .unfold-bar input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      accent-color: var(--accent);
+    }
+
+    .unfold-pct {
+      font-size: 13px;
+      font-weight: 800;
+      min-width: 42px;
+      text-align: right;
+      color: var(--accent);
+    }
+
+    .replay-btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .replay-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 下部ミニ解説バー */
+    .info-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      min-height: 44px;
+    }
+
+    .info-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       5. 操作コントロールパネル
+       ========================================================= */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      letter-spacing: 0.03em;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .ctrl-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .view-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .view-grid .ctrl-btn {
+      min-height: 38px;
+      padding: 6px 4px;
+      font-size: 12px;
+    }
+
+    .mobile-acc-btn {
+      display: none;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .advanced-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 38px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-chip);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-pill {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+
+    .slider-pill::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider-pill {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider-pill::before {
+      transform: translateX(18px);
+    }
+
+    .xray-box {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-chip);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .xray-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .xray-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .xray-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* =========================================================
+       6. 初回起動・使い方ヘルプモーダル
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text-main);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-chip);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .guide-item strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--accent-text);
+    }
+
+    .modal-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .no-auto-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .start-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* =========================================================
+       7. レスポンシブ設計（タブレット縦 / スマホ縦）
+       ========================================================= */
+    @media (max-width: 899px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .canvas-card {
+        height: 52vh;
+        min-height: 340px;
+      }
+
+      .canvas-card.compare-tall {
+        height: 62vh;
+        min-height: 440px;
+      }
+
+      .control-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .advanced-controls {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 599px) {
+      .app-header {
+        padding: 8px 10px;
+      }
+
+      .app-title-full {
+        display: none;
+      }
+
+      .app-title-short {
+        display: inline;
+      }
+
+      .help-btn {
+        padding: 0 10px;
+        font-size: 12px;
+      }
+
+      .theme-btn {
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+
+      .model-bar-wrap {
+        padding: 7px 10px;
+      }
+
+      .main-grid {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .canvas-card {
+        height: 46vh;
+        min-height: 290px;
+      }
+
+      .canvas-card.compare-tall {
+        height: 64vh;
+        min-height: 430px;
+      }
+
+      .control-panel {
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+      }
+
+      .mobile-acc-btn {
+        display: flex;
+      }
+
+      .advanced-controls {
+        display: none;
+        flex-direction: column;
+      }
+
+      .advanced-controls.open {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. 上部ヘッダー -->
+    <header class="app-header">
+      <div class="header-left">
+        <button type="button" id="btnHelp" class="help-btn" aria-label="使い方ガイドを開く">？ 使い方</button>
+        <h1 class="app-title">
+          <span class="app-title-full">技術科 製図3D学習ビューア（基本モード）</span>
+          <span class="app-title-short">製図3Dビューア</span>
+        </h1>
+      </div>
+      <div class="theme-switch" role="group" aria-label="テーマ切替">
+        <button type="button" class="theme-btn active" data-theme-choice="auto">自動</button>
+        <button type="button" class="theme-btn" data-theme-choice="light">ライト</button>
+        <button type="button" class="theme-btn" data-theme-choice="dark">ダーク</button>
+      </div>
+    </header>
+
+    <!-- 2. 立体モデル選択バー -->
+    <nav class="model-bar-wrap" aria-label="立体モデル選択">
+      <div id="modelBar" class="model-bar"></div>
+    </nav>
+
+    <!-- 3. メインコンテンツ -->
+    <main class="main-grid">
+      <section class="viewport-col">
+        <div id="canvasCard" class="canvas-card">
+          <canvas id="mainCanvas"></canvas>
+          <div id="modePill" class="mode-pill">3D自由回転</div>
+        </div>
+
+        <!-- 第三角法パタパタ展開バー -->
+        <div id="unfoldBar" class="unfold-bar">
+          <label for="unfoldRange">展開</label>
+          <input type="range" id="unfoldRange" min="0" max="100" value="100" />
+          <span id="unfoldPct" class="unfold-pct">100%</span>
+          <button type="button" id="btnReplayUnfold" class="replay-btn">もう一度展開を再生</button>
+        </div>
+
+        <!-- ミニ解説バー -->
+        <div class="info-bar" role="status" aria-live="polite">
+          <span id="infoDot" class="info-dot"></span>
+          <span id="infoText">立体をドラッグ（スワイプ）して360°回転できます。面をタップすると3Dと三面図の対応が光ります。</span>
+        </div>
+      </section>
+
+      <!-- 4. 操作コントロールパネル -->
+      <aside class="control-panel">
+        <div class="panel-section">
+          <div class="section-title">表示モード</div>
+          <div class="mode-grid">
+            <button type="button" class="ctrl-btn active" data-mode="free3d">3D自由回転</button>
+            <button type="button" class="ctrl-btn" data-mode="iso">等角図</button>
+            <button type="button" class="ctrl-btn" data-mode="unfold">第三角法（展開）</button>
+            <button type="button" class="ctrl-btn" data-mode="compare">3D＋三面図 同時比較</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-title">視点ショートカット</div>
+          <div class="view-grid">
+            <button type="button" class="ctrl-btn" data-view="front">正面</button>
+            <button type="button" class="ctrl-btn" data-view="top">真上</button>
+            <button type="button" class="ctrl-btn" data-view="right">右横</button>
+            <button type="button" class="ctrl-btn" data-view="reset">リセット</button>
+          </div>
+        </div>
+
+        <button type="button" id="btnMobileAdvanced" class="mobile-acc-btn" aria-expanded="false">
+          <span>表示設定・レントゲン透視ツール</span>
+          <span id="mobileAccArrow">▼</span>
+        </button>
+
+        <div id="advancedControls" class="advanced-controls">
+          <div class="panel-section">
+            <div class="section-title">補助表示・図面スタイル</div>
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span>1:1:1 方眼線（マス目）</span>
+                <span class="switch">
+                  <input type="checkbox" id="chkGrid" checked />
+                  <span class="slider-pill"></span>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <span>外枠ボックス（4×4×4基準）</span>
+                <span class="switch">
+                  <input type="checkbox" id="chkBox" />
+                  <span class="slider-pill"></span>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <span>テスト風モノクロ製図</span>
+                <span class="switch">
+                  <input type="checkbox" id="chkMono" />
+                  <span class="slider-pill"></span>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <span>投影対応線（45°補助線）</span>
+                <span class="switch">
+                  <input type="checkbox" id="chkProjLines" checked />
+                  <span class="slider-pill"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">かくれ線レントゲン透視</div>
+            <div class="xray-box">
+              <div class="xray-head">
+                <label for="opacityRange">面の不透明度</label>
+                <span id="opacityVal">100%</span>
+              </div>
+              <input type="range" id="opacityRange" min="0" max="100" value="100" />
+              <div class="xray-ticks">
+                <span>ワイヤー</span>
+                <span>半透明</span>
+                <span>不透明100%</span>
+              </div>
+            </div>
+            <label class="toggle-row">
+              <span>かくれ線（破線）を赤く強調</span>
+              <span class="switch">
+                <input type="checkbox" id="chkHiddenEmph" />
+                <span class="slider-pill"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 初回起動・使い方ヘルプモーダル -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="helpModalTitle" class="modal-title">製図3Dビューアの使い方ガイド</h2>
+        <button type="button" id="btnModalCloseX" class="modal-close-x" aria-label="閉じる">×</button>
+      </div>
+      <div class="guide-list">
+        <div class="guide-item">
+          <strong>① このアプリで学べること</strong>
+          立体を自由に回しながら、「等角図」「第三角法による正投影図（正面図・平面図・右側面図）」「かくれ線（破線）」の仕組みを直感的に理解できます。
+        </div>
+        <div class="guide-item">
+          <strong>② 基本操作</strong>
+          画面をドラッグ（指でスワイプ）すると立体が360°回転します。立体や三面図の「面」をタップすると、対応する面や線が同時に光り、下の解説バーに説明が出ます。
+        </div>
+        <div class="guide-item">
+          <strong>③ おすすめ機能</strong>
+          「第三角法（展開）」で箱がパタパタ開く動きをスライダーで確認したり、「レントゲン透視」で立体を透かして裏側のかくれ線をチェックしてみよう！
+        </div>
+      </div>
+      <div class="modal-foot">
+        <label class="no-auto-label">
+          <input type="checkbox" id="chkNoAutoHelp" />
+          <span>次回から自動で表示しない</span>
+        </label>
+        <button type="button" id="btnModalStart" class="start-btn">はじめる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =========================================================
+       1. 安全な localStorage ラッパー（iframe / 制限環境保護）
+       ========================================================= */
+    const Storage = {
+      get(key, fallback) {
+        try {
+          const v = window.localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      },
+      set(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          // ignore
+        }
+      }
+    };
+
+    /* =========================================================
+       2. テーマ管理（自動 / ライト / ダーク）
+       ========================================================= */
+    const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    let themeChoice = Storage.get("seizu_theme", "auto");
+
+    function isDarkMode() {
+      if (themeChoice === "dark") return true;
+      if (themeChoice === "light") return false;
+      return darkMQ ? darkMQ.matches : false;
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", isDarkMode() ? "dark" : "light");
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.themeChoice === themeChoice);
+      });
+      if (typeof requestRender === "function") requestRender();
+    }
+
+    if (darkMQ && darkMQ.addEventListener) {
+      darkMQ.addEventListener("change", () => {
+        if (themeChoice === "auto") applyTheme();
+      });
+    }
+
+    /* =========================================================
+       3. 3Dベクトル演算＆厳密製図幾何エンジン
+       ========================================================= */
+    const EPS = 1e-5;
+
+    const V3 = {
+      sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+      add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+      scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+      dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+      cross: (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ],
+      len: (a) => Math.hypot(a[0], a[1], a[2]),
+      dist: (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]),
+      norm(a) {
+        const l = Math.hypot(a[0], a[1], a[2]) || 1;
+        return [a[0] / l, a[1] / l, a[2] / l];
+      },
+      lerp: (a, b, t) => [
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t
+      ]
+    };
+
+    function computeNormal(verts) {
+      const e1 = V3.sub(verts[1], verts[0]);
+      const e2 = V3.sub(verts[2], verts[0]);
+      return V3.norm(V3.cross(e1, e2));
+    }
+
+    // 平面の正規直交基底 (u, v) を作成
+    function planeBasis(n) {
+      const ref = Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      const u = V3.norm(V3.cross(ref, n));
+      const v = V3.cross(n, u);
+      return { u, v };
+    }
+
+    // 2D凸多角形を半平面 (ax + by <= c) でクリップ (Sutherland-Hodgman)
+    function clipPoly2DByHalfPlane(poly, a, b, c) {
+      if (!poly.length) return [];
+      const out = [];
+      const n = poly.length;
+      for (let i = 0; i < n; i++) {
+        const p1 = poly[i];
+        const p2 = poly[(i + 1) % n];
+        const d1 = a * p1[0] + b * p1[1] - c;
+        const d2 = a * p2[0] + b * p2[1] - c;
+        const in1 = d1 <= EPS;
+        const in2 = d2 <= EPS;
+        if (in1 && in2) {
+          out.push(p2);
+        } else if (in1 && !in2) {
+          const denom = d1 - d2;
+          if (Math.abs(denom) > 1e-12) {
+            const t = d1 / denom;
+            out.push([p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t]);
+          }
+        } else if (!in1 && in2) {
+          const denom = d1 - d2;
+          if (Math.abs(denom) > 1e-12) {
+            const t = d1 / denom;
+            out.push([p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t]);
+          }
+          out.push(p2);
+        }
+      }
+      return out;
+    }
+
+    function polyArea2D(poly) {
+      let a = 0;
+      for (let i = 0; i < poly.length; i++) {
+        const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
+        a += p1[0] * p2[1] - p2[0] * p1[1];
+      }
+      return a * 0.5;
+    }
+
+    // 2D凸多角形の差集合 F \ G を凸多角形の配列として厳密に計算
+    function subtractConvex2D(polyF, polyG) {
+      const g = polyArea2D(polyG) < 0 ? [...polyG].reverse() : polyG;
+      const result = [];
+      let rem = polyF;
+
+      for (let i = 0; i < g.length; i++) {
+        if (!rem.length) break;
+        const p1 = g[i];
+        const p2 = g[(i + 1) % g.length];
+        const dx = p2[0] - p1[0];
+        const dy = p2[1] - p1[1];
+        const len = Math.hypot(dx, dy);
+        if (len < EPS) continue;
+        const nx = dy / len;
+        const ny = -dx / len;
+        const c = nx * p1[0] + ny * p1[1];
+
+        const outside = clipPoly2DByHalfPlane(rem, -nx, -ny, -c);
+        if (outside.length >= 3 && Math.abs(polyArea2D(outside)) > 1e-4) {
+          result.push(outside);
+        }
+        rem = clipPoly2DByHalfPlane(rem, nx, ny, c);
+      }
+      return result;
+    }
+
+    // 3D凸多角形から、同一平面上の別3D凸多角形 G を引き算する
+    function subtractFace3D(vertsF, normalF, vertsG) {
+      const origin = vertsF[0];
+      const { u, v } = planeBasis(normalF);
+      const to2D = p => {
+        const d = V3.sub(p, origin);
+        return [V3.dot(d, u), V3.dot(d, v)];
+      };
+      const to3D = q => V3.add(origin, V3.add(V3.scale(u, q[0]), V3.scale(v, q[1])));
+
+      const f2 = vertsF.map(to2D);
+      const g2 = vertsG.map(to2D);
+      const diff2D = subtractConvex2D(f2, g2);
+      return diff2D.map(poly => poly.map(to3D));
+    }
+
+    // 凸多面体プリミティブビルダー（直方体・三角柱）
+    function createPrimitive(faceVertsList) {
+      const faces = [];
+      const planes = [];
+      for (const verts of faceVertsList) {
+        const n = computeNormal(verts);
+        const d = V3.dot(n, verts[0]);
+        faces.push({ verts, normal: n, d });
+        planes.push({ n, d });
+      }
+      return { faces, planes };
+    }
+
+    function makeBox(x0, y0, z0, x1, y1, z1) {
+      return createPrimitive([
+        [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], // +Z 正面
+        [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], // -Z 背面
+        [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], // +Y 上面
+        [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], // -Y 底面
+        [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], // +X 右面
+        [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]  // -X 左面
+      ]);
+    }
+
+    // X軸方向に押し出した三角柱: x in [x0, x1], 断面 (z, y) の3点
+    function makeTriPrismX(x0, x1, triZY) {
+      const area = (triZY[1][0] - triZY[0][0]) * (triZY[2][1] - triZY[0][1]) -
+                   (triZY[1][1] - triZY[0][1]) * (triZY[2][0] - triZY[0][0]);
+      const pts = area < 0 ? triZY : [triZY[0], triZY[2], triZY[1]];
+      const pPlus = pts.map(([z, y]) => [x1, y, z]);
+      const pMinus = [...pts].reverse().map(([z, y]) => [x0, y, z]);
+      const faces = [pPlus, pMinus];
+      for (let i = 0; i < 3; i++) {
+        const [zA, yA] = pts[i];
+        const [zB, yB] = pts[(i + 1) % 3];
+        faces.push([[x1, yA, zA], [x0, yA, zA], [x0, yB, zB], [x1, yB, zB]]);
+      }
+      return createPrimitive(faces);
+    }
+
+    // Z軸方向に押し出した三角柱: z in [z0, z1], 断面 (x, y) の3点
+    function makeTriPrismZ(z0, z1, triXY) {
+      const area = (triXY[1][0] - triXY[0][0]) * (triXY[2][1] - triXY[0][1]) -
+                   (triXY[1][1] - triXY[0][1]) * (triXY[2][0] - triXY[0][0]);
+      const pts = area > 0 ? triXY : [triXY[0], triXY[2], triXY[1]];
+      const pPlus = pts.map(([x, y]) => [x, y, z1]);
+      const pMinus = [...pts].reverse().map(([x, y]) => [x, y, z0]);
+      const faces = [pPlus, pMinus];
+      for (let i = 0; i < 3; i++) {
+        const [xA, yA] = pts[i];
+        const [xB, yB] = pts[(i + 1) % 3];
+        faces.push([[xA, yA, z1], [xA, yA, z0], [xB, yB, z0], [xB, yB, z1]]);
+      }
+      return createPrimitive(faces);
+    }
+
+    // 面のカテゴリを法線と座標から自動判定
+    function classifyFaceCategory(verts, normal) {
+      const [nx, ny, nz] = normal;
+      if (Math.abs(nx) < 0.99 && Math.abs(ny) < 0.99 && Math.abs(nz) < 0.99) return "slope";
+      const cx = verts.reduce((s, p) => s + p[0], 0) / verts.length;
+      const cy = verts.reduce((s, p) => s + p[1], 0) / verts.length;
+      if (nz > 0.99) return "front";
+      if (nz < -0.99) return "back";
+      if (ny > 0.99) return "top";
+      if (ny < -0.99) return cy > 0.01 ? "inner" : "bottom";
+      if (nx > 0.99) return "right";
+      if (nx < -0.99) return cx > 0.01 ? "inner" : "left";
+      return "front";
+    }
+
+    // 1. 厳密な外表面抽出 (Outer Shell Extraction)
+    function extractOuterShell(primitives) {
+      const outerPolys = [];
+      for (let i = 0; i < primitives.length; i++) {
+        const ci = primitives[i];
+        for (const f of ci.faces) {
+          let pieces = [f.verts];
+          for (let j = 0; j < primitives.length; j++) {
+            if (i === j) continue;
+            const cj = primitives[j];
+            for (const g of cj.faces) {
+              if (V3.dot(f.normal, g.normal) < -0.999 && Math.abs(f.d + g.d) < 1e-4) {
+                const nextPieces = [];
+                for (const p of pieces) {
+                  const sub = subtractFace3D(p, f.normal, g.verts);
+                  for (const s of sub) nextPieces.push(s);
+                }
+                pieces = nextPieces;
+                if (!pieces.length) break;
+              }
+            }
+            if (!pieces.length) break;
+          }
+          for (const verts of pieces) {
+            const cat = classifyFaceCategory(verts, f.normal);
+            outerPolys.push({
+              verts,
+              normal: f.normal,
+              d: f.d,
+              cat,
+              groupId: null,
+              gridSegs: []
+            });
+          }
+        }
+      }
+
+      const planeKey = p => {
+        const nx = Math.round(p.normal[0] * 100);
+        const ny = Math.round(p.normal[1] * 100);
+        const nz = Math.round(p.normal[2] * 100);
+        const d = Math.round(p.d * 100);
+        return `${nx},${ny},${nz},${d}`;
+      };
+      const groups = new Map();
+      let gCounter = 0;
+      for (const poly of outerPolys) {
+        const k = planeKey(poly);
+        if (!groups.has(k)) groups.set(k, `lf_${gCounter++}`);
+        poly.groupId = groups.get(k);
+      }
+
+      for (const poly of outerPolys) {
+        const [nx, ny] = poly.normal;
+        const cx = poly.verts.reduce((s, p) => s + p[0], 0) / poly.verts.length;
+        const cy = poly.verts.reduce((s, p) => s + p[1], 0) / poly.verts.length;
+        if (Math.abs(nx) > 0.99 && cx > 0.05 && cx < 3.95 && ny === 0) {
+          if (nx < -0.99) poly.cat = "inner";
+        }
+        if (ny < -0.99 && cy > 0.05) poly.cat = "inner";
+      }
+
+      return outerPolys;
+    }
+
+    // 点が線分 AB の厳密な内部 (0 < t < 1) に乗るか判定
+    function pointOnSegmentParam(p, a, b) {
+      const ab = V3.sub(b, a);
+      const len2 = V3.dot(ab, ab);
+      if (len2 < 1e-10) return null;
+      const ap = V3.sub(p, a);
+      const t = V3.dot(ap, ab) / len2;
+      if (t <= 1e-4 || t >= 1 - 1e-4) return null;
+      const proj = V3.add(a, V3.scale(ab, t));
+      if (V3.dist(p, proj) < 1e-4) return t;
+      return null;
+    }
+
+    // 2. 真の幾何学的稜線 (trueEdges) の自動抽出（T-junction分割＋同一平面辺完全除外＋同一直線統合）
+    function extractTrueEdges(outerPolys) {
+      const allVerts = [];
+      for (const poly of outerPolys) {
+        for (const v of poly.verts) allVerts.push(v);
+      }
+
+      const keyPt = p => `${Math.round(p[0] * 1000)},${Math.round(p[1] * 1000)},${Math.round(p[2] * 1000)}`;
+      const edgeMap = new Map();
+
+      for (const poly of outerPolys) {
+        const n = poly.verts.length;
+        for (let i = 0; i < n; i++) {
+          const a = poly.verts[i];
+          const b = poly.verts[(i + 1) % n];
+          const ts = [0, 1];
+          for (const v of allVerts) {
+            const t = pointOnSegmentParam(v, a, b);
+            if (t !== null) ts.push(t);
+          }
+          ts.sort((x, y) => x - y);
+          const uts = [ts[0]];
+          for (let k = 1; k < ts.length; k++) {
+            if (ts[k] - uts[uts.length - 1] > 1e-4) uts.push(ts[k]);
+          }
+          for (let k = 0; k < uts.length - 1; k++) {
+            const p1 = V3.lerp(a, b, uts[k]);
+            const p2 = V3.lerp(a, b, uts[k + 1]);
+            const k1 = keyPt(p1), k2 = keyPt(p2);
+            if (k1 === k2) continue;
+            const key = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+            if (!edgeMap.has(key)) {
+              edgeMap.set(key, { a: p1, b: p2, faces: [poly] });
+            } else {
+              edgeMap.get(key).faces.push(poly);
+            }
+          }
+        }
+      }
+
+      const rawEdges = [];
+      for (const e of edgeMap.values()) {
+        if (e.faces.length === 1) {
+          rawEdges.push(e);
+        } else if (e.faces.length >= 2) {
+          let isCrease = false;
+          for (let i = 0; i < e.faces.length; i++) {
+            for (let j = i + 1; j < e.faces.length; j++) {
+              if (V3.dot(e.faces[i].normal, e.faces[j].normal) <= 0.999) {
+                isCrease = true;
+                break;
+              }
+            }
+            if (isCrease) break;
+          }
+          if (isCrease) rawEdges.push(e);
+        }
+      }
+
+      const merged = rawEdges.map(e => ({
+        a: e.a,
+        b: e.b,
+        groups: Array.from(new Set(e.faces.map(f => f.groupId)))
+      }));
+
+      let changed = true;
+      let guard = 0;
+      while (changed && guard < 2000) {
+        changed = false;
+        guard++;
+        for (let i = 0; i < merged.length && !changed; i++) {
+          for (let j = i + 1; j < merged.length && !changed; j++) {
+            const e1 = merged[i], e2 = merged[j];
+            const d1 = V3.norm(V3.sub(e1.b, e1.a));
+            const d2 = V3.norm(V3.sub(e2.b, e2.a));
+            if (Math.abs(V3.dot(d1, d2)) < 0.9999) continue;
+            let na = null, nb = null;
+            if (V3.dist(e1.b, e2.a) < 1e-4) { na = e1.a; nb = e2.b; }
+            else if (V3.dist(e1.b, e2.b) < 1e-4) { na = e1.a; nb = e2.a; }
+            else if (V3.dist(e1.a, e2.a) < 1e-4) { na = e1.b; nb = e2.b; }
+            else if (V3.dist(e1.a, e2.b) < 1e-4) { na = e1.b; nb = e2.a; }
+            if (na && nb) {
+              merged[i] = {
+                a: na,
+                b: nb,
+                groups: Array.from(new Set([...e1.groups, ...e2.groups]))
+              };
+              merged.splice(j, 1);
+              changed = true;
+            }
+          }
+        }
+      }
+
+      return merged;
+    }
+
+    // 3. マス目の薄線（1:1:1 方眼線）を各 outerPoly に対して厳密抽出
+    function extractGridLinesForPolys(outerPolys, trueEdges) {
+      const gridPlanes = [];
+      for (const c of [1, 2, 3]) {
+        gridPlanes.push({ n: [1, 0, 0], d: c });
+        gridPlanes.push({ n: [0, 1, 0], d: c });
+        gridPlanes.push({ n: [0, 0, 1], d: c });
+      }
+
+      function subtractIntervals(intervals, sub) {
+        const out = [];
+        for (const [s, e] of intervals) {
+          if (sub[1] <= s + 1e-4 || sub[0] >= e - 1e-4) {
+            out.push([s, e]);
+          } else {
+            if (sub[0] > s + 1e-4) out.push([s, sub[0]]);
+            if (sub[1] < e - 1e-4) out.push([sub[1], e]);
+          }
+        }
+        return out;
+      }
+
+      const keySeg = (a, b) => {
+        const ka = `${Math.round(a[0]*100)},${Math.round(a[1]*100)},${Math.round(a[2]*100)}`;
+        const kb = `${Math.round(b[0]*100)},${Math.round(b[1]*100)},${Math.round(b[2]*100)}`;
+        return ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+      };
+
+      const seenPerGroup = new Map();
+
+      for (const poly of outerPolys) {
+        if (!seenPerGroup.has(poly.groupId)) seenPerGroup.set(poly.groupId, new Set());
+        const groupSet = seenPerGroup.get(poly.groupId);
+        poly.gridSegs = [];
+
+        for (const gp of gridPlanes) {
+          if (Math.abs(V3.dot(poly.normal, gp.n)) > 0.999) continue;
+
+          const pts = [];
+          const n = poly.verts.length;
+          for (let i = 0; i < n; i++) {
+            const v1 = poly.verts[i];
+            const v2 = poly.verts[(i + 1) % n];
+            const d1 = V3.dot(gp.n, v1) - gp.d;
+            const d2 = V3.dot(gp.n, v2) - gp.d;
+            if (Math.abs(d1) < 1e-4) pts.push(v1);
+            if (Math.abs(d2) < 1e-4) pts.push(v2);
+            if ((d1 > 1e-4 && d2 < -1e-4) || (d1 < -1e-4 && d2 > 1e-4)) {
+              const t = d1 / (d1 - d2);
+              pts.push(V3.lerp(v1, v2, t));
+            }
+          }
+          if (pts.length < 2) continue;
+
+          const lineDir = V3.norm(V3.cross(poly.normal, gp.n));
+          const p0 = pts[0];
+          let minP = p0, maxP = p0, minT = 0, maxT = 0;
+          for (const p of pts) {
+            const t = V3.dot(V3.sub(p, p0), lineDir);
+            if (t < minT) { minT = t; minP = p; }
+            if (t > maxT) { maxT = t; maxP = p; }
+          }
+          if (V3.dist(minP, maxP) < 1e-3) continue;
+
+          let intervals = [[0, 1]];
+          const segVec = V3.sub(maxP, minP);
+          const segLen2 = V3.dot(segVec, segVec);
+          if (segLen2 < 1e-8) continue;
+          const segDir = V3.norm(segVec);
+
+          for (const te of trueEdges) {
+            const teDir = V3.norm(V3.sub(te.b, te.a));
+            if (Math.abs(V3.dot(segDir, teDir)) < 0.999) continue;
+            const diff = V3.sub(te.a, minP);
+            const crossLen = V3.len(V3.cross(diff, segDir));
+            if (crossLen > 1e-3) continue;
+            const ta = V3.dot(V3.sub(te.a, minP), segVec) / segLen2;
+            const tb = V3.dot(V3.sub(te.b, minP), segVec) / segLen2;
+            const s0 = Math.max(0, Math.min(ta, tb));
+            const s1 = Math.min(1, Math.max(ta, tb));
+            if (s1 > s0 + 1e-4) {
+              intervals = subtractIntervals(intervals, [s0, s1]);
+              if (!intervals.length) break;
+            }
+          }
+
+          for (const [s0, s1] of intervals) {
+            const a = V3.lerp(minP, maxP, s0);
+            const b = V3.lerp(minP, maxP, s1);
+            if (V3.dist(a, b) < 1e-3) continue;
+            const k = keySeg(a, b);
+            if (!groupSet.has(k)) {
+              groupSet.add(k);
+              poly.gridSegs.push([a, b]);
+            }
+          }
+        }
+      }
+    }
+
+    // 凸多角形を平面 (normal, w) で分割（BSP用）
+    function splitPolygonByPlane(poly, pNorm, pW) {
+      const COPLANAR = 0, FRONT = 1, BACK = 2, SPANNING = 3;
+      let polyType = 0;
+      const types = [];
+      for (let i = 0; i < poly.verts.length; i++) {
+        const t = V3.dot(pNorm, poly.verts[i]) - pW;
+        const type = t < -EPS ? BACK : (t > EPS ? FRONT : COPLANAR);
+        polyType |= type;
+        types.push(type);
+      }
+
+      if (polyType === COPLANAR) return { coplanar: [poly], front: [], back: [] };
+      if (polyType === FRONT) return { coplanar: [], front: [poly], back: [] };
+      if (polyType === BACK) return { coplanar: [], front: [], back: [poly] };
+
+      const f = [], b = [];
+      const n = poly.verts.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const ti = types[i], tj = types[j];
+        const vi = poly.verts[i], vj = poly.verts[j];
+        if (ti !== BACK) f.push(vi);
+        if (ti !== FRONT) b.push(vi);
+        if ((ti | tj) === SPANNING) {
+          const denom = V3.dot(pNorm, V3.sub(vj, vi));
+          if (Math.abs(denom) > 1e-10) {
+            const t = (pW - V3.dot(pNorm, vi)) / denom;
+            const v = V3.lerp(vi, vj, t);
+            f.push(v);
+            b.push(v);
+          }
+        }
+      }
+      const front = f.length >= 3 ? [{ ...poly, verts: f }] : [];
+      const back = b.length >= 3 ? [{ ...poly, verts: b }] : [];
+      return { coplanar: [], front, back };
+    }
+
+    function buildBSP(polys, depth = 0) {
+      if (!polys.length) return null;
+      const divider = polys[0];
+      const pNorm = divider.normal;
+      const pW = V3.dot(pNorm, divider.verts[0]);
+      if (depth > 28) {
+        return { pNorm, pW, coplanar: polys, front: null, back: null };
+      }
+
+      const coplanar = [divider];
+      const frontList = [];
+      const backList = [];
+
+      for (let i = 1; i < polys.length; i++) {
+        const res = splitPolygonByPlane(polys[i], pNorm, pW);
+        if (res.coplanar.length) coplanar.push(...res.coplanar);
+        if (res.front.length) frontList.push(...res.front);
+        if (res.back.length) backList.push(...res.back);
+      }
+
+      return {
+        pNorm,
+        pW,
+        coplanar,
+        front: buildBSP(frontList, depth + 1),
+        back: buildBSP(backList, depth + 1)
+      };
+    }
+
+    function traverseBSP(node, viewDir, out) {
+      if (!node) return;
+      const side = V3.dot(node.pNorm, viewDir);
+      if (side >= 0) {
+        traverseBSP(node.back, viewDir, out);
+        for (let i = 0; i < node.coplanar.length; i++) out.push(node.coplanar[i]);
+        traverseBSP(node.front, viewDir, out);
+      } else {
+        traverseBSP(node.front, viewDir, out);
+        for (let i = 0; i < node.coplanar.length; i++) out.push(node.coplanar[i]);
+        traverseBSP(node.back, viewDir, out);
+      }
+    }
+
+    /* =========================================================
+       4. 収録する全8立体モデル（凸多面体プリミティブ和集合）
+       ========================================================= */
+    function buildFaceDescription(cat, normal) {
+      const [nx, ny, nz] = normal;
+      if (Math.abs(nx) < 0.99 && Math.abs(ny) < 0.99 && Math.abs(nz) < 0.99) {
+        return "選択中：【斜めの面（斜面）】 複数の投影図に形が現れ、真横や正面からは【斜めの1本の線】として表されます。";
+      }
+      if (nz > 0.99) return "選択中：【正面を向く面】 正面図ではそのままの形、平面図では横の線、右側面図では縦の線として表されます。";
+      if (nz < -0.99) return "選択中：【背面（裏側）の面】 平面図では上端の横線、右側面図では右端の縦線として表されます。";
+      if (ny > 0.99) return "選択中：【上を向く面（上面）】 平面図ではそのままの形、正面図と右側面図では横の線（段差や溝の底）になります。";
+      if (ny < -0.99) return "選択中：【下を向く面（底面／穴の天井）】 正面図と右側面図では横の線（内部ならかくれ線）として表されます。";
+      if (nx > 0.99) return "選択中：【右を向く面（右側面）】 右側面図ではそのままの形、正面図と平面図では縦の線として表されます。";
+      if (nx < -0.99) return "選択中：【左を向く面（左側面／内壁）】 正面図と平面図では縦の線になり、右側面図では裏側に隠れています。";
+      return "選択中：3Dと三面図で対応する面・エッジがハイライトされています。";
+    }
+
+    const MODELS = [
+      {
+        id: "l_block",
+        level: "初級1",
+        levelClass: "level-easy",
+        name: "L字ブロック",
+        primitives: () => [
+          makeBox(0, 0, 0, 4, 2, 4),
+          makeBox(0, 2, 0, 4, 4, 2)
+        ]
+      },
+      {
+        id: "slope_cut",
+        level: "初級2",
+        levelClass: "level-easy",
+        name: "斜めカット",
+        primitives: () => [
+          makeBox(0, 0, 0, 4, 2, 4),
+          makeBox(0, 2, 0, 4, 4, 2),
+          makeTriPrismX(0, 4, [[2, 2], [4, 2], [2, 4]])
+        ]
+      },
+      {
+        id: "stairs",
+        level: "初級3",
+        levelClass: "level-easy",
+        name: "階段ブロック",
+        primitives: () => [
+          makeBox(0, 0, 3, 4, 1, 4),
+          makeBox(0, 0, 2, 4, 2, 3),
+          makeBox(0, 0, 0, 4, 4, 2)
+        ]
+      },
+      {
+        id: "u_groove",
+        level: "中級1",
+        levelClass: "level-mid",
+        name: "コの字溝",
+        primitives: () => [
+          makeBox(0, 0, 0, 4, 2, 4),
+          makeBox(0, 2, 0, 1, 4, 4),
+          makeBox(3, 2, 0, 4, 4, 4)
+        ]
+      },
+      {
+        id: "corner_cut",
+        level: "中級2",
+        levelClass: "level-mid",
+        name: "隅切りブロック",
+        primitives: () => [
+          makeBox(0, 0, 0, 4, 2, 4),
+          makeBox(0, 2, 0, 2, 4, 4),
+          makeBox(2, 2, 0, 4, 4, 2)
+        ]
+      },
+      {
+        id: "step_slope",
+        level: "中級3",
+        levelClass: "level-mid",
+        name: "段差＋斜面",
+        primitives: () => [
+          makeBox(0, 0, 0, 4, 2, 4),
+          makeBox(0, 2, 0, 2, 4, 2),
+          makeTriPrismZ(0, 2, [[2, 2], [4, 2], [2, 4]])
+        ]
+      },
+      {
+        id: "tunnel",
+        level: "上級1",
+        levelClass: "level-hard",
+        name: "貫通トンネル",
+        primitives: () => [
+          makeBox(0, 0, 0, 4, 1, 4),
+          makeBox(0, 3, 0, 4, 4, 4),
+          makeBox(0, 1, 0, 1, 3, 4),
+          makeBox(3, 1, 0, 4, 3, 4)
+        ]
+      },
+      {
+        id: "v_groove",
+        level: "上級2",
+        levelClass: "level-hard",
+        name: "V字溝ブロック",
+        primitives: () => [
+          makeBox(0, 0, 0, 4, 2, 4),
+          makeBox(0, 2, 0, 1, 4, 4),
+          makeBox(3, 2, 0, 4, 4, 4),
+          makeTriPrismZ(0, 4, [[1, 2], [2, 2], [1, 4]]),
+          makeTriPrismZ(0, 4, [[2, 2], [3, 2], [3, 4]])
+        ]
+      }
+    ];
+
+    /* =========================================================
+       5. アプリケーション状態（モデルキャッシュ付き）
+       ========================================================= */
+    const ISO_YAW = Math.PI / 4;                  // +45°
+    const ISO_PITCH = Math.atan(1 / Math.sqrt(2)); // +35.264°
+    const modelCache = new Map();
+
+    const state = {
+      modelIndex: 0,
+      mode: "free3d",        // 'free3d' | 'iso' | 'unfold' | 'compare'
+      yaw: ISO_YAW,
+      pitch: ISO_PITCH,
+      targetYaw: ISO_YAW,
+      targetPitch: ISO_PITCH,
+      animatingCamera: false,
+      unfoldT: 1.0,
+      animatingUnfold: false,
+      unfoldStartTime: 0,
+      showGrid: true,
+      showBox: false,
+      mono: false,
+      showProjLines: true,
+      opacity: 1.0,
+      hiddenEmph: false,
+      selectedGroupId: null,
+      primitives: [],
+      allPlanes: [],
+      faces: [],
+      edges: [],
+      bsp: null,
+      hitPolys: []
+    };
+
+    function getCompiledModel(index) {
+      if (modelCache.has(index)) return modelCache.get(index);
+      const m = MODELS[index];
+      const primitives = m.primitives();
+      const faces = extractOuterShell(primitives);
+      const edges = extractTrueEdges(faces);
+      extractGridLinesForPolys(faces, edges);
+      const bsp = buildBSP(faces, 0);
+
+      const planeMap = new Map();
+      for (const prim of primitives) {
+        for (const pl of prim.planes) {
+          const k = `${Math.round(pl.n[0]*100)},${Math.round(pl.n[1]*100)},${Math.round(pl.n[2]*100)},${Math.round(pl.d*100)}`;
+          if (!planeMap.has(k)) planeMap.set(k, pl);
+        }
+      }
+      const allPlanes = Array.from(planeMap.values());
+
+      for (const f of faces) {
+        const { u, v } = planeBasis(f.normal);
+        const o = f.verts[0];
+        f._basis = { o, u, v };
+        f._verts2D = f.verts.map(p => {
+          const d = V3.sub(p, o);
+          return [V3.dot(d, u), V3.dot(d, v)];
+        });
+      }
+
+      const compiled = { primitives, faces, edges, bsp, allPlanes };
+      modelCache.set(index, compiled);
+      return compiled;
+    }
+
+    function loadModel(index) {
+      state.modelIndex = index;
+      const compiled = getCompiledModel(index);
+      state.primitives = compiled.primitives;
+      state.faces = compiled.faces;
+      state.edges = compiled.edges;
+      state.bsp = compiled.bsp;
+      state.allPlanes = compiled.allPlanes;
+
+      state.selectedGroupId = null;
+      updateInfoBar(null);
+      document.querySelectorAll(".model-chip").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+      });
+      requestRender();
+    }
+
+    /* =========================================================
+       6. 配色パレット（ライト／ダーク＆モノクロ対応）
+       ========================================================= */
+    function getPalette() {
+      const dark = isDarkMode();
+      if (dark) {
+        return {
+          bg: "#0f172a",
+          gridBg: "rgba(148, 163, 184, 0.14)",
+          gridBgStrong: "rgba(148, 163, 184, 0.28)",
+          surfaceGrid: "rgba(15, 23, 42, 0.28)",
+          surfaceGridMono: "rgba(226, 232, 240, 0.22)",
+          boxLine: "rgba(148, 163, 184, 0.45)",
+          projLine: "rgba(56, 189, 248, 0.55)",
+          proj45: "rgba(250, 204, 21, 0.65)",
+          edgeVisible: "#f1f5f9",
+          edgeHidden: "#94a3b8",
+          edgeHiddenEmph: "#fb7185",
+          highlightFill: "rgba(56, 189, 248, 0.45)",
+          highlightStroke: "#38bdf8",
+          textLabel: "#cbd5e1",
+          panelBg: "rgba(30, 41, 59, 0.55)",
+          panelBorder: "rgba(148, 163, 184, 0.4)",
+          monoFill: "#1e293b",
+          faces: {
+            front:  "#3b82f6",
+            top:    "#f59e0b",
+            right:  "#10b981",
+            slope:  "#f97316",
+            inner:  "#a855f7",
+            back:   "#1d4ed8",
+            left:   "#047857",
+            bottom: "#b45309"
+          }
+        };
+      } else {
+        return {
+          bg: "#ffffff",
+          gridBg: "rgba(148, 163, 184, 0.25)",
+          gridBgStrong: "rgba(100, 116, 139, 0.4)",
+          surfaceGrid: "rgba(15, 23, 42, 0.22)",
+          surfaceGridMono: "rgba(15, 23, 42, 0.16)",
+          boxLine: "rgba(100, 116, 139, 0.5)",
+          projLine: "rgba(37, 99, 235, 0.45)",
+          proj45: "rgba(217, 119, 6, 0.6)",
+          edgeVisible: "#0f172a",
+          edgeHidden: "#475569",
+          edgeHiddenEmph: "#e11d48",
+          highlightFill: "rgba(37, 99, 235, 0.35)",
+          highlightStroke: "#2563eb",
+          textLabel: "#334155",
+          panelBg: "rgba(241, 245, 249, 0.65)",
+          panelBorder: "rgba(100, 116, 139, 0.45)",
+          monoFill: "#ffffff",
+          faces: {
+            front:  "#60a5fa",
+            top:    "#fcd34d",
+            right:  "#34d399",
+            slope:  "#fb923c",
+            inner:  "#c084fc",
+            back:   "#93c5fd",
+            left:   "#6ee7b7",
+            bottom: "#fde68a"
+          }
+        };
+      }
+    }
+
+    function hexToRgba(hex, alpha) {
+      if (hex.startsWith("rgba") || hex.startsWith("rgb")) return hex;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    /* =========================================================
+       7. 3D平行投影＆厳密解析的隠線消去（Analytical HLR）
+       ========================================================= */
+    function projectPoint(p, yaw, pitch, cx, cy, scale) {
+      const x = p[0] - 2;
+      const y = p[1] - 2;
+      const z = p[2] - 2;
+      const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+      const x1 = x * cyaw - z * syaw;
+      const z1 = x * syaw + z * cyaw;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+
+      return {
+        x: cx + x1 * scale,
+        y: cy - y2 * scale,
+        z: z2,
+        vx: x1,
+        vy: y2
+      };
+    }
+
+    function getViewDir(yaw, pitch) {
+      const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      return [syaw * cp, sp, cyaw * cp];
+    }
+
+    function pointInPoly2D(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i].x, yi = pts[i].y;
+        const xj = pts[j].x, yj = pts[j].y;
+        const intersect = ((yi > py) !== (yj > py)) &&
+          (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function pointInConvex2D(px, py, verts2D) {
+      let pos = 0, neg = 0;
+      const n = verts2D.length;
+      for (let i = 0; i < n; i++) {
+        const a = verts2D[i];
+        const b = verts2D[(i + 1) % n];
+        const cross = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
+        if (cross > 1e-4) pos++;
+        else if (cross < -1e-4) neg++;
+        if (pos > 0 && neg > 0) return false;
+      }
+      return true;
+    }
+
+    function isPointInClosedSolid(q) {
+      for (let i = 0; i < state.primitives.length; i++) {
+        const planes = state.primitives[i].planes;
+        let inside = true;
+        for (let j = 0; j < planes.length; j++) {
+          const pl = planes[j];
+          if (V3.dot(pl.n, q) > pl.d + 1e-5) {
+            inside = false;
+            break;
+          }
+        }
+        if (inside) return true;
+      }
+      return false;
+    }
+
+    function isPointOnOuterShell(q) {
+      for (let i = 0; i < state.faces.length; i++) {
+        const f = state.faces[i];
+        if (Math.abs(V3.dot(f.normal, q) - f.d) < 1e-4) {
+          const d = V3.sub(q, f._basis.o);
+          const u = V3.dot(d, f._basis.u);
+          const v = V3.dot(d, f._basis.v);
+          if (pointInConvex2D(u, v, f._verts2D)) return true;
+        }
+      }
+      return false;
+    }
+
+    function isPointHiddenBySolid(p, viewDir) {
+      const sList = [0];
+      for (let i = 0; i < state.allPlanes.length; i++) {
+        const pl = state.allPlanes[i];
+        const denom = V3.dot(pl.n, viewDir);
+        if (Math.abs(denom) < 1e-7) continue;
+        const s = (pl.d - V3.dot(pl.n, p)) / denom;
+        if (s > 1e-5) sList.push(s);
+      }
+      if (sList.length < 2) return false;
+      sList.sort((a, b) => a - b);
+
+      for (let i = 0; i < sList.length - 1; i++) {
+        if (sList[i + 1] - sList[i] < 1e-5) continue;
+        const sMid = 0.5 * (sList[i] + sList[i + 1]);
+        const q = V3.add(p, V3.scale(viewDir, sMid));
+        if (isPointInClosedSolid(q) && !isPointOnOuterShell(q)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function computeAnalyticalHLR(edges, yaw, pitch, cx, cy, scale) {
+      const viewDir = getViewDir(yaw, pitch);
+      const projEdges = [];
+
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const pA = projectPoint(e.a, yaw, pitch, cx, cy, scale);
+        const pB = projectPoint(e.b, yaw, pitch, cx, cy, scale);
+        const len2D = Math.hypot(pB.x - pA.x, pB.y - pA.y);
+        if (len2D < 1e-3) continue;
+        projEdges.push({
+          a3: e.a,
+          b3: e.b,
+          pA,
+          pB,
+          dx: pB.x - pA.x,
+          dy: pB.y - pA.y,
+          len2: (pB.x - pA.x) ** 2 + (pB.y - pA.y) ** 2,
+          groups: e.groups
+        });
+      }
+
+      const visibleSegs = [];
+      const hiddenSegs = [];
+
+      for (let i = 0; i < projEdges.length; i++) {
+        const ei = projEdges[i];
+        const ts = [0, 1];
+
+        for (let j = 0; j < projEdges.length; j++) {
+          if (i === j) continue;
+          const ej = projEdges[j];
+          const denom = ei.dx * ej.dy - ei.dy * ej.dx;
+          if (Math.abs(denom) > 1e-6) {
+            const rx = ej.pA.x - ei.pA.x;
+            const ry = ej.pA.y - ei.pA.y;
+            const t = (rx * ej.dy - ry * ej.dx) / denom;
+            const u = (rx * ei.dy - ry * ei.dx) / denom;
+            if (t > 1e-4 && t < 1 - 1e-4 && u >= -1e-4 && u <= 1 + 1e-4) {
+              ts.push(t);
+            }
+          } else if (ei.len2 > 1e-8) {
+            const distPerp = Math.abs((ej.pA.x - ei.pA.x) * ei.dy - (ej.pA.y - ei.pA.y) * ei.dx) / Math.sqrt(ei.len2);
+            if (distPerp < 0.5) {
+              const t1 = ((ej.pA.x - ei.pA.x) * ei.dx + (ej.pA.y - ei.pA.y) * ei.dy) / ei.len2;
+              const t2 = ((ej.pB.x - ei.pA.x) * ei.dx + (ej.pB.y - ei.pA.y) * ei.dy) / ei.len2;
+              if (t1 > 1e-4 && t1 < 1 - 1e-4) ts.push(t1);
+              if (t2 > 1e-4 && t2 < 1 - 1e-4) ts.push(t2);
+            }
+          }
+        }
+
+        ts.sort((a, b) => a - b);
+        const uts = [ts[0]];
+        for (let k = 1; k < ts.length; k++) {
+          if (ts[k] - uts[uts.length - 1] > 1e-4) uts.push(ts[k]);
+        }
+
+        let curHidden = null;
+        let runStart = 0;
+
+        for (let k = 0; k < uts.length - 1; k++) {
+          const tMid = 0.5 * (uts[k] + uts[k + 1]);
+          const pMid = V3.lerp(ei.a3, ei.b3, tMid);
+          const hid = isPointHiddenBySolid(pMid, viewDir);
+          if (curHidden === null) {
+            curHidden = hid;
+            runStart = uts[k];
+          } else if (hid !== curHidden) {
+            const seg = {
+              x1: ei.pA.x + ei.dx * runStart,
+              y1: ei.pA.y + ei.dy * runStart,
+              x2: ei.pA.x + ei.dx * uts[k],
+              y2: ei.pA.y + ei.dy * uts[k],
+              groups: ei.groups
+            };
+            (curHidden ? hiddenSegs : visibleSegs).push(seg);
+            curHidden = hid;
+            runStart = uts[k];
+          }
+        }
+        if (curHidden !== null) {
+          const seg = {
+            x1: ei.pA.x + ei.dx * runStart,
+            y1: ei.pA.y + ei.dy * runStart,
+            x2: ei.pB.x,
+            y2: ei.pB.y,
+            groups: ei.groups
+          };
+          (curHidden ? hiddenSegs : visibleSegs).push(seg);
+        }
+      }
+
+      return { visibleSegs, hiddenSegs };
+    }
+
+    /* =========================================================
+       8. 描画ルーチン（3D / 等角図 / 第三角法展開 / 同時比較）
+       ========================================================= */
+    const canvas = document.getElementById("mainCanvas");
+    const ctx = canvas.getContext("2d");
+    let canvasW = 600, canvasH = 400;
+
+    function drawFaceGridLines(face, pts, yaw, pitch, cx, cy, scale, pal) {
+      if (!face.gridSegs || !face.gridSegs.length) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.strokeStyle = state.mono ? pal.surfaceGridMono : pal.surfaceGrid;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      for (const [a, b] of face.gridSegs) {
+        const pa = projectPoint(a, yaw, pitch, cx, cy, scale);
+        const pb = projectPoint(b, yaw, pitch, cx, cy, scale);
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBoundingBox(yaw, pitch, cx, cy, scale, pal) {
+      const boxEdges = [
+        [[0,0,0],[4,0,0]], [[4,0,0],[4,0,4]], [[4,0,4],[0,0,4]], [[0,0,4],[0,0,0]],
+        [[0,4,0],[4,4,0]], [[4,4,0],[4,4,4]], [[4,4,4],[0,4,4]], [[0,4,4],[0,4,0]],
+        [[0,0,0],[0,4,0]], [[4,0,0],[4,4,0]], [[4,0,4],[4,4,4]], [[0,0,4],[0,4,4]]
+      ];
+      ctx.save();
+      ctx.strokeStyle = pal.boxLine;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (const [a, b] of boxEdges) {
+        const pa = projectPoint(a, yaw, pitch, cx, cy, scale);
+        const pb = projectPoint(b, yaw, pitch, cx, cy, scale);
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawIsometricGrid(cx, cy, scale, pal) {
+      const step = scale * Math.sqrt(2 / 3);
+      const dx = step * Math.cos(Math.PI / 6);
+      const dy = step * Math.sin(Math.PI / 6);
+      const maxSteps = Math.ceil(Math.max(canvasW, canvasH) / Math.max(step, 8)) + 6;
+
+      ctx.save();
+      ctx.strokeStyle = pal.gridBg;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = -maxSteps; i <= maxSteps; i++) {
+        const x = cx + i * dx;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvasH);
+      }
+      for (let i = -maxSteps * 2; i <= maxSteps * 2; i++) {
+        const y0 = cy + i * step;
+        ctx.moveTo(cx - maxSteps * dx, y0 + maxSteps * dy);
+        ctx.lineTo(cx + maxSteps * dx, y0 - maxSteps * dy);
+      }
+      for (let i = -maxSteps * 2; i <= maxSteps * 2; i++) {
+        const y0 = cy + i * step;
+        ctx.moveTo(cx - maxSteps * dx, y0 - maxSteps * dy);
+        ctx.lineTo(cx + maxSteps * dx, y0 + maxSteps * dy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render3DScene(yaw, pitch, cx, cy, scale, pal, options = {}) {
+      const viewDir = getViewDir(yaw, pitch);
+      const alpha = options.overrideAlpha !== undefined ? options.overrideAlpha : state.opacity;
+      const recordHit = options.recordHit !== false;
+
+      if (options.showIsoGrid) {
+        drawIsometricGrid(cx, cy, scale, pal);
+      }
+      if (state.showBox && !options.hideBox) {
+        drawBoundingBox(yaw, pitch, cx, cy, scale, pal);
+      }
+
+      const sortedFaces = [];
+      traverseBSP(state.bsp, viewDir, sortedFaces);
+
+      const { visibleSegs, hiddenSegs } = computeAnalyticalHLR(state.edges, yaw, pitch, cx, cy, scale);
+
+      if (alpha > 0.01) {
+        for (let i = 0; i < sortedFaces.length; i++) {
+          const f = sortedFaces[i];
+          const facing = V3.dot(f.normal, viewDir);
+          if (alpha >= 0.99 && facing <= 1e-5) continue;
+
+          const pts = f.verts.map(v => projectPoint(v, yaw, pitch, cx, cy, scale));
+          const isSelected = state.selectedGroupId && f.groupId === state.selectedGroupId;
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
+          ctx.closePath();
+
+          const baseColor = state.mono ? pal.monoFill : (pal.faces[f.cat] || pal.faces.front);
+          const fillCol = hexToRgba(baseColor, alpha);
+          ctx.fillStyle = fillCol;
+          ctx.fill();
+          if (alpha >= 0.99) {
+            ctx.strokeStyle = fillCol;
+            ctx.lineWidth = 0.5;
+            ctx.setLineDash([]);
+            ctx.stroke();
+          }
+
+          if (state.showGrid && facing > 1e-5 && alpha > 0.2) {
+            drawFaceGridLines(f, pts, yaw, pitch, cx, cy, scale, pal);
+          }
+
+          if (isSelected) {
+            ctx.fillStyle = pal.highlightFill;
+            ctx.fill();
+          }
+
+          if (recordHit && facing > 1e-5) {
+            state.hitPolys.push({ pts, face: f });
+          }
+        }
+      }
+
+      if (alpha < 0.99 || state.hiddenEmph) {
+        ctx.save();
+        ctx.strokeStyle = state.hiddenEmph ? pal.edgeHiddenEmph : pal.edgeHidden;
+        ctx.lineWidth = state.hiddenEmph ? 2.2 : 1.4;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        for (const s of hiddenSegs) {
+          ctx.moveTo(s.x1, s.y1);
+          ctx.lineTo(s.x2, s.y2);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.strokeStyle = pal.edgeVisible;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      for (const s of visibleSegs) {
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* =========================================================
+       9. 正投影図（正面図・平面図・右側面図）描画エンジン
+       ========================================================= */
+    function drawOrthoView(viewType, ox, oy, cell, pal, recordHit = true) {
+      const size = cell * 4;
+      let yaw = 0, pitch = 0;
+      if (viewType === "front") {
+        yaw = 0; pitch = 0;
+      } else if (viewType === "top") {
+        yaw = 0; pitch = Math.PI / 2;
+      } else if (viewType === "right") {
+        yaw = Math.PI / 2; pitch = 0;
+      }
+
+      const cx = ox + size / 2;
+      const cy = oy + size / 2;
+      const viewDir = getViewDir(yaw, pitch);
+
+      if (state.showGrid) {
+        ctx.save();
+        ctx.strokeStyle = pal.gridBg;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        for (let i = 0; i <= 4; i++) {
+          ctx.moveTo(ox + i * cell, oy);
+          ctx.lineTo(ox + i * cell, oy + size);
+          ctx.moveTo(ox, oy + i * cell);
+          ctx.lineTo(ox + size, oy + i * cell);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (state.showBox) {
+        ctx.save();
+        ctx.strokeStyle = pal.boxLine;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(ox, oy, size, size);
+        ctx.restore();
+      }
+
+      const sortedFaces = [];
+      traverseBSP(state.bsp, viewDir, sortedFaces);
+      const { visibleSegs, hiddenSegs } = computeAnalyticalHLR(state.edges, yaw, pitch, cx, cy, cell);
+
+      for (let i = 0; i < sortedFaces.length; i++) {
+        const f = sortedFaces[i];
+        const facing = V3.dot(f.normal, viewDir);
+        if (facing <= 1e-5) continue;
+
+        const pts = f.verts.map(v => projectPoint(v, yaw, pitch, cx, cy, cell));
+        const isSelected = state.selectedGroupId && f.groupId === state.selectedGroupId;
+
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
+        ctx.closePath();
+
+        const fillCol = state.mono ? pal.monoFill : (pal.faces[f.cat] || pal.faces.front);
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.strokeStyle = fillCol;
+        ctx.lineWidth = 0.5;
+        ctx.setLineDash([]);
+        ctx.stroke();
+
+        if (state.showGrid) {
+          drawFaceGridLines(f, pts, yaw, pitch, cx, cy, cell, pal);
+        }
+
+        if (isSelected) {
+          ctx.fillStyle = pal.highlightFill;
+          ctx.fill();
+        }
+
+        if (recordHit) {
+          state.hitPolys.push({ pts, face: f });
+        }
+      }
+
+      ctx.save();
+      ctx.strokeStyle = state.hiddenEmph ? pal.edgeHiddenEmph : pal.edgeHidden;
+      ctx.lineWidth = state.hiddenEmph ? 2.4 : 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (const s of hiddenSegs) {
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = pal.edgeVisible;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      for (const s of visibleSegs) {
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      if (state.selectedGroupId) {
+        ctx.save();
+        ctx.strokeStyle = pal.highlightStroke;
+        ctx.lineWidth = 4.0;
+        ctx.lineCap = "round";
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        for (const s of visibleSegs) {
+          if (s.groups.includes(state.selectedGroupId)) {
+            ctx.moveTo(s.x1, s.y1);
+            ctx.lineTo(s.x2, s.y2);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function renderThirdAngleLayout(rx, ry, rw, rh, pal) {
+      const pad = 28;
+      const gap = Math.max(16, Math.min(32, Math.min(rw, rh) * 0.06));
+      const availW = rw - pad * 2 - gap;
+      const availH = rh - pad * 2 - gap - 18;
+      const cell = Math.max(10, Math.floor(Math.min(availW / 8, availH / 8)));
+      const size = cell * 4;
+
+      const totalW = size * 2 + gap;
+      const totalH = size * 2 + gap;
+      const startX = rx + Math.floor((rw - totalW) / 2);
+      const startY = ry + Math.floor((rh - totalH) / 2) + 6;
+
+      const topX = startX, topY = startY;
+      const frontX = startX, frontY = startY + size + gap;
+      const rightX = startX + size + gap, rightY = frontY;
+
+      if (state.showProjLines) {
+        const miterX = frontX + size + gap / 2;
+        const miterY = frontY - gap / 2;
+
+        ctx.save();
+        ctx.strokeStyle = pal.projLine;
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= 4; i++) {
+          const x = frontX + i * cell;
+          ctx.moveTo(x, topY + size);
+          ctx.lineTo(x, frontY);
+        }
+        for (let i = 0; i <= 4; i++) {
+          const y = frontY + i * cell;
+          ctx.moveTo(frontX + size, y);
+          ctx.lineTo(rightX, y);
+        }
+        for (let i = 0; i <= 4; i++) {
+          const zFromFront = i;
+          const ty = topY + size - zFromFront * cell;
+          const rxLine = rightX + zFromFront * cell;
+          const mx = miterX + (miterY - ty);
+          ctx.moveTo(topX + size, ty);
+          ctx.lineTo(mx, ty);
+          ctx.lineTo(rxLine, rightY);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = pal.proj45;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 3]);
+        ctx.beginPath();
+        ctx.moveTo(miterX - gap * 0.3, miterY + gap * 0.3);
+        ctx.lineTo(miterX + size + gap * 0.6, miterY - size - gap * 0.6);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawOrthoView("top", topX, topY, cell, pal, true);
+      drawOrthoView("front", frontX, frontY, cell, pal, true);
+      drawOrthoView("right", rightX, rightY, cell, pal, true);
+
+      ctx.save();
+      ctx.fillStyle = pal.textLabel;
+      ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("平面図（真上）", topX + size / 2, topY - 8);
+      ctx.fillText("正面図", frontX + size / 2, frontY + size + 16);
+      ctx.fillText("右側面図", rightX + size / 2, rightY + size + 16);
+      ctx.restore();
+    }
+
+    /* =========================================================
+       10. パタパタ展開アニメーション（0%〜99%）
+       ========================================================= */
+    function renderUnfoldAnimation(t, pal) {
+      if (t >= 0.995) {
+        renderThirdAngleLayout(0, 0, canvasW, canvasH, pal);
+        return;
+      }
+
+      const camT = Math.min(1, t / 0.4);
+      const easeCam = 1 - Math.pow(1 - camT, 3);
+      const yaw = ISO_YAW * (1 - easeCam);
+      const pitch = ISO_PITCH * (1 - easeCam);
+
+      const flapT = Math.max(0, Math.min(1, (t - 0.25) / 0.75));
+      const easeFlap = flapT < 0.5 ? 2 * flapT * flapT : 1 - Math.pow(-2 * flapT + 2, 2) / 2;
+      const angle = easeFlap * (Math.PI / 2);
+
+      const scale = Math.min(canvasW, canvasH) / 11.5;
+      const cx = canvasW / 2 - easeFlap * scale * 2.1;
+      const cy = canvasH / 2 + easeFlap * scale * 2.1;
+
+      const modelAlpha = Math.max(0, 1 - t * 1.45);
+      if (modelAlpha > 0.02) {
+        render3DScene(yaw, pitch, cx, cy, scale, pal, {
+          overrideAlpha: modelAlpha * state.opacity,
+          recordHit: false,
+          hideBox: true
+        });
+      }
+
+      const drawFlapPanel = (viewType, transformFn, labelText) => {
+        const corners = [
+          transformFn(0, 0),
+          transformFn(4, 0),
+          transformFn(4, 4),
+          transformFn(0, 4)
+        ].map(p => projectPoint(p, yaw, pitch, cx, cy, scale));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(corners[0].x, corners[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+        ctx.closePath();
+        ctx.fillStyle = pal.panelBg;
+        ctx.fill();
+        ctx.strokeStyle = pal.panelBorder;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([]);
+        ctx.stroke();
+
+        if (state.showGrid) {
+          ctx.strokeStyle = pal.gridBg;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let i = 1; i < 4; i++) {
+            const a1 = projectPoint(transformFn(i, 0), yaw, pitch, cx, cy, scale);
+            const b1 = projectPoint(transformFn(i, 4), yaw, pitch, cx, cy, scale);
+            ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y);
+            const a2 = projectPoint(transformFn(0, i), yaw, pitch, cx, cy, scale);
+            const b2 = projectPoint(transformFn(4, i), yaw, pitch, cx, cy, scale);
+            ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y);
+          }
+          ctx.stroke();
+        }
+
+        let vyaw = 0, vpitch = 0;
+        if (viewType === "top") { vpitch = Math.PI / 2; }
+        else if (viewType === "right") { vyaw = Math.PI / 2; }
+        const { visibleSegs, hiddenSegs } = computeAnalyticalHLR(state.edges, vyaw, vpitch, 2, 2, 1);
+
+        const map2D = (sx, sy) => transformFn(sx, 4 - sy);
+
+        ctx.strokeStyle = state.hiddenEmph ? pal.edgeHiddenEmph : pal.edgeHidden;
+        ctx.lineWidth = state.hiddenEmph ? 2.2 : 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (const s of hiddenSegs) {
+          const p1 = projectPoint(map2D(s.x1, s.y1), yaw, pitch, cx, cy, scale);
+          const p2 = projectPoint(map2D(s.x2, s.y2), yaw, pitch, cx, cy, scale);
+          ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = pal.edgeVisible;
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        for (const s of visibleSegs) {
+          const p1 = projectPoint(map2D(s.x1, s.y1), yaw, pitch, cx, cy, scale);
+          const p2 = projectPoint(map2D(s.x2, s.y2), yaw, pitch, cx, cy, scale);
+          ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+        }
+        ctx.stroke();
+
+        const centerPt = projectPoint(transformFn(2, 2), yaw, pitch, cx, cy, scale);
+        ctx.fillStyle = pal.textLabel;
+        ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(labelText, centerPt.x, centerPt.y - scale * 2.2);
+        ctx.restore();
+      };
+
+      drawFlapPanel("front", (u, v) => [u, v, 4], "正面図");
+      drawFlapPanel("top", (u, v) => {
+        const d = v;
+        const y = 4 + d * Math.sin(angle);
+        const z = 4 - d * Math.cos(angle);
+        return [u, y, z];
+      }, "平面図");
+      drawFlapPanel("right", (u, v) => {
+        const d = u;
+        const x = 4 + d * Math.sin(angle);
+        const z = 4 - d * Math.cos(angle);
+        return [x, v, z];
+      }, "右側面図");
+    }
+
+    /* =========================================================
+       11. メインレンダリングループ
+       ========================================================= */
+    let renderRequested = false;
+
+    function requestRender() {
+      if (!renderRequested) {
+        renderRequested = true;
+        requestAnimationFrame(renderFrame);
+      }
+    }
+
+    function renderFrame(now) {
+      renderRequested = false;
+      let needNext = false;
+
+      if (state.animatingCamera) {
+        const dy = state.targetYaw - state.yaw;
+        const dp = state.targetPitch - state.pitch;
+        if (Math.abs(dy) < 0.002 && Math.abs(dp) < 0.002) {
+          state.yaw = state.targetYaw;
+          state.pitch = state.targetPitch;
+          state.animatingCamera = false;
+        } else {
+          state.yaw += dy * 0.18;
+          state.pitch += dp * 0.18;
+          needNext = true;
+        }
+      }
+
+      if (state.animatingUnfold) {
+        const elapsed = (now - state.unfoldStartTime) / 1800;
+        if (elapsed >= 1) {
+          state.unfoldT = 1.0;
+          state.animatingUnfold = false;
+        } else {
+          state.unfoldT = elapsed;
+          needNext = true;
+        }
+        syncUnfoldUI();
+      }
+
+      const pal = getPalette();
+      state.hitPolys = [];
+
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      if (state.mode === "free3d") {
+        const scale = Math.min(canvasW, canvasH) / 7.4;
+        render3DScene(state.yaw, state.pitch, canvasW / 2, canvasH / 2, scale, pal);
+      } else if (state.mode === "iso") {
+        const scale = Math.min(canvasW, canvasH) / 7.4;
+        render3DScene(state.yaw, state.pitch, canvasW / 2, canvasH / 2, scale, pal, { showIsoGrid: true });
+      } else if (state.mode === "unfold") {
+        renderUnfoldAnimation(state.unfoldT, pal);
+      } else if (state.mode === "compare") {
+        const isPortrait = canvasW < 560;
+        if (isPortrait) {
+          const h3d = Math.floor(canvasH * 0.44);
+          const scale = Math.min(canvasW, h3d) / 7.2;
+          render3DScene(state.yaw, state.pitch, canvasW / 2, h3d / 2 + 8, scale, pal);
+          ctx.strokeStyle = pal.gridBgStrong;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(12, h3d);
+          ctx.lineTo(canvasW - 12, h3d);
+          ctx.stroke();
+          renderThirdAngleLayout(0, h3d, canvasW, canvasH - h3d, pal);
+        } else {
+          const w3d = Math.floor(canvasW * 0.46);
+          const scale = Math.min(w3d, canvasH) / 7.4;
+          render3DScene(state.yaw, state.pitch, w3d / 2, canvasH / 2, scale, pal);
+          ctx.strokeStyle = pal.gridBgStrong;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(w3d, 16);
+          ctx.lineTo(w3d, canvasH - 16);
+          ctx.stroke();
+          renderThirdAngleLayout(w3d, 0, canvasW - w3d, canvasH, pal);
+        }
+      }
+
+      if (needNext) requestRender();
+    }
+
+    /* =========================================================
+       12. リサイズ・高DPI対応（iframe初期サイズ0保護）
+       ========================================================= */
+    const canvasCard = document.getElementById("canvasCard");
+
+    function resizeCanvas() {
+      const rect = canvasCard.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvasW = Math.max(240, Math.floor(rect.width || canvasCard.clientWidth || 600));
+      canvasH = Math.max(240, Math.floor(rect.height || canvasCard.clientHeight || 400));
+      canvas.width = Math.floor(canvasW * dpr);
+      canvas.height = Math.floor(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      requestRender();
+    }
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(resizeCanvas).observe(canvasCard);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 120));
+    window.addEventListener("load", resizeCanvas);
+
+    /* =========================================================
+       13. ポインター操作（360度回転＆面タップ判定）
+       ========================================================= */
+    let dragging = false;
+    let movedDist = 0;
+    let lastX = 0, lastY = 0;
+
+    canvas.addEventListener("pointerdown", e => {
+      if (canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      dragging = true;
+      movedDist = 0;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      movedDist += Math.hypot(dx, dy);
+
+      if (state.mode === "free3d" || state.mode === "compare") {
+        state.animatingCamera = false;
+        state.yaw -= dx * 0.011;
+        state.pitch = Math.max(-Math.PI / 2 + 0.02, Math.min(Math.PI / 2 - 0.02, state.pitch + dy * 0.011));
+        requestRender();
+      }
+    });
+
+    canvas.addEventListener("pointerup", e => {
+      if (!dragging) return;
+      dragging = false;
+      if (movedDist < 6) {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        let hitFace = null;
+        for (let i = state.hitPolys.length - 1; i >= 0; i--) {
+          if (pointInPoly2D(px, py, state.hitPolys[i].pts)) {
+            hitFace = state.hitPolys[i].face;
+            break;
+          }
+        }
+        if (hitFace) {
+          state.selectedGroupId = (state.selectedGroupId === hitFace.groupId) ? null : hitFace.groupId;
+          updateInfoBar(state.selectedGroupId ? hitFace : null);
+        } else {
+          state.selectedGroupId = null;
+          updateInfoBar(null);
+        }
+        requestRender();
+      }
+    });
+
+    /* =========================================================
+       14. UIイベント・モード切替・モーダル制御
+       ========================================================= */
+    const infoDot = document.getElementById("infoDot");
+    const infoText = document.getElementById("infoText");
+    const modePill = document.getElementById("modePill");
+    const unfoldBar = document.getElementById("unfoldBar");
+    const unfoldRange = document.getElementById("unfoldRange");
+    const unfoldPct = document.getElementById("unfoldPct");
+
+    function updateInfoBar(face) {
+      if (!face) {
+        infoDot.style.background = "var(--accent)";
+        infoText.textContent = "立体をドラッグ（スワイプ）して360°回転できます。面をタップすると3Dと三面図の対応が光ります。";
+        return;
+      }
+      const pal = getPalette();
+      infoDot.style.background = state.mono ? pal.highlightStroke : (pal.faces[face.cat] || pal.highlightStroke);
+      infoText.textContent = buildFaceDescription(face.cat, face.normal);
+    }
+
+    function syncUnfoldUI() {
+      const pct = Math.round(state.unfoldT * 100);
+      unfoldRange.value = String(pct);
+      unfoldPct.textContent = `${pct}%`;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll("[data-mode]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      canvasCard.classList.toggle("compare-tall", mode === "compare");
+      unfoldBar.classList.toggle("visible", mode === "unfold");
+
+      const labels = {
+        free3d: "3D自由回転",
+        iso: "等角図（1:1:1 等角方眼）",
+        unfold: "第三角法（パタパタ展開）",
+        compare: "3D＋三面図 同時比較"
+      };
+      modePill.textContent = labels[mode] || "";
+
+      if (mode === "iso") {
+        state.targetYaw = ISO_YAW;
+        state.targetPitch = ISO_PITCH;
+        state.animatingCamera = true;
+      } else if (mode === "unfold") {
+        state.unfoldT = 0;
+        state.animatingUnfold = true;
+        state.unfoldStartTime = performance.now();
+        syncUnfoldUI();
+      } else {
+        state.animatingUnfold = false;
+      }
+      resizeCanvas();
+      requestRender();
+    }
+
+    const modelBar = document.getElementById("modelBar");
+    MODELS.forEach((m, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "model-chip" + (idx === 0 ? " active" : "");
+      btn.innerHTML = `<span class="level-badge ${m.levelClass}">${m.level}</span><span>${m.name}</span>`;
+      btn.addEventListener("click", () => loadModel(idx));
+      modelBar.appendChild(btn);
+    });
+
+    document.querySelectorAll(".theme-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        themeChoice = btn.dataset.themeChoice;
+        Storage.set("seizu_theme", themeChoice);
+        applyTheme();
+      });
+    });
+
+    document.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    document.querySelectorAll("[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.mode === "unfold") setMode("free3d");
+        const v = btn.dataset.view;
+        if (v === "front") { state.targetYaw = 0; state.targetPitch = 0; }
+        else if (v === "top") { state.targetYaw = 0; state.targetPitch = Math.PI / 2 - 0.001; }
+        else if (v === "right") { state.targetYaw = Math.PI / 2; state.targetPitch = 0; }
+        else { state.targetYaw = ISO_YAW; state.targetPitch = ISO_PITCH; }
+        state.animatingCamera = true;
+        requestRender();
+      });
+    });
+
+    unfoldRange.addEventListener("input", () => {
+      state.animatingUnfold = false;
+      state.unfoldT = Number(unfoldRange.value) / 100;
+      syncUnfoldUI();
+      requestRender();
+    });
+
+    document.getElementById("btnReplayUnfold").addEventListener("click", () => {
+      state.unfoldT = 0;
+      state.animatingUnfold = true;
+      state.unfoldStartTime = performance.now();
+      syncUnfoldUI();
+      requestRender();
+    });
+
+    document.getElementById("chkGrid").addEventListener("change", e => { state.showGrid = e.target.checked; requestRender(); });
+    document.getElementById("chkBox").addEventListener("change", e => { state.showBox = e.target.checked; requestRender(); });
+    document.getElementById("chkMono").addEventListener("change", e => { state.mono = e.target.checked; requestRender(); });
+    document.getElementById("chkProjLines").addEventListener("change", e => { state.showProjLines = e.target.checked; requestRender(); });
+    document.getElementById("chkHiddenEmph").addEventListener("change", e => { state.hiddenEmph = e.target.checked; requestRender(); });
+
+    const opacityRange = document.getElementById("opacityRange");
+    const opacityVal = document.getElementById("opacityVal");
+    opacityRange.addEventListener("input", () => {
+      state.opacity = Number(opacityRange.value) / 100;
+      opacityVal.textContent = `${opacityRange.value}%`;
+      requestRender();
+    });
+
+    const btnMobileAcc = document.getElementById("btnMobileAdvanced");
+    const advControls = document.getElementById("advancedControls");
+    const accArrow = document.getElementById("mobileAccArrow");
+    btnMobileAcc.addEventListener("click", () => {
+      const open = advControls.classList.toggle("open");
+      btnMobileAcc.setAttribute("aria-expanded", open ? "true" : "false");
+      accArrow.textContent = open ? "▲" : "▼";
+    });
+
+    const helpModal = document.getElementById("helpModal");
+    const chkNoAutoHelp = document.getElementById("chkNoAutoHelp");
+
+    function openHelpModal() {
+      chkNoAutoHelp.checked = Storage.get("seizu_hide_help", "0") === "1";
+      helpModal.classList.add("open");
+    }
+
+    function closeHelpModal() {
+      Storage.set("seizu_hide_help", chkNoAutoHelp.checked ? "1" : "0");
+      helpModal.classList.remove("open");
+    }
+
+    document.getElementById("btnHelp").addEventListener("click", openHelpModal);
+    document.getElementById("btnModalStart").addEventListener("click", closeHelpModal);
+    document.getElementById("btnModalCloseX").addEventListener("click", closeHelpModal);
+    helpModal.addEventListener("click", e => {
+      if (e.target === helpModal) closeHelpModal();
+    });
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape" && helpModal.classList.contains("open")) {
+        closeHelpModal();
+      }
+    });
+
+    /* =========================================================
+       15. 初期化
+       ========================================================= */
+    applyTheme();
+    loadModel(0);
+    resizeCanvas();
+
+    if (Storage.get("seizu_hide_help", "0") !== "1") {
+      openHelpModal();
+    }
+  })();
+  </script>
+</body>
+</html>

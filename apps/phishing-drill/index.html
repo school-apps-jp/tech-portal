@@ -1,0 +1,3696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>偽メール・フィッシング詐欺見抜きタイムアタック｜情報セキュリティ学習</title>
+  <style>
+    /* ==========================================================================
+       1. デザイントークン & リセット
+       ========================================================================== */
+    :root {
+      --bg-app: #f0f5fa;
+      --bg-card: #ffffff;
+      --primary: #1d63dc;
+      --primary-dark: #1449a8;
+      --primary-light: #e8f1ff;
+      --accent-teal: #0ea5e9;
+      --safe-green: #10b981;
+      --safe-green-dark: #059669;
+      --safe-green-bg: #ecfdf5;
+      --danger-red: #ef4444;
+      --danger-red-dark: #dc2626;
+      --danger-red-bg: #fef2f2;
+      --warn-amber: #f59e0b;
+      --warn-amber-bg: #fffbeb;
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --ios-blue: #007aff;
+      --ios-gray-bg: #f2f2f7;
+      --ios-bubble: #e9e9eb;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.18);
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      background: linear-gradient(160deg, #e6effa 0%, #f4f8fc 50%, #e9f2fb 100%);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--ios-blue);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. 共通トップナビゲーション
+       ========================================================================== */
+    .top-bar {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-pill-btn:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       3. 画面1：スタート画面（学習ツール風デザイン）
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 8px 16px 36px;
+    }
+
+    .hero-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .subject-tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-title {
+      font-size: clamp(1.45rem, 3.6vw, 2.1rem);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .hero-title span {
+      color: var(--primary);
+    }
+
+    .hero-desc {
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      max-width: 640px;
+      margin: 0 auto 20px;
+    }
+
+    /* 確認ギミックガイド3カード */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    @media (max-width: 680px) {
+      .tips-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tip-item {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .tip-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .tip-body {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-primary-lg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 800;
+      padding: 15px 32px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      min-width: 260px;
+    }
+
+    .btn-primary-lg:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-primary-lg:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary-lg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 2px solid #cbd5e1;
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 13px 24px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary-lg:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* スタート画面の自己ベストサマリー */
+    .best-banner {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .best-banner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .best-banner-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .best-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .best-mini-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .best-mini-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .best-mini-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .best-mini-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* ==========================================================================
+       4. 画面2：プレイ画面（iPhone風フレーム完全再現）
+       ========================================================================== */
+    .play-wrapper {
+      width: 100%;
+      min-height: calc(100dvh - 54px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px 14px;
+    }
+
+    /* iPhone本体筐体 */
+    .iphone-chassis {
+      width: 100%;
+      max-width: 430px;
+      height: min(760px, calc(100dvh - 68px));
+      min-height: 540px;
+      background: #1c1c1e;
+      border-radius: 46px;
+      padding: 11px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35), inset 0 0 0 2px #3a3a3c;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 460px) {
+      .iphone-chassis {
+        border-radius: 34px;
+        padding: 8px;
+        height: calc(100dvh - 60px);
+      }
+    }
+
+    /* iPhone画面内側 */
+    .iphone-screen {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 36px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 460px) {
+      .iphone-screen {
+        border-radius: 28px;
+      }
+    }
+
+    /* ステータスバー & Dynamic Island */
+    .ios-statusbar {
+      height: 36px;
+      padding: 8px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #000000;
+      background: #ffffff;
+      position: relative;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .dynamic-island {
+      width: 96px;
+      height: 22px;
+      background: #000000;
+      border-radius: 999px;
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+    }
+
+    .dynamic-island-lens {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1a2436;
+      border: 1px solid #2c3e50;
+    }
+
+    .ios-status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ゲーム進行HUDバー */
+    .game-hud {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hud-pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    .hud-pill.progress {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .hud-pill.timer {
+      font-family: var(--font-mono);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.8rem;
+    }
+
+    .hud-pill.damage {
+      background: #f1f5f9;
+      color: #334155;
+      transition: all 0.25s ease;
+    }
+
+    .hud-pill.damage.has-damage {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      animation: pulseDamage 0.5s ease;
+    }
+
+    @keyframes pulseDamage {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    /* iOSアプリ風ナビゲーションヘッダー */
+    .ios-app-nav {
+      height: 42px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.95);
+      border-bottom: 1px solid #e5e5ea;
+      flex-shrink: 0;
+    }
+
+    .ios-back {
+      color: var(--ios-blue);
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .ios-app-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .ios-app-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e5e5ea;
+      color: #3a3a3c;
+    }
+
+    /* メッセージ表示スクロール領域 */
+    .ios-content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- 画面タイプA：iPhoneメールアプリ風UI --- */
+    .mail-view {
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mail-subject {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #000000;
+      line-height: 1.38;
+    }
+
+    .mail-sender-box {
+      background: #f8f9fa;
+      border: 1px solid #e5e5ea;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mail-sender-box:hover {
+      background: #f0f4ff;
+      border-color: #bfdbfe;
+    }
+
+    .mail-sender-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mail-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mail-sender-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mail-sender-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mail-sender-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mail-time {
+      font-size: 0.72rem;
+      color: #8e8e93;
+      flex-shrink: 0;
+    }
+
+    .sender-tap-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--ios-blue);
+      background: #e8f2ff;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .mail-real-address {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.78rem;
+      color: #334155;
+      word-break: break-all;
+    }
+
+    .mail-real-address code {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 5px 8px;
+      border-radius: 6px;
+      color: #0f172a;
+    }
+
+    .mail-body {
+      font-size: 0.9rem;
+      color: #1c1c1e;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .mail-action-card {
+      margin-top: 4px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fake-cta-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--ios-blue);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: default;
+      box-shadow: 0 2px 6px rgba(0, 122, 255, 0.25);
+    }
+
+    /* --- 画面タイプB：iPhoneメッセージ（SMS）風UI --- */
+    .sms-view {
+      flex: 1;
+      background: #ffffff;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sms-contact-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #f2f2f7;
+    }
+
+    .sms-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #8e8e93;
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .sms-sender-id {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .sms-sub-label {
+      font-size: 0.7rem;
+      color: #8e8e93;
+    }
+
+    .sms-timestamp {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #8e8e93;
+      margin-bottom: 10px;
+    }
+
+    .sms-bubble {
+      align-self: flex-start;
+      max-width: 90%;
+      background: var(--ios-bubble);
+      color: #000000;
+      padding: 12px 14px;
+      border-radius: 18px 18px 18px 4px;
+      font-size: 0.9rem;
+      line-height: 1.58;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .sms-display-url {
+      display: block;
+      margin-top: 6px;
+      color: #0066cc;
+      text-decoration: underline;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    /* 共通：URL確認ボタン（タブレット・PC対応） */
+    .url-inspect-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid var(--ios-blue);
+      color: var(--ios-blue);
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0, 122, 255, 0.12);
+      transition: all 0.15s ease;
+    }
+
+    .url-inspect-btn:hover,
+    .url-inspect-btn.inspected {
+      background: #e8f2ff;
+    }
+
+    /* ==========================================================================
+       5. iOSボトムシート（リンク先URLプレビュー）
+       ========================================================================== */
+    .url-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .url-sheet {
+      background: #ffffff;
+      border-radius: 22px 22px 0 0;
+      padding: 14px 18px 22px;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.2);
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      margin: 0 auto 10px;
+    }
+
+    .sheet-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .url-preview-box {
+      background: #f1f5f9;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      word-break: break-all;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .url-domain-highlight {
+      background: #fef08a;
+      color: #0f172a;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .sheet-hint {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    .sheet-close-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       6. 下部仕分けアクションボタン（「安全」vs「詐欺」）
+       ========================================================================== */
+    .action-dock {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 10px 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .judge-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 8px;
+      border-radius: 14px;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      transition: transform 0.12s ease, filter 0.12s ease;
+      user-select: none;
+    }
+
+    .judge-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .judge-btn:active {
+      transform: scale(0.97);
+    }
+
+    .judge-btn.safe {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .judge-btn.scam {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    .judge-btn-main {
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .judge-btn-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .home-indicator {
+      width: 120px;
+      height: 4px;
+      background: #1c1c1e;
+      border-radius: 999px;
+      margin: 0 auto 6px;
+      opacity: 0.25;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       7. 解答直後フィードバックオーバーレイ（正解 / サイバー警告 / 誤削除）
+       ========================================================================== */
+    .feedback-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      animation: fadeIn 0.18s ease;
+    }
+
+    /* 正解時 */
+    .feedback-overlay.type-correct {
+      background: rgba(236, 253, 245, 0.97);
+      color: #064e3b;
+    }
+
+    /* 詐欺に引っかかった時（警告レッドのサイバー画面） */
+    .feedback-overlay.type-phished {
+      background: radial-gradient(circle at center, #7f1d1d 0%, #2a0404 100%);
+      color: #ffffff;
+      border: 4px solid #ef4444;
+      animation: cyberFlash 0.45s ease;
+    }
+
+    @keyframes cyberFlash {
+      0% { background: #ef4444; transform: scale(1.02); }
+      40% { background: #450a0a; transform: scale(0.99); }
+      100% { transform: scale(1); }
+    }
+
+    /* 本物を誤削除した時 */
+    .feedback-overlay.type-false-positive {
+      background: rgba(255, 251, 235, 0.98);
+      color: #78350f;
+    }
+
+    .fb-icon {
+      font-size: 3rem;
+      margin-bottom: 6px;
+      line-height: 1;
+    }
+
+    .fb-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .fb-damage-box {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1.5px solid #f87171;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #fef2f2;
+    }
+
+    .fb-damage-amount {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-top: 4px;
+    }
+
+    .fb-point-box {
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e293b;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      width: 100%;
+    }
+
+    .fb-pause-note {
+      font-size: 0.72rem;
+      opacity: 0.8;
+      margin-bottom: 10px;
+    }
+
+    .fb-next-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.12s ease;
+    }
+
+    .fb-next-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .type-correct .fb-next-btn {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .type-phished .fb-next-btn {
+      background: #fde047;
+      color: #450a0a;
+    }
+
+    .type-false-positive .fb-next-btn {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       8. 画面3：結果画面（スコア・振り返り・実在ニュース事例カード）
+       ========================================================================== */
+    .result-section {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      margin-bottom: 18px;
+    }
+
+    .rank-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 18px;
+    }
+
+    .new-record-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+      animation: bounceIn 0.5s ease;
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .rank-badge-circle {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    }
+
+    .rank-badge-circle.rank-S { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .rank-badge-circle.rank-A { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .rank-badge-circle.rank-B { background: linear-gradient(135deg, #10b981, #059669); }
+    .rank-badge-circle.rank-C { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+    .rank-badge-circle.rank-D { background: linear-gradient(135deg, #64748b, #475569); }
+    .rank-badge-circle.rank-E { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+    .rank-letter {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .rank-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    .rank-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .rank-score-line {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .stats-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .stat-value.danger {
+      color: var(--danger-red-dark);
+    }
+
+    .stat-value.safe {
+      color: var(--safe-green-dark);
+    }
+
+    .stat-note {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* セクション見出し */
+    .sec-heading {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* 8問振り返りリスト */
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #ffffff;
+    }
+
+    .review-item.wrong {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .review-item.correct {
+      border-color: #bbf7d0;
+      background: #f9fefb;
+    }
+
+    .review-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .review-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-qnum { background: #e2e8f0; color: #1e293b; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-ng { background: #fee2e2; color: #991b1b; }
+    .badge-scam { background: #ffe4e6; color: #be123c; }
+    .badge-safe { background: #dbeafe; color: #1e40af; }
+    .badge-inspected { background: #fef3c7; color: #92400e; }
+
+    .review-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .review-meta {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .review-highlight {
+      background: #ffffff;
+      border-left: 4px solid var(--danger-red);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #991b1b;
+    }
+
+    .review-item.correct .review-highlight {
+      border-left-color: var(--safe-green);
+      color: #065f46;
+    }
+
+    /* 実際にあったニュース事例カード（タブ切替） */
+    .news-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .news-tab-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border: 1.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .news-tab-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .news-tab-btn.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: var(--primary);
+    }
+
+    .news-tab-btn.matched {
+      border-color: #f87171;
+    }
+
+    .news-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .news-card.matched-card {
+      background: #fff8f8;
+      border-color: #f87171;
+    }
+
+    .news-matched-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .news-card-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .news-card-body {
+      font-size: 0.88rem;
+      color: #334155;
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+
+    .news-defense-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    /* ==========================================================================
+       9. モーダル（自己ベスト・履歴 / 共有端末用リセット確認）
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 86dvh;
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .modal-close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      font-size: 0.82rem;
+    }
+
+    .btn-danger-outline {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #fef2f2;
+    }
+
+    .btn-danger-solid {
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .btn-neutral {
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       10. 初回導入・ヘルプモーダル用スタイル
+       ========================================================================== */
+    .tutorial-lead {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      line-height: 1.65;
+      margin-bottom: 14px;
+      background: var(--primary-light);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(37, 99, 235, 0.2);
+    }
+
+    .tutorial-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tutorial-step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .tutorial-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .tutorial-step-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .tutorial-step-desc {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       11. システム上のダークモード対応（prefers-color-scheme: dark）
+       ========================================================================== */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-app: #0b1120;
+        --bg-card: #162033;
+        --primary: #3b82f6;
+        --primary-dark: #93c5fd;
+        --primary-light: #1e2d4a;
+        --text-main: #f1f5f9;
+        --text-sub: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border-light: #2b3a55;
+        --ios-blue: #3898ff;
+        --ios-gray-bg: #1c1c1e;
+        --ios-bubble: #2c2c2e;
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+        --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.65);
+      }
+
+      html, body {
+        background: linear-gradient(160deg, #090e1a 0%, #11192c 50%, #0d1526 100%);
+        color: var(--text-main);
+      }
+
+      .brand-chip {
+        background: rgba(22, 32, 51, 0.9);
+        border-color: var(--border-light);
+        color: #93c5fd;
+      }
+
+      .icon-pill-btn {
+        background: #1e293b;
+        border-color: var(--border-light);
+        color: #e2e8f0;
+      }
+
+      .icon-pill-btn:hover {
+        background: #283548;
+      }
+
+      .hero-card,
+      .best-banner,
+      .result-section {
+        border-color: var(--border-light);
+      }
+
+      .hero-title,
+      .rank-title,
+      .sec-heading,
+      .review-title,
+      .news-card-title,
+      .modal-title {
+        color: #f8fafc;
+      }
+
+      .tip-item,
+      .best-mini-box,
+      .stat-card,
+      .history-row,
+      .tutorial-step-card {
+        background: #1e293b;
+        border-color: var(--border-light);
+      }
+
+      .btn-secondary-lg {
+        background: #1e293b;
+        color: #93c5fd;
+        border-color: #334155;
+      }
+
+      .btn-secondary-lg:hover {
+        background: #26354d;
+        border-color: #3b82f6;
+      }
+
+      /* iPhone画面内のダークモード再現 */
+      .iphone-chassis {
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 2px #48484a;
+      }
+
+      .iphone-screen,
+      .ios-statusbar,
+      .ios-content-scroll,
+      .sms-view {
+        background: #000000;
+        color: #f2f2f7;
+      }
+
+      .ios-status-icons svg rect[stroke="#000000"] {
+        stroke: #ffffff;
+      }
+      .ios-status-icons svg rect[fill="#000000"],
+      .ios-status-icons svg path[fill="#000000"] {
+        fill: #ffffff;
+      }
+
+      .game-hud {
+        background: #141821;
+        border-bottom-color: #2c3342;
+      }
+
+      .hud-pill.progress {
+        background: #1e3a8a;
+        color: #dbeafe;
+      }
+
+      .hud-pill.timer {
+        background: #27272a;
+        color: #f4f4f5;
+      }
+
+      .hud-pill.damage {
+        background: #1f2937;
+        color: #e2e8f0;
+      }
+
+      .hud-pill.damage.has-damage {
+        background: #450a0a;
+        color: #fecaca;
+        border-color: #b91c1c;
+      }
+
+      .ios-app-nav {
+        background: rgba(28, 28, 30, 0.95);
+        border-bottom-color: #38383a;
+      }
+
+      .ios-app-title {
+        color: #ffffff;
+      }
+
+      .ios-app-badge {
+        background: #2c2c2e;
+        color: #d1d1d6;
+      }
+
+      .mail-subject,
+      .mail-sender-name,
+      .sms-sender-id {
+        color: #ffffff;
+      }
+
+      .mail-sender-box {
+        background: #1c1c1e;
+        border-color: #38383a;
+      }
+
+      .mail-sender-box:hover {
+        background: #242936;
+        border-color: #3b82f6;
+      }
+
+      .sender-tap-hint {
+        background: #172554;
+        color: #60a5fa;
+      }
+
+      .mail-real-address {
+        border-top-color: #475569;
+        color: #cbd5e1;
+      }
+
+      .mail-real-address code {
+        background: #0f172a;
+        border-color: #475569;
+        color: #f8fafc;
+      }
+
+      .mail-body {
+        color: #e5e5ea;
+      }
+
+      .mail-action-card {
+        background: #1c1c1e;
+        border-color: #38383a;
+      }
+
+      .sms-contact-header {
+        border-bottom-color: #2c2c2e;
+      }
+
+      .sms-bubble {
+        background: #2c2c2e;
+        color: #f2f2f7;
+      }
+
+      .sms-display-url {
+        color: #60a5fa;
+      }
+
+      .url-inspect-btn {
+        background: #1c1c1e;
+        border-color: #3898ff;
+        color: #60a5fa;
+      }
+
+      .url-inspect-btn:hover,
+      .url-inspect-btn.inspected {
+        background: #172554;
+      }
+
+      .url-sheet {
+        background: #1c1c1e;
+        color: #f2f2f7;
+      }
+
+      .sheet-title {
+        color: #ffffff;
+      }
+
+      .url-preview-box {
+        background: #0f172a;
+        border-color: #475569;
+        color: #e2e8f0;
+      }
+
+      .url-domain-highlight {
+        background: #fde047;
+        color: #0f172a;
+      }
+
+      .sheet-close-btn {
+        background: #3b82f6;
+        color: #ffffff;
+      }
+
+      .action-dock {
+        background: #141821;
+        border-top-color: #2c3342;
+      }
+
+      .home-indicator {
+        background: #ffffff;
+        opacity: 0.35;
+      }
+
+      /* フィードバックオーバーレイ */
+      .feedback-overlay.type-correct {
+        background: rgba(6, 78, 59, 0.96);
+        color: #ecfdf5;
+      }
+
+      .feedback-overlay.type-false-positive {
+        background: rgba(120, 53, 15, 0.96);
+        color: #fef3c7;
+      }
+
+      .fb-point-box {
+        background: rgba(15, 23, 42, 0.92);
+        color: #f1f5f9;
+      }
+
+      /* 結果画面・振り返り・ニュースカード */
+      .stat-value {
+        color: #f8fafc;
+      }
+
+      .review-item {
+        background: #1e293b;
+        border-color: var(--border-light);
+      }
+
+      .review-item.correct {
+        background: #0f2922;
+        border-color: #065f46;
+      }
+
+      .review-item.wrong {
+        background: #2c1215;
+        border-color: #991b1b;
+      }
+
+      .review-highlight {
+        background: #0f172a;
+        color: #fca5a5;
+      }
+
+      .review-item.correct .review-highlight {
+        color: #6ee7b7;
+      }
+
+      .news-tab-btn {
+        background: #1e293b;
+        color: #cbd5e1;
+      }
+
+      .news-tab-btn:hover {
+        background: #283548;
+      }
+
+      .news-tab-btn.active {
+        background: #1e3a8a;
+        color: #dbeafe;
+        border-color: #3b82f6;
+      }
+
+      .news-card {
+        background: #1e293b;
+        border-color: #334155;
+      }
+
+      .news-card.matched-card {
+        background: #2a1418;
+        border-color: #ef4444;
+      }
+
+      .news-card-body {
+        color: #e2e8f0;
+      }
+
+      .news-defense-box {
+        background: #172554;
+        border-color: #1d4ed8;
+        color: #dbeafe;
+      }
+
+      /* モーダル */
+      .modal-dialog {
+        background: #162033;
+        border: 1px solid var(--border-light);
+      }
+
+      .modal-close-x {
+        background: #1e293b;
+        color: #e2e8f0;
+      }
+
+      .btn-danger-outline {
+        background: #2a1418;
+        border-color: #991b1b;
+        color: #fca5a5;
+      }
+
+      .btn-neutral {
+        background: #334155;
+        color: #f1f5f9;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       共通トップナビゲーション
+       ======================================================================== -->
+  <header class="top-bar">
+    <div class="brand-chip">
+      <span>🛡️ 中学校 技術科｜情報セキュリティ演習</span>
+    </div>
+    <div class="top-controls">
+      <button type="button" id="btn-sound-toggle" class="icon-pill-btn" aria-label="効果音の切り替え">
+        <span id="sound-icon">🔊</span>
+        <span id="sound-label">効果音 ON</span>
+      </button>
+      <button type="button" id="btn-open-help" class="icon-pill-btn" aria-label="遊び方・ヘルプを開く">
+        <span>❓</span>
+        <span>遊び方</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       画面1：スタート画面
+       ======================================================================== -->
+  <main id="screen-start" class="container">
+    <section class="hero-card">
+      <span class="subject-tag">全8問タイムアタック（約2〜3分）</span>
+      <h1 class="hero-title">
+        偽メール・フィッシング詐欺<br />
+        <span>見抜きタイムアタック</span>
+      </h1>
+      <p class="hero-desc">
+        あなたのスマホに次々と届くメールやSMS（ショートメッセージ）。<br />
+        「差出人アドレス」や「リンク先URL」を素早く確認して、<strong>本物（安全）</strong>と<strong>詐欺</strong>を正確に見抜こう！
+      </p>
+
+      <div class="tips-grid">
+        <div class="tip-item">
+          <div class="tip-head">① 差出人欄をタップ！</div>
+          <div class="tip-body">メールの表示名にだまされず、差出人欄をタップして本当のメールアドレスを確認しよう。</div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-head">② URL確認ボタンを押す！</div>
+          <div class="tip-body">リンクを開く前に「🔍 リンク先URLを確認」を押し、ドメイン（公式と違う文字）をチェックしよう。</div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-head">③ 焦らせる言葉に注意！</div>
+          <div class="tip-body">「24時間以内に停止」「差し押さえ」とパニックにさせる手口に注意。本物の連絡を誤って消さないことも大切！</div>
+        </div>
+      </div>
+
+      <div class="cta-group">
+        <button type="button" id="btn-start-game" class="btn-primary-lg">
+          <span>🚀 タイムアタック開始（全8問）</span>
+        </button>
+        <button type="button" id="btn-open-records-start" class="btn-secondary-lg">
+          <span>🏆 自己ベスト・挑戦履歴</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 自己ベスト表示バナー -->
+    <section class="best-banner" aria-label="自己ベスト記録">
+      <div class="best-banner-header">
+        <div class="best-banner-title">🏅 この端末の自己ベスト記録</div>
+        <span id="start-play-count" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">挑戦回数：0回</span>
+      </div>
+      <div class="best-mini-grid">
+        <div class="best-mini-box">
+          <div class="best-mini-label">最高ランク</div>
+          <div class="best-mini-val" id="best-rank-disp">--</div>
+        </div>
+        <div class="best-mini-box">
+          <div class="best-mini-label">最高スコア</div>
+          <div class="best-mini-val" id="best-score-disp">-- 点</div>
+        </div>
+        <div class="best-mini-box">
+          <div class="best-mini-label">最小被害額</div>
+          <div class="best-mini-val" id="best-damage-disp">-- 円</div>
+        </div>
+        <div class="best-mini-box">
+          <div class="best-mini-label">最速クリアタイム</div>
+          <div class="best-mini-val" id="best-time-disp">-- 秒</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       画面2：プレイ画面（iPhone風フレーム）
+       ======================================================================== -->
+  <section id="screen-play" class="play-wrapper hidden" aria-label="ゲームプレイ画面">
+    <div class="iphone-chassis">
+      <div class="iphone-screen">
+
+        <!-- iPhoneステータスバー -->
+        <div class="ios-statusbar">
+          <span id="ios-clock">9:41</span>
+          <div class="dynamic-island" aria-hidden="true">
+            <div class="dynamic-island-lens"></div>
+          </div>
+          <div class="ios-status-icons" aria-hidden="true">
+            <!-- アンテナSVG -->
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor">
+              <rect x="0" y="7" width="2.5" height="4" rx="0.8"/>
+              <rect x="4" y="5" width="2.5" height="6" rx="0.8"/>
+              <rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/>
+              <rect x="12" y="0" width="2.5" height="11" rx="0.8"/>
+            </svg>
+            <!-- Wi-Fi SVG -->
+            <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor">
+              <path d="M8 9.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm-3.6-2.1a5.2 5.2 0 0 1 7.2 0l1.2-1.3a7 7 0 0 0-9.6 0l1.2 1.3zm-2.6-2.7a9 9 0 0 1 12.4 0l1.2-1.3a10.8 10.8 0 0 0-14.8 0l1.2 1.3z"/>
+            </svg>
+            <!-- バッテリーSVG -->
+            <svg width="22" height="11" viewBox="0 0 24 12" fill="none">
+              <rect x="0.5" y="0.5" width="20" height="11" rx="2.8" stroke="#000000" stroke-opacity="0.4"/>
+              <rect x="2" y="2" width="17" height="8" rx="1.6" fill="#000000"/>
+              <path d="M22 4v4a1.5 1.5 0 0 0 0-4z" fill="#000000" fill-opacity="0.4"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- ゲーム進行HUD -->
+        <div class="game-hud">
+          <span class="hud-pill progress" id="hud-progress">第 1 / 8 問</span>
+          <span class="hud-pill timer" id="hud-timer">00:00.0</span>
+          <span class="hud-pill damage" id="hud-damage">被害額：0円</span>
+        </div>
+
+        <!-- iOSアプリヘッダー（メール / メッセージ自動切替） -->
+        <div class="ios-app-nav">
+          <span class="ios-back" id="ios-nav-back">‹ 受信</span>
+          <span class="ios-app-title" id="ios-nav-title">メール</span>
+          <span class="ios-app-badge" id="ios-nav-badge">Mail</span>
+        </div>
+
+        <!-- メッセージ本体（動的描画） -->
+        <div class="ios-content-scroll" id="ios-message-container">
+          <!-- JavaScriptでメールUIまたはSMS UIを描画 -->
+        </div>
+
+        <!-- 下部仕分けボタン -->
+        <div class="action-dock">
+          <button type="button" id="btn-judge-safe" class="judge-btn safe">
+            <span class="judge-btn-main">✅ 安全</span>
+            <span class="judge-btn-sub">本物として処理</span>
+          </button>
+          <button type="button" id="btn-judge-scam" class="judge-btn scam">
+            <span class="judge-btn-main">🚨 詐欺</span>
+            <span class="judge-btn-sub">迷惑報告・削除</span>
+          </button>
+        </div>
+
+        <div class="home-indicator" aria-hidden="true"></div>
+
+        <!-- URLプレビュー用iOSボトムシート -->
+        <div id="url-sheet-backdrop" class="url-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title-text">
+          <div class="url-sheet" id="url-sheet-panel">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title" id="sheet-title-text">🔍 実際のリンク先URL（安全プレビュー）</div>
+            <div class="url-preview-box" id="url-preview-content"></div>
+            <p class="sheet-hint">※ 黄色く強調された<strong>ドメイン部分</strong>が公式と一致しているか確認しよう！（外部サイトには移動しません）</p>
+            <button type="button" id="btn-close-url-sheet" class="sheet-close-btn">確認を閉じる</button>
+          </div>
+        </div>
+
+        <!-- 解答直後フィードバックオーバーレイ -->
+        <div id="feedback-overlay" class="feedback-overlay hidden" role="alertdialog" aria-live="assertive">
+          <div class="fb-icon" id="fb-icon">⭕</div>
+          <div class="fb-title" id="fb-title">正解！</div>
+          <div class="fb-damage-box hidden" id="fb-damage-box">
+            <span id="fb-damage-text"></span>
+            <span class="fb-damage-amount" id="fb-damage-amount"></span>
+          </div>
+          <div class="fb-point-box" id="fb-point-box"></div>
+          <div class="fb-pause-note">⏱ 解説表示中はタイマーを一時停止しています</div>
+          <button type="button" id="btn-next-question" class="fb-next-btn">次の問題へ ➔</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       画面3：結果・振り返り・実在ニュース事例画面
+       ======================================================================== -->
+  <main id="screen-result" class="container hidden">
+
+    <!-- 1. 総合スコア＆ランク表示 -->
+    <section class="result-section">
+      <div class="rank-hero">
+        <div id="res-new-record" class="new-record-badge hidden">🎉 NEW RECORD! 自己ベスト更新！</div>
+        <div id="res-rank-circle" class="rank-badge-circle rank-A">
+          <span class="rank-letter" id="res-rank-letter">A</span>
+          <span class="rank-sub">RANK</span>
+        </div>
+        <h2 class="rank-title" id="res-rank-title">優秀なセキュリティ見抜き師</h2>
+        <div class="rank-score-line" id="res-score-line">総合スコア：820 / 1,000 点</div>
+      </div>
+
+      <div class="stats-grid-4">
+        <div class="stat-card">
+          <div class="stat-label">正解数</div>
+          <div class="stat-value" id="res-correct-count">7 / 8 問</div>
+          <div class="stat-note" id="res-accuracy-rate">正答率 88%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">合計時間 / 平均</div>
+          <div class="stat-value" id="res-total-time">45.2 秒</div>
+          <div class="stat-note" id="res-avg-time">平均 5.7 秒/問</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">架空の被害総額</div>
+          <div class="stat-value" id="res-total-damage">0 円</div>
+          <div class="stat-note" id="res-damage-note">被害ゼロ達成！</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">確認アクション率</div>
+          <div class="stat-value" id="res-inspect-rate">100%</div>
+          <div class="stat-note" id="res-inspect-count">8 / 8 問で確認</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 今回出題された8問の振り返りリスト -->
+    <section class="result-section">
+      <h3 class="sec-heading">📋 今回出題された8問の振り返り</h3>
+      <div class="review-list" id="res-review-list">
+        <!-- JavaScriptで8問分を描画 -->
+      </div>
+    </section>
+
+    <!-- 3. 実際にあったニュース事例カード（全5事例） -->
+    <section class="result-section">
+      <h3 class="sec-heading">📰 実際にあったニュース事例（全5事例）</h3>
+      <p style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 12px;">
+        ゲームに出てきた手口は、実際に日本国内で多くの被害を出している詐欺をもとにしています。タブを切り替えて確認しよう！
+      </p>
+      <div class="news-tabs" id="news-tabs-bar" role="tablist">
+        <!-- JavaScriptで5つのタブボタンを描画 -->
+      </div>
+      <div id="news-card-container">
+        <!-- JavaScriptで選択中の事例カードを描画 -->
+      </div>
+    </section>
+
+    <!-- 4. アクションボタン -->
+    <div class="cta-group" style="margin-bottom: 24px;">
+      <button type="button" id="btn-retry-game" class="btn-primary-lg">
+        <span>🔄 別の問題で再挑戦する（ランダム8問）</span>
+      </button>
+      <button type="button" id="btn-open-records-result" class="btn-secondary-lg">
+        <span>🏆 自己ベスト・挑戦履歴</span>
+      </button>
+      <button type="button" id="btn-back-title" class="btn-secondary-lg">
+        <span>🏠 タイトルへ戻る</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       モーダル1：自己ベスト・挑戦履歴
+       ======================================================================== -->
+  <div id="modal-records" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-records-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-records-title">🏆 自己ベスト＆挑戦履歴</h3>
+        <button type="button" id="btn-close-records" class="modal-close-x" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="best-mini-grid" style="margin-bottom: 16px;">
+          <div class="best-mini-box">
+            <div class="best-mini-label">最高ランク</div>
+            <div class="best-mini-val" id="modal-best-rank">--</div>
+          </div>
+          <div class="best-mini-box">
+            <div class="best-mini-label">最高スコア</div>
+            <div class="best-mini-val" id="modal-best-score">-- 点</div>
+          </div>
+          <div class="best-mini-box">
+            <div class="best-mini-label">最小被害額</div>
+            <div class="best-mini-val" id="modal-best-damage">-- 円</div>
+          </div>
+          <div class="best-mini-box">
+            <div class="best-mini-label">最速タイム</div>
+            <div class="best-mini-val" id="modal-best-time">-- 秒</div>
+          </div>
+        </div>
+
+        <h4 style="font-size: 0.9rem; font-weight: 800; color: var(--text-main);">直近の挑戦履歴（最新15件）</h4>
+        <div id="modal-history-list" class="history-list">
+          <!-- 履歴リスト -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-ask-reset" class="btn-danger-outline">🗑️ 記録リセット（共有端末用）</button>
+        <button type="button" id="btn-close-records-bottom" class="btn-neutral">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       モーダル2：共有端末向け記録リセット確認ダイアログ（confirm()不使用）
+       ======================================================================== -->
+  <div id="modal-confirm-reset" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="reset-dialog-title">
+    <div class="modal-dialog" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="reset-dialog-title">⚠️ 記録のリセット確認</h3>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.92rem; color: var(--text-main); line-height: 1.6;">
+          この端末に保存されている<strong>自己ベスト記録</strong>と<strong>すべての挑戦履歴</strong>を削除します。<br />
+          次の授業クラスのためにリセットしますか？（この操作は取り消せません）
+        </p>
+      </div>
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button type="button" id="btn-cancel-reset" class="btn-neutral">キャンセル</button>
+        <button type="button" id="btn-confirm-reset" class="btn-danger-solid">削除してリセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       モーダル3：導入・ゲームの遊び方ポップアップ（初回起動＆ヘルプボタン共通）
+       ======================================================================== -->
+  <div id="modal-tutorial" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-dialog-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="tutorial-dialog-title">📖 はじめに・ゲームの遊び方</h3>
+        <button type="button" id="btn-close-tutorial" class="modal-close-x" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tutorial-lead">
+          <strong>🎯 この演習の目的：</strong><br />
+          スマホに届くメールやSMS（ショートメッセージ）の中から、<strong>本物（安全）</strong>と<strong>フィッシング詐欺</strong>を素早く見抜く力を身につける全8問のタイムアタックです。
+        </div>
+
+        <div class="tutorial-steps">
+          <div class="tutorial-step-card">
+            <div class="tutorial-step-num">1</div>
+            <div>
+              <div class="tutorial-step-title">差出人欄をタップしてアドレス確認</div>
+              <div class="tutorial-step-desc">メール画面では表示名にだまされず、差出人欄をタップして隠れている<strong>本当のメールアドレス（@より後ろ）</strong>を確認しよう！</div>
+            </div>
+          </div>
+          <div class="tutorial-step-card">
+            <div class="tutorial-step-num">2</div>
+            <div>
+              <div class="tutorial-step-title">「🔍 リンク先URLを確認」でドメインチェック</div>
+              <div class="tutorial-step-desc">リンクを開く前に確認ボタンを押すと、実際の遷移先URLが安全にプレビュー表示されます（外部サイトには移動しません）。</div>
+            </div>
+          </div>
+          <div class="tutorial-step-card">
+            <div class="tutorial-step-num">3</div>
+            <div>
+              <div class="tutorial-step-title">「✅ 安全」か「🚨 詐欺」で素早く仕分け！</div>
+              <div class="tutorial-step-desc">根拠を確認したら下のボタンで判定！詐欺に引っかかると架空被害が発生し、本物を誤って削除しても減点されます。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chk-dont-show-tutorial" />
+          <span>次回開くときに表示しない</span>
+        </label>
+        <button type="button" id="btn-close-tutorial-bottom" class="btn-primary-lg" style="min-width: auto; padding: 10px 22px; font-size: 0.92rem;">
+          はじめる（閉じる）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JavaScript：問題バンク・実在ニュース事例・ゲームロジック
+       ======================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. 問題バンク（教師が問題を追加・編集しやすい構造）
+     * =========================================================================
+     * 各オブジェクトのプロパティ説明:
+     * - id: 一意の問題ID
+     * - channel: "mail"（iPhoneメール風） または "sms"（iPhoneメッセージ風）
+     * - isScam: true（詐欺） / false（本物・安全）
+     * - newsCategory: 関連する実在ニュース事例番号（1〜5）
+     * - title: 振り返り画面に表示する問題タイトル
+     * - senderName: 差出人表示名（SMSの場合は送信元番号や名前）
+     * - senderAddress: 差出人タップ時に展開される本物のメールアドレス（mail用）
+     * - subject: 件名（mail用）
+     * - timestamp: 受信時刻表示
+     * - body: 本文テキスト
+     * - ctaLabel: メール内のリンクボタン文言（任意・null可）
+     * - displayUrl: SMS本文内に表示されるURL（任意・null可）
+     * - realUrl: 「🔍 リンク先URLを確認」で表示される実際の遷移先URL（任意・null可）
+     * - damageAmount: 詐欺に引っかかった場合の架空被害額（円）
+     * - damageScenario: 詐欺に引っかかった時の具体的な被害シナリオ
+     * - explanation: 解答直後＆振り返りリストで表示する「見抜くポイント」
+     */
+    const QUESTION_BANK = [
+      // --- 1. 宅配便の不在通知（詐欺） ---
+      {
+        id: "q01",
+        channel: "sms",
+        isScam: true,
+        newsCategory: 2,
+        title: "宅配便の不在通知SMS（見知らぬ携帯番号＋.topドメイン）",
+        senderName: "090-8412-XXXX",
+        timestamp: "今日 09:14",
+        body: "【ヤマモト運輸】お荷物のお届けにあがりましたが不在の為持ち帰りました。下記より再配達の手続きをお願いします。",
+        displayUrl: "https://yamamoto-redelivery.top/jp",
+        realUrl: "https://yamamoto-redelivery.top/jp/app-install",
+        damageAmount: 120000,
+        damageScenario: "偽サイトから不正アプリをインストールしてしまい、スマホ決済を不正利用されたうえ、自分のスマホから友人へ偽SMSを大量送信させられた！",
+        explanation: "公式の宅配業者が個人の「090」携帯番号からSMSを送ったり、「.top」という不審なドメインを使うことはありません。"
+      },
+      {
+        id: "q02",
+        channel: "mail",
+        isScam: true,
+        newsCategory: 2,
+        title: "宅配便の住所不備・手数料請求メール（.xyzドメイン）",
+        senderName: "サクラ急便 配送センター",
+        senderAddress: "delivery-notice@sakura-express-info.xyz",
+        subject: "【重要】住所不明のためお荷物を保管しております",
+        timestamp: "08:52",
+        body: "お客様宛のお荷物について、宛先住所に不備があり配達を保留しております。\n保管期限（本日23:59）を過ぎますと返送されますので、至急住所情報と再配達手数料（300円）のお手続きをお願いいたします。",
+        ctaLabel: "配送先情報を確認・変更する",
+        realUrl: "https://sakura-express-info.xyz/card-payment",
+        damageAmount: 185000,
+        damageScenario: "「再配達手数料300円」のつもりでクレジットカード番号を入力してしまい、高額な商品を不正購入された！",
+        explanation: "差出人アドレスの末尾が「.xyz」という不審なドメインです。また、再配達でクレジットカード番号を求めることもありません。"
+      },
+
+      // --- 2. 大手通販・キャッシュレス決済の凍結警告（詐欺） ---
+      {
+        id: "q03",
+        channel: "mail",
+        isScam: true,
+        newsCategory: 4,
+        title: "大手通販サイト風のアカウント停止警告（1文字違い偽装）",
+        senderName: "Amazom.co.jp アカウントサービス",
+        senderAddress: "security-alert@amaz0n-jp-support.com",
+        subject: "【緊急警告】お支払い方法の承認ができずアカウントを一時制限しました",
+        timestamp: "09:05",
+        body: "お客様のアカウントで異常なログインが検出されたため、セキュリティ保護のため機能を制限いたしました。\n24時間以内に以下のリンクより本人確認を完了しない場合、アカウントは永久に停止されます。",
+        ctaLabel: "今すぐ本人確認を行う",
+        realUrl: "https://amaz0n-jp-support.com/login/verify",
+        damageAmount: 98000,
+        damageScenario: "偽ログイン画面にIDとパスワードを入力してしまい、登録していたクレジットカードでギフト券を勝手に購入された！",
+        explanation: "よく見ると表示名が「Amazom（m）」、ドメインが「amaz0n（数字の0）」と1文字違いの偽装で、「24時間以内に停止」と焦らせています。"
+      },
+      {
+        id: "q04",
+        channel: "sms",
+        isScam: true,
+        newsCategory: 4,
+        title: "キャッシュレス決済の利用停止SMS（.cnドメイン）",
+        senderName: "RakuPay",
+        timestamp: "今日 09:28",
+        body: "【RakuPay】不正利用の可能性があるためアカウント利用を一時停止しました。24時間以内に解除手続きを行ってください。",
+        displayUrl: "https://rakupay-security.cn/auth",
+        realUrl: "https://rakupay-security.cn/auth/sms-verify",
+        damageAmount: 150000,
+        damageScenario: "ID・パスワードとSMS認証コードを盗まれ、連携していた銀行口座からチャージされて残高を全額使い切られた！",
+        explanation: "送信元名に「RakuPay」と表示されていても安心禁物！遷移先URLが日本のサービスと無関係な「.cn」ドメインです。"
+      },
+
+      // --- 3. 公的機関・インフラの未納督促（詐欺） ---
+      {
+        id: "q05",
+        channel: "mail",
+        isScam: true,
+        newsCategory: 3,
+        title: "国税センターをかたる「財産差し押さえ」最終通告メール",
+        senderName: "日本国税センター 徴収課",
+        senderAddress: "tax-notice@nta-gov-jp.info",
+        subject: "【最終通告】国税の未納について（差押最終通知）",
+        timestamp: "07:45",
+        body: "あなたが納付すべき所得税（未納額：48,500円）が未納となっております。\n本日18時までに下記ページより電子納付またはコンビニプリペイドカード番号の登録がない場合、預貯金および財産の差し押さえを執行します。",
+        ctaLabel: "国税電子納税ポータルへ進む",
+        realUrl: "https://nta-gov-jp.info/prepaid-register",
+        damageAmount: 50000,
+        damageScenario: "「財産差し押さえ」の言葉にパニックになり、指示通りコンビニで5万円分のプリペイドカードを買って番号を送信してしまった！",
+        explanation: "公的機関がメールで「財産差し押さえ」を予告したり、プリペイドカードで税金を払わせることは絶対にありません。"
+      },
+      {
+        id: "q06",
+        channel: "sms",
+        isScam: true,
+        newsCategory: 3,
+        title: "電力会社の送電停止警告SMS（短縮URLの悪用）",
+        senderName: "080-5591-XXXX",
+        timestamp: "今日 09:33",
+        body: "【関東ミライ電力】電気料金のお支払いが確認できておりません。本日中に下記URLよりお支払いがない場合、送電を停止いたします。",
+        displayUrl: "https://bit.ly/mirai-denki-pay",
+        realUrl: "https://kanto-denki-billing.top/card",
+        damageAmount: 112000,
+        damageScenario: "短縮URLの先の偽サイトでカード情報と暗証番号を入力してしまい、不正利用被害に遭った！",
+        explanation: "「本日中に電気を止める」と焦らせ、短縮URL（bit.ly）で正体を隠して怪しい「.top」サイトへ誘導する手口です。"
+      },
+      {
+        id: "q07",
+        channel: "sms",
+        isScam: true,
+        newsCategory: 3,
+        title: "携帯キャリアをかたる回線停止警告SMS",
+        senderName: "090-3104-XXXX",
+        timestamp: "今日 08:40",
+        body: "【ミライモバイル】ご利用料金のお支払い確認が取れておりません。本日中に下記より手続きされない場合、携帯電話回線を停止します。",
+        displayUrl: "https://mobile-billing-jp.top",
+        realUrl: "https://mobile-billing-jp.top/pay",
+        damageAmount: 88000,
+        damageScenario: "携帯キャリアの暗証番号とカード情報を入力してしまい、キャリア決済枠を上限まで勝手に使い切られた！",
+        explanation: "携帯キャリアが個人の「090」番号から「.top」のURLを送って支払い催促をすることはありません。"
+      },
+
+      // --- 4. 銀行・カード会社のワンタイムパスワード窃取（詐欺） ---
+      {
+        id: "q08",
+        channel: "mail",
+        isScam: true,
+        newsCategory: 1,
+        title: "銀行をかたる認証システム更新・ワンタイムパスワード窃取",
+        senderName: "ミライ銀行 セキュリティ対策室",
+        senderAddress: "support@miraibank-security.net",
+        subject: "【重要】インターネットバンキング認証システム更新のお願い",
+        timestamp: "09:10",
+        body: "平素よりミライ銀行をご利用いただきありがとうございます。\n最新の不正送金対策システムへの切り替えに伴い、すべてのお客様に口座情報とワンタイムパスワードの再登録をお願いしております。",
+        ctaLabel: "認証情報を更新する",
+        realUrl: "https://miraibank-security.net/ib/login",
+        damageAmount: 350000,
+        damageScenario: "口座番号・暗証番号に加え、スマホに届いたワンタイムパスワードまで入力してしまい、35万円が犯人の口座へ不正送金された！",
+        explanation: "公式ドメイン「miraibank.co.jp」ではなく「miraibank-security.net」という別ドメインの偽サイトです。"
+      },
+      {
+        id: "q09",
+        channel: "sms",
+        isScam: true,
+        newsCategory: 1,
+        title: "銀行の海外不正アクセス検知・SMS認証番号窃取",
+        senderName: "ミライ銀行",
+        timestamp: "今日 09:37",
+        body: "【ミライ銀行】海外からの不正アクセスを検知しました。口座ロックを解除するには下記よりSMS認証番号を入力してください。",
+        displayUrl: "https://miraibank-auth.xyz/verify",
+        realUrl: "https://miraibank-auth.xyz/verify/otp",
+        damageAmount: 280000,
+        damageScenario: "偽画面でSMS認証番号を盗み取られ、攻撃者が自分のスマホで銀行アプリを乗っ取って28万円を不正送金した！",
+        explanation: "URLが「.xyz」の偽サイトです。銀行の認証コード（OTP）をSMSのリンク先に入力させてはいけません。"
+      },
+      {
+        id: "q10",
+        channel: "mail",
+        isScam: true,
+        newsCategory: 1,
+        title: "クレジットカード会社風のセキュリティコード入力要求",
+        senderName: "あおぞら信託カード セキュリティセンター",
+        senderAddress: "alert@aozora-card-verify.com",
+        subject: "【重要なお知らせ】第三者による不正利用の懸念について",
+        timestamp: "08:19",
+        body: "お客様のクレジットカードにおいて、深夜に海外サイトでの高額決済が試行されたため取引を保留いたしました。\nご本人様による利用か確認するため、至急下記URLよりカード番号・有効期限・セキュリティコードをご入力ください。",
+        ctaLabel: "利用状況を今すぐ確認する",
+        realUrl: "https://aozora-card-verify.com/3dsecure",
+        damageAmount: 210000,
+        damageScenario: "カード番号から裏面のセキュリティコードまで丸ごと入力してしまい、高額なブランド品を不正購入された！",
+        explanation: "本物のカード会社がメールのリンク先で裏面の「セキュリティコード」などを再入力させることはありません。"
+      },
+
+      // --- 5. 生成AI型の自然な日本語フィッシング（詐欺） ---
+      {
+        id: "q11",
+        channel: "mail",
+        isScam: true,
+        newsCategory: 4,
+        title: "生成AI型の自然な日本語「期間限定ポイント失効」メール",
+        senderName: "RakuPay ポイント事務局",
+        senderAddress: "campaign@rakupay-point-center.jp",
+        subject: "【ご案内】期間限定ポイント（8,500pt）の有効期限が近づいております",
+        timestamp: "09:22",
+        body: "いつもRakuPayをご利用いただき、誠にありがとうございます。\nお客様が保有されている期間限定ポイント8,500ポイントの有効期限が明日までとなっております。期限を過ぎますと自動的に失効いたしますので、お早めに受け取り手続きをお済ませください。",
+        ctaLabel: "ポイント受け取り手続きへ",
+        realUrl: "https://rakupay-point-center.jp/login",
+        damageAmount: 76000,
+        damageScenario: "誤字脱字のない丁寧な文章に安心してログイン情報を入力してしまい、アカウントを乗っ取られて不正決済された！",
+        explanation: "生成AIの悪用により日本語は完璧ですが、公式「rakupay.jp」ではなく無関係な「rakupay-point-center.jp」です！"
+      },
+      {
+        id: "q12",
+        channel: "mail",
+        isScam: true,
+        newsCategory: 4,
+        title: "生成AI型の自然な日本語「利用規約改定」メール",
+        senderName: "Applee ID サポート",
+        senderAddress: "no-reply@applee-id-account.com",
+        subject: "プライバシーポリシーおよび利用規約改定に伴うご確認のお願い",
+        timestamp: "08:31",
+        body: "平素は格別のご高配を賜り、厚く御礼申し上げます。\nこのたび、サービス品質向上およびセキュリティ強化のため利用規約を改定いたしました。引き続きサービスをご利用いただくには、下記より内容をご確認のうえ同意手続きをお願いいたします。",
+        ctaLabel: "規約を確認して同意する",
+        realUrl: "https://applee-id-account.com/signin",
+        damageAmount: 140000,
+        damageScenario: "Apple IDとパスワードを盗まれ、クラウド上の写真・連絡先を覗かれたうえに高額なアプリ内課金を勝手に購入された！",
+        explanation: "非常に丁寧な敬語で油断させますが、よく見ると表示名もドメインも「Applee（eが1つ多い）」の偽装です。"
+      },
+      {
+        id: "q13",
+        channel: "mail",
+        isScam: true,
+        newsCategory: 4,
+        title: "別文字すり替え「えきネッ卜（漢字の卜）」自動退会詐欺",
+        senderName: "えきネッ卜（JRエリア予約サービス）",
+        senderAddress: "info@eki-net-jp.xyz",
+        subject: "【重要】自動退会処理のお知らせ（ログイン確認のお願い）",
+        timestamp: "07:58",
+        body: "いつも「えきネッ卜」をご利用いただきありがとうございます。\n長期間ログインが確認できないため、明日をもって会員資格を自動的に削除いたします。継続をご希望の場合は下記よりログインしてください。",
+        ctaLabel: "会員継続手続きを行う",
+        realUrl: "https://eki-net-jp.xyz/member/login",
+        damageAmount: 92000,
+        damageScenario: "偽サイトでID・パスワードと登録クレジットカード情報を入力させられ、新幹線の回数券を不正購入された！",
+        explanation: "「えきネッ卜」の最後の「ト」が漢字の「卜（ぼく）」にすり替えられており、ドメインも「.xyz」です！"
+      },
+
+      // --- 6. 身近な学校・SNS・ゲーム系詐欺（詐欺） ---
+      {
+        id: "q14",
+        channel: "mail",
+        isScam: true,
+        newsCategory: 5,
+        title: "人気ゲームの限定アイテム・無料コイン当選詐欺",
+        senderName: "Apexia Legends 公式イベント運営",
+        senderAddress: "gift-event@apexia-free-skins.top",
+        subject: "【当選通知】5周年記念！限定レジェンドスキン＆5,000コイン無料配布",
+        timestamp: "09:18",
+        body: "おめでとうございます！抽選の結果、あなたのアカウントが「5周年記念特別ギフト」に当選しました。\n以下の特設ページからゲームIDとパスワードでログインすると、即座にプレゼントボックスへアイテムが付与されます。",
+        ctaLabel: "限定アイテムを受け取る",
+        realUrl: "https://apexia-free-skins.top/claim",
+        damageAmount: 45000,
+        damageScenario: "ゲームのログインIDとパスワードを入力してしまい、長年育てたアカウントを乗っ取られてフレンドにも詐欺リンクを送られた！",
+        explanation: "「無料アイテム当選」で釣り、外部の「.top」サイトでゲームのパスワードを入力させるアカウント乗っ取り詐欺です。"
+      },
+      {
+        id: "q15",
+        channel: "sms",
+        isScam: true,
+        newsCategory: 5,
+        title: "SNSの著作権侵害警告・異議申し立て誘導SMS",
+        senderName: "InstaGramm",
+        timestamp: "今日 09:35",
+        body: "【著作権侵害の警告】あなたの投稿が著作権ポリシーに違反しています。24時間以内に異議申し立てを行わない場合、アカウントは永久削除されます。",
+        displayUrl: "https://instagramm-help-appeal.com",
+        realUrl: "https://instagramm-help-appeal.com/login",
+        damageAmount: 30000,
+        damageScenario: "焦ってログイン情報を入力してしまい、SNSアカウントを乗っ取られて自分のプロフィールから投資詐欺の投稿を勝手に発信された！",
+        explanation: "送信元が「InstaGramm（mが2つ）」でURLも偽ドメイン。「アカウント永久削除」と焦らせてパスワードを盗む手口です。"
+      },
+      {
+        id: "q16",
+        channel: "sms",
+        isScam: true,
+        newsCategory: 2,
+        title: "海外の国際電話番号（+44）から届く国際郵便関税詐欺",
+        senderName: "+44 7911 123XXX",
+        timestamp: "今日 08:15",
+        body: "【郵便局通知】国際郵便物の通関手続きが必要です。関税250円のお支払い後、配達を開始します。",
+        displayUrl: "https://jp-post-customs.info",
+        realUrl: "https://jp-post-customs.info/payment",
+        damageAmount: 135000,
+        damageScenario: "国際電話番号（+44）からのSMSを信じてカード情報を入力し、高額な不正決済の被害に遭った！",
+        explanation: "送信元がイギリスの国際番号「+44」になっており、URLも公式ドメインとは全く異なる「.info」サイトです。"
+      },
+      {
+        id: "q17",
+        channel: "sms",
+        isScam: true,
+        newsCategory: 1,
+        title: "銀行の本人確認書類期限切れ・出金制限詐欺SMS",
+        senderName: "あおぞら銀行",
+        timestamp: "今日 09:02",
+        body: "【あおぞら銀行】口座の本人確認書類の有効期限が切れています。本日中に更新しない場合、出金が制限されます。",
+        displayUrl: "https://aozora-bk-update.com",
+        realUrl: "https://aozora-bk-update.com/auth",
+        damageAmount: 195000,
+        damageScenario: "銀行のログインパスワードとSMS認証コードを盗まれ、ネットバンキングから不正送金された！",
+        explanation: "URLが公式ドメインではない偽サイトです。「本日中に制限」と焦らせる手口に注意しましょう。"
+      },
+
+      // --- 7. 本物（安全）のメール・SMS（7問） ---
+      {
+        id: "q18",
+        channel: "mail",
+        isScam: false,
+        newsCategory: 5,
+        title: "【本物】ヤマモト運輸の正規お届け予定通知（公式.co.jpドメイン）",
+        senderName: "ヤマモト運輸 お届け予定通知",
+        senderAddress: "noreply@yamamoto-unyu.co.jp",
+        subject: "【ヤマモト運輸】お荷物お届け予定のお知らせ（伝票番号：4819-2031-9940）",
+        timestamp: "08:45",
+        body: "いつもヤマモト運輸をご利用いただきありがとうございます。\n明日 14:00〜16:00 の間に、ご注文のお荷物をお届け予定です。\nお受け取り日時の変更をご希望の場合は、ヤマモト運輸の公式アプリ、または公式ホームページのトップ画面から上記の伝票番号を入力してお手続きください。",
+        ctaLabel: "公式ホームページ（お荷物お問い合わせ案内）",
+        realUrl: "https://www.yamamoto-unyu.co.jp/support/",
+        damageAmount: 0,
+        damageScenario: "",
+        explanation: "公式ドメイン「yamamoto-unyu.co.jp」からの送信で、伝票番号の記載や公式アプリからの手続きを案内している安全な通知です。"
+      },
+      {
+        id: "q19",
+        channel: "mail",
+        isScam: false,
+        newsCategory: 5,
+        title: "【本物】ミライ銀行の詐欺注意喚起メール（ログインURL記載なし）",
+        senderName: "ミライ銀行 インフォメーション",
+        senderAddress: "info@miraibank.co.jp",
+        subject: "【注意喚起】当行をかたる不審なメール・SMSにご注意ください",
+        timestamp: "09:00",
+        body: "平素よりミライ銀行をご利用いただきありがとうございます。\n現在、当行を装い偽サイトへ誘導するフィッシング詐欺が多発しております。\n残高照会や各種お手続きの際は、メール内のリンクではなく、普段お使いの「ミライ銀行公式アプリ」または「ご自身で登録したブックマーク」からログインしてください。\n（※セキュリティ保護のため、本メールにはログイン用URLを記載しておりません）",
+        ctaLabel: null,
+        realUrl: null,
+        damageAmount: 0,
+        damageScenario: "",
+        explanation: "公式ドメイン「miraibank.co.jp」からの送信で、ログインURLを載せず「公式アプリやブックマークから確認」と案内する模範的な安全メールです！"
+      },
+      {
+        id: "q20",
+        channel: "mail",
+        isScam: false,
+        newsCategory: 5,
+        title: "【本物】中学校の公式連絡網メール（.ed.jpドメイン）",
+        senderName: "緑ヶ丘中学校 2学年連絡網",
+        senderAddress: "grade2-info@midorigaoka-jhs.ed.jp",
+        subject: "【2学年】明日の体育祭予行練習の持ち物と登校時間について",
+        timestamp: "08:10",
+        body: "保護者の皆様・生徒の皆さんへ\n明日は体育祭の予行練習を実施します。体操服・水筒・タオル・赤白帽子を忘れずに持参し、通常通り8時20分までに登校してください。\n天候判断による変更がある場合は、朝6時30分に学校公式サイトおよび連絡網でお知らせします。",
+        ctaLabel: null,
+        realUrl: null,
+        damageAmount: 0,
+        damageScenario: "",
+        explanation: "日本の教育機関専用の公式ドメイン「.ed.jp」から送られた連絡で、不審なURLや個人情報の入力要求も一切ない安全なメールです。"
+      },
+      {
+        id: "q21",
+        channel: "sms",
+        isScam: false,
+        newsCategory: 5,
+        title: "【本物】自分でログインした際の正規ワンタイム認証コードSMS",
+        senderName: "RakuPay認証",
+        timestamp: "今日 09:39",
+        body: "【RakuPay】認証コードは「739418」です。この番号は他人に教えないでください。有効期限は10分です。（※本メッセージにURLは含まれません）",
+        displayUrl: null,
+        realUrl: null,
+        damageAmount: 0,
+        damageScenario: "",
+        explanation: "自分でログイン操作をした際に届く正規の認証コード通知です。外部サイトへのURLが一切含まれておらず、他言無用を促しています。"
+      },
+      {
+        id: "q22",
+        channel: "sms",
+        isScam: false,
+        newsCategory: 5,
+        title: "【本物】サクラ急便の発送完了通知SMS（公式ドメイン一致）",
+        senderName: "サクラ急便",
+        timestamp: "今日 08:55",
+        body: "【サクラ急便】お荷物（伝票No.7741-8820）の発送を承りました。配送状況は公式サイトまたは公式アプリからご確認いただけます。",
+        displayUrl: "https://www.sakura-kyubin.co.jp/track",
+        realUrl: "https://www.sakura-kyubin.co.jp/track",
+        damageAmount: 0,
+        damageScenario: "",
+        explanation: "伝票番号の記載があり、リンク先URLも公式企業の「sakura-kyubin.co.jp」と完全に一致している安全な通知です。"
+      },
+      {
+        id: "q23",
+        channel: "mail",
+        isScam: false,
+        newsCategory: 5,
+        title: "【本物】RakuPayのパスワード変更完了通知（公式アプリ案内）",
+        senderName: "RakuPay アカウント通知",
+        senderAddress: "no-reply@rakupay.jp",
+        subject: "【RakuPay】パスワード変更完了のお知らせ",
+        timestamp: "09:12",
+        body: "お客様のRakuPayアカウントのパスワードが正常に変更されました。\nご自身で変更された場合は、このメールを破棄していただいて問題ありません。\n万が一お心当たりがない場合は、RakuPay公式アプリの「設定＞セキュリティ」より至急パスワードの再設定を行ってください。",
+        ctaLabel: null,
+        realUrl: null,
+        damageAmount: 0,
+        damageScenario: "",
+        explanation: "公式ドメイン「rakupay.jp」からの送信で、心当たりがない場合もメール内のリンクではなく「公式アプリから設定」と案内しています。"
+      },
+      {
+        id: "q24",
+        channel: "sms",
+        isScam: false,
+        newsCategory: 5,
+        title: "【本物】かかりつけ歯科クリニックの予約リマインダーSMS",
+        senderName: "あおぞら歯科クリニック",
+        timestamp: "今日 09:08",
+        body: "【あおぞら歯科】明日16:30より定期検診のご予約を承っております。日程変更をご希望の場合はお電話（06-6123-XXXX）までご連絡ください。",
+        displayUrl: null,
+        realUrl: null,
+        damageAmount: 0,
+        damageScenario: "",
+        explanation: "怪しいURLへの誘導や個人情報・カード番号の入力要求が一切なく、通常の電話連絡先のみが案内された安全な予約確認です。"
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. 実際にあったニュース事例データ（全5事例）
+     * =========================================================================
+     */
+    const NEWS_CASES = [
+      {
+        id: 1,
+        tabLabel: "事例1：銀行不正送金",
+        title: "ネットバンキングの不正送金被害（過去最悪規模の被害）",
+        body: "実在する銀行をかたる偽メールやSMSから本物そっくりの偽サイトへ誘導され、口座のID・パスワードだけでなく、スマホに届くSMS認証コード（ワンタイムパスワード）まで盗み取られる事件が急増しました。警察庁の公表によると、2024年の1年間だけでも国内で4,300件以上、被害額は約86億8,900万円にのぼる極めて深刻な被害が発生しています。",
+        defense: "🛡️ 対策：銀行のSMSやメールのリンクからは絶対にログインせず、必ず公式アプリや自分で登録したブックマークからアクセスしよう！"
+      },
+      {
+        id: 2,
+        tabLabel: "事例2：宅配便偽SMS",
+        title: "宅配便の偽SMSによるスマホ乗っ取り＆被害拡散",
+        body: "「お荷物が不在のため持ち帰りました」という宅配便を装う偽SMSのURLを開き、画面の指示に従って不正なアプリをインストールしてしまった事例が多発しました。その結果、スマホ決済サービスを勝手に使われただけでなく、自分のスマホがウイルスに乗っ取られ、登録していた友人や見知らぬ番号へ大量の偽SMSを勝手に送信させられ、高額な通信料を請求される被害も起きています。",
+        defense: "🛡️ 対策：SMSのリンクから提供元不明のアプリをインストールしないこと。不在通知は公式サイトや公式アプリで伝票番号を入れて確認しよう！"
+      },
+      {
+        id: 3,
+        tabLabel: "事例3：未納・差押詐欺",
+        title: "国税庁などをかたる「未納・差し押さえ」詐欺",
+        body: "「税金の未納があります」「本日中に財産を差し押さえます」「電気を止めます」といった強い言葉で相手をパニックにさせ、冷静な判断力を奪う手口です。偽の納税サイトでクレジットカード情報やマイナンバー等の個人情報を入力させたり、コンビニで電子マネー（プリペイドカード）を買わせて番号を写真で送らせる被害が全国で多発しました。",
+        defense: "🛡️ 対策：国や自治体、インフラ企業がメールやSMSで「差し押さえ」を予告したり、プリペイドカード払いを求めることは100%ありません！"
+      },
+      {
+        id: 4,
+        tabLabel: "事例4：生成AIの悪用",
+        title: "生成AIで巧妙化する「自然な日本語」の偽メール",
+        body: "フィッシング対策協議会への報告件数は毎月10万件を超える水準で推移しています。以前は「不自然な日本語や漢字の間違いがあるから偽物」と見抜くことができましたが、近年は犯行グループが生成AIを悪用しているため、敬語も文章構成も完璧な偽メールが大量に作られています。文章の自然さだけでは本物か偽物か見分けられなくなっています。",
+        defense: "🛡️ 対策：文章が丁寧でも信用せず、「差出人のメールアドレス（@より後ろ）」と「リンク先のドメイン」を必ず確認する習慣をつけよう！"
+      },
+      {
+        id: 5,
+        tabLabel: "事例5：最強の防御策",
+        title: "最強の防御策「メールのリンクは開かない」",
+        body: "最新のフィッシングサイトは、ロゴやデザイン、動きまで本物の公式サイトを丸ごとコピーして作られており、画面を見ただけでは専門家でも見抜けないことがあります。だからこそ、どれほど本物そっくりのメールやSMSが届いても、「メッセージ内のURLからはログインしない」ことが最も確実で強力な防御策になります。",
+        defense: "🛡️ 鉄則：大切なお知らせが届いたら、メール内のリンクは押さずに閉じ、「普段使っている公式アプリ」や「自分で登録したブックマーク」から確認しよう！"
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. 効果音エンジン（Web Audio APIによる完全内蔵シンセ音・外部ファイル不要）
+     * =========================================================================
+     */
+    const SoundFX = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function getContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, type, duration, delay = 0, gainVal = 0.14) {
+        if (!enabled) return;
+        const audio = getContext();
+        if (!audio) return;
+        try {
+          const now = audio.currentTime + delay;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // 音声再生制限時は無音で継続
+        }
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          return enabled;
+        },
+        tap: () => playTone(680, "sine", 0.06, 0, 0.08),
+        inspect: () => {
+          playTone(520, "triangle", 0.08, 0, 0.1);
+          playTone(780, "triangle", 0.1, 0.06, 0.1);
+        },
+        correct: () => {
+          playTone(587.33, "sine", 0.12, 0, 0.14);
+          playTone(880, "sine", 0.22, 0.09, 0.16);
+        },
+        phished: () => {
+          playTone(180, "sawtooth", 0.22, 0, 0.18);
+          playTone(130, "sawtooth", 0.35, 0.16, 0.2);
+        },
+        falsePositive: () => {
+          playTone(330, "triangle", 0.16, 0, 0.14);
+          playTone(260, "triangle", 0.22, 0.14, 0.14);
+        },
+        fanfare: () => {
+          playTone(523.25, "triangle", 0.14, 0, 0.14);
+          playTone(659.25, "triangle", 0.14, 0.11, 0.14);
+          playTone(783.99, "triangle", 0.14, 0.22, 0.14);
+          playTone(1046.5, "triangle", 0.32, 0.33, 0.16);
+        }
+      };
+    })();
+
+    /**
+     * =========================================================================
+     * 4. localStorage 管理（自己ベスト＆挑戦履歴）
+     * =========================================================================
+     */
+    const StorageManager = (() => {
+      const KEY_BEST = "phishing_game_best_v1";
+      const KEY_HISTORY = "phishing_game_history_v1";
+      const KEY_HIDE_TUTORIAL = "phishing_game_hide_tutorial_v1";
+      const RANK_ORDER = { S: 6, A: 5, B: 4, C: 3, D: 2, E: 1 };
+
+      // iframe環境等でlocalStorageがブロックされた場合のメモリフォールバック
+      let memBest = null;
+      let memHistory = [];
+      let memHideTutorial = false;
+
+      function getBest() {
+        try {
+          const raw = localStorage.getItem(KEY_BEST);
+          return raw ? JSON.parse(raw) : memBest;
+        } catch (e) {
+          return memBest;
+        }
+      }
+
+      function getHistory() {
+        try {
+          const raw = localStorage.getItem(KEY_HISTORY);
+          return raw ? JSON.parse(raw) : memHistory;
+        } catch (e) {
+          return memHistory;
+        }
+      }
+
+      function saveResult(record) {
+        const prevBest = getBest();
+        let isNewRecord = false;
+
+        const nextBest = prevBest ? { ...prevBest } : {
+          rank: record.rank,
+          score: record.score,
+          minDamage: record.damage,
+          fastestTime: record.totalSeconds
+        };
+
+        if (!prevBest) {
+          isNewRecord = true;
+        } else {
+          if (RANK_ORDER[record.rank] > RANK_ORDER[prevBest.rank]) {
+            nextBest.rank = record.rank;
+            isNewRecord = true;
+          }
+          if (record.score > prevBest.score) {
+            nextBest.score = record.score;
+            isNewRecord = true;
+          }
+          if (record.damage < prevBest.minDamage) {
+            nextBest.minDamage = record.damage;
+            isNewRecord = true;
+          }
+          if (record.totalSeconds < prevBest.fastestTime) {
+            nextBest.fastestTime = record.totalSeconds;
+            isNewRecord = true;
+          }
+        }
+
+        const history = getHistory();
+        history.unshift(record);
+        if (history.length > 15) history.length = 15;
+
+        memBest = nextBest;
+        memHistory = history;
+
+        try {
+          localStorage.setItem(KEY_BEST, JSON.stringify(nextBest));
+          localStorage.setItem(KEY_HISTORY, JSON.stringify(history));
+        } catch (e) {
+          // ストレージ制限時もメモリ保持で動作継続
+        }
+
+        return { isNewRecord, best: nextBest };
+      }
+
+      function resetAll() {
+        memBest = null;
+        memHistory = [];
+        memHideTutorial = false;
+        try {
+          localStorage.removeItem(KEY_BEST);
+          localStorage.removeItem(KEY_HISTORY);
+          localStorage.removeItem(KEY_HIDE_TUTORIAL);
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function getHideTutorial() {
+        try {
+          const val = localStorage.getItem(KEY_HIDE_TUTORIAL);
+          return val !== null ? val === "1" : memHideTutorial;
+        } catch (e) {
+          return memHideTutorial;
+        }
+      }
+
+      function setHideTutorial(hide) {
+        memHideTutorial = Boolean(hide);
+        try {
+          if (hide) {
+            localStorage.setItem(KEY_HIDE_TUTORIAL, "1");
+          } else {
+            localStorage.removeItem(KEY_HIDE_TUTORIAL);
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      return { getBest, getHistory, saveResult, resetAll, getHideTutorial, setHideTutorial };
+    })();
+
+    /**
+     * =========================================================================
+     * 5. ゲーム進行エンジン
+     * =========================================================================
+     */
+    const GameEngine = (() => {
+      const TOTAL_QUESTIONS = 8;
+      let previousSetSignature = "";
+
+      // 現在のプレイ状態
+      let state = {
+        questions: [],
+        currentIndex: 0,
+        elapsedMs: 0,
+        questionStartMs: 0,
+        timerInterval: null,
+        isTimerPaused: false,
+        totalDamage: 0,
+        score: 0,
+        senderExpanded: false,
+        urlInspected: false,
+        results: [], // 各問の解答ログ
+        matchedNewsCategories: new Set(),
+        activeNewsTab: 1
+      };
+
+      // DOM参照キャッシュ
+      const el = {
+        screenStart: document.getElementById("screen-start"),
+        screenPlay: document.getElementById("screen-play"),
+        screenResult: document.getElementById("screen-result"),
+        hudProgress: document.getElementById("hud-progress"),
+        hudTimer: document.getElementById("hud-timer"),
+        hudDamage: document.getElementById("hud-damage"),
+        iosNavBack: document.getElementById("ios-nav-back"),
+        iosNavTitle: document.getElementById("ios-nav-title"),
+        iosNavBadge: document.getElementById("ios-nav-badge"),
+        msgContainer: document.getElementById("ios-message-container"),
+        urlSheetBackdrop: document.getElementById("url-sheet-backdrop"),
+        urlPreviewContent: document.getElementById("url-preview-content"),
+        feedbackOverlay: document.getElementById("feedback-overlay"),
+        fbIcon: document.getElementById("fb-icon"),
+        fbTitle: document.getElementById("fb-title"),
+        fbDamageBox: document.getElementById("fb-damage-box"),
+        fbDamageText: document.getElementById("fb-damage-text"),
+        fbDamageAmount: document.getElementById("fb-damage-amount"),
+        fbPointBox: document.getElementById("fb-point-box"),
+        btnNextQuestion: document.getElementById("btn-next-question")
+      };
+
+      // 配列シャッフル（Fisher-Yates）
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // 毎回「詐欺5〜6問＋本物2〜3問」のバランスで8問をランダム抽出
+      function pickBalancedQuestions() {
+        const scams = QUESTION_BANK.filter(q => q.isScam);
+        const safes = QUESTION_BANK.filter(q => !q.isScam);
+
+        let selected = [];
+        let signature = "";
+
+        // 前回と完全に同じ構成にならないよう最大5回試行
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const scamCount = Math.random() < 0.6 ? 6 : 5;
+          const safeCount = TOTAL_QUESTIONS - scamCount;
+
+          const pickedScams = shuffle(scams).slice(0, scamCount);
+          const pickedSafes = shuffle(safes).slice(0, safeCount);
+          selected = shuffle([...pickedScams, ...pickedSafes]);
+          signature = selected.map(q => q.id).sort().join(",");
+          if (signature !== previousSetSignature) break;
+        }
+
+        previousSetSignature = signature;
+        return selected;
+      }
+
+      // タイマー制御（多重起動防止）
+      function stopTimer() {
+        if (state.timerInterval !== null) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        let lastTick = performance.now();
+        state.timerInterval = setInterval(() => {
+          const now = performance.now();
+          if (!state.isTimerPaused) {
+            state.elapsedMs += (now - lastTick);
+            updateTimerDisplay();
+          }
+          lastTick = now;
+        }, 100);
+      }
+
+      function formatTime(ms) {
+        const totalSec = ms / 1000;
+        const mins = Math.floor(totalSec / 60);
+        const secs = (totalSec % 60).toFixed(1).padStart(4, "0");
+        return `${String(mins).padStart(2, "0")}:${secs}`;
+      }
+
+      function updateTimerDisplay() {
+        el.hudTimer.textContent = formatTime(state.elapsedMs);
+      }
+
+      function updateDamageDisplay() {
+        el.hudDamage.textContent = `被害額：${state.totalDamage.toLocaleString()}円`;
+        if (state.totalDamage > 0) {
+          el.hudDamage.classList.add("has-damage");
+        } else {
+          el.hudDamage.classList.remove("has-damage");
+        }
+      }
+
+      // 画面切り替え
+      function showScreen(name) {
+        el.screenStart.classList.add("hidden");
+        el.screenPlay.classList.add("hidden");
+        el.screenResult.classList.add("hidden");
+        if (name === "start") el.screenStart.classList.remove("hidden");
+        if (name === "play") el.screenPlay.classList.remove("hidden");
+        if (name === "result") el.screenResult.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // ゲーム開始
+      function startGame() {
+        SoundFX.tap();
+        stopTimer();
+
+        state = {
+          questions: pickBalancedQuestions(),
+          currentIndex: 0,
+          elapsedMs: 0,
+          questionStartMs: 0,
+          timerInterval: null,
+          isTimerPaused: false,
+          totalDamage: 0,
+          score: 0,
+          senderExpanded: false,
+          urlInspected: false,
+          results: [],
+          matchedNewsCategories: new Set(),
+          activeNewsTab: 1
+        };
+
+        updateTimerDisplay();
+        updateDamageDisplay();
+        showScreen("play");
+        renderCurrentQuestion();
+        startTimer();
+      }
+
+      // 現在の問題を描画
+      function renderCurrentQuestion() {
+        const q = state.questions[state.currentIndex];
+        state.senderExpanded = false;
+        state.urlInspected = false;
+        state.isTimerPaused = false;
+        state.questionStartMs = state.elapsedMs;
+
+        el.feedbackOverlay.classList.add("hidden");
+        el.urlSheetBackdrop.classList.add("hidden");
+        el.hudProgress.textContent = `第 ${state.currentIndex + 1} / ${TOTAL_QUESTIONS} 問`;
+        el.msgContainer.scrollTop = 0;
+
+        if (q.channel === "mail") {
+          el.iosNavBack.textContent = "‹ 受信";
+          el.iosNavTitle.textContent = "メール";
+          el.iosNavBadge.textContent = "Mail";
+          renderMailView(q);
+        } else {
+          el.iosNavBack.textContent = "‹ メッセージ";
+          el.iosNavTitle.textContent = "SMS / メッセージ";
+          el.iosNavBadge.textContent = "SMS";
+          renderSmsView(q);
+        }
+      }
+
+      // メールアプリ風UI描画
+      function renderMailView(q) {
+        const initial = q.senderName.charAt(0);
+        const ctaHtml = q.ctaLabel ? `
+          <div class="mail-action-card">
+            <div class="fake-cta-btn">${escapeHtml(q.ctaLabel)}</div>
+            ${q.realUrl ? `
+              <button type="button" class="url-inspect-btn" id="btn-inspect-url">
+                <span>🔍 リンク先URLを確認</span>
+              </button>
+            ` : ""}
+          </div>
+        ` : "";
+
+        el.msgContainer.innerHTML = `
+          <div class="mail-view">
+            <div class="mail-subject">${escapeHtml(q.subject)}</div>
+
+            <div class="mail-sender-box" id="mail-sender-toggle" role="button" tabindex="0" aria-expanded="false">
+              <div class="mail-sender-top">
+                <div class="mail-avatar">${escapeHtml(initial)}</div>
+                <div class="mail-sender-meta">
+                  <div class="mail-sender-name-row">
+                    <span class="mail-sender-name">${escapeHtml(q.senderName)}</span>
+                    <span class="mail-time">${escapeHtml(q.timestamp)}</span>
+                  </div>
+                  <span class="sender-tap-hint" id="sender-hint-badge">👆 タップしてアドレス確認 ⌄</span>
+                </div>
+              </div>
+              <div class="mail-real-address hidden" id="mail-real-address-box">
+                <span>差出人メールアドレス：</span>
+                <code>${escapeHtml(q.senderAddress)}</code>
+              </div>
+            </div>
+
+            <div class="mail-body">${escapeHtml(q.body)}</div>
+            ${ctaHtml}
+          </div>
+        `;
+
+        // 差出人展開ギミックのイベント登録
+        const senderBox = document.getElementById("mail-sender-toggle");
+        const addrBox = document.getElementById("mail-real-address-box");
+        const hintBadge = document.getElementById("sender-hint-badge");
+
+        const toggleSender = () => {
+          SoundFX.inspect();
+          state.senderExpanded = true;
+          const isHidden = addrBox.classList.contains("hidden");
+          if (isHidden) {
+            addrBox.classList.remove("hidden");
+            senderBox.setAttribute("aria-expanded", "true");
+            hintBadge.textContent = "✅ アドレス表示中（確認済み）";
+          } else {
+            addrBox.classList.add("hidden");
+            senderBox.setAttribute("aria-expanded", "false");
+            hintBadge.textContent = "👆 タップしてアドレス確認 ⌄";
+          }
+        };
+
+        senderBox.addEventListener("click", toggleSender);
+        senderBox.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleSender();
+          }
+        });
+
+        // URL確認ボタンのイベント登録
+        const inspectBtn = document.getElementById("btn-inspect-url");
+        if (inspectBtn && q.realUrl) {
+          inspectBtn.addEventListener("click", () => openUrlPreview(q.realUrl, inspectBtn));
+        }
+      }
+
+      // SMSアプリ風UI描画
+      function renderSmsView(q) {
+        const initial = q.senderName.replace(/[^A-Za-z0-9ぁ-んァ-ヶ一-龠]/g, "").charAt(0) || "S";
+        const urlHtml = q.displayUrl ? `
+          <span class="sms-display-url">${escapeHtml(q.displayUrl)}</span>
+          ${q.realUrl ? `
+            <button type="button" class="url-inspect-btn" id="btn-inspect-url">
+              <span>🔍 遷移先URLを確認</span>
+            </button>
+          ` : ""}
+        ` : "";
+
+        el.msgContainer.innerHTML = `
+          <div class="sms-view">
+            <div class="sms-contact-header">
+              <div class="sms-avatar">${escapeHtml(initial)}</div>
+              <div class="sms-sender-id">${escapeHtml(q.senderName)}</div>
+              <div class="sms-sub-label">テキストメッセージ・SMS</div>
+            </div>
+            <div class="sms-timestamp">${escapeHtml(q.timestamp)}</div>
+            <div class="sms-bubble">
+              <div>${escapeHtml(q.body)}</div>
+              ${urlHtml}
+            </div>
+          </div>
+        `;
+
+        const inspectBtn = document.getElementById("btn-inspect-url");
+        if (inspectBtn && q.realUrl) {
+          inspectBtn.addEventListener("click", () => openUrlPreview(q.realUrl, inspectBtn));
+        }
+      }
+
+      // URLプレビューシート表示（ドメイン部分をハイライト）
+      function openUrlPreview(url, btnEl) {
+        SoundFX.inspect();
+        state.urlInspected = true;
+        if (btnEl) {
+          btnEl.classList.add("inspected");
+          btnEl.innerHTML = "<span>✅ URL確認済み（再表示）</span>";
+        }
+
+        // プロトコル + ドメイン + パスを分解してドメインを強調
+        const match = url.match(/^(https?:\/\/)([^\/]+)(.*)$/i);
+        if (match) {
+          el.urlPreviewContent.innerHTML =
+            `${escapeHtml(match[1])}<span class="url-domain-highlight">${escapeHtml(match[2])}</span>${escapeHtml(match[3])}`;
+        } else {
+          el.urlPreviewContent.textContent = url;
+        }
+
+        el.urlSheetBackdrop.classList.remove("hidden");
+      }
+
+      function closeUrlPreview() {
+        SoundFX.tap();
+        el.urlSheetBackdrop.classList.add("hidden");
+      }
+
+      // ユーザーの判定処理（「安全」or「詐欺」）
+      function submitAnswer(userChoseScam) {
+        // すでにフィードバック表示中なら二重反応を防止
+        if (!el.feedbackOverlay.classList.contains("hidden")) return;
+
+        state.isTimerPaused = true;
+        el.urlSheetBackdrop.classList.add("hidden");
+
+        const q = state.questions[state.currentIndex];
+        const questionTimeSec = Math.max(0.2, (state.elapsedMs - state.questionStartMs) / 1000);
+        const isCorrect = (userChoseScam === q.isScam);
+        const didInspect = state.senderExpanded || state.urlInspected;
+
+        let earnedPts = 0;
+        let damageAdded = 0;
+
+        if (isCorrect) {
+          // 正解：基本90点 + 確認アクションボーナス20点 + スピードボーナス最大15点
+          const inspectBonus = didInspect ? 20 : 0;
+          const speedBonus = Math.max(0, Math.round(15 * (1 - Math.min(questionTimeSec, 20) / 20)));
+          earnedPts = 90 + inspectBonus + speedBonus;
+          state.score += earnedPts;
+        } else if (q.isScam && !userChoseScam) {
+          // 詐欺に引っかかった（詐欺を「安全」と誤答）
+          damageAdded = q.damageAmount;
+          state.totalDamage += damageAdded;
+          state.matchedNewsCategories.add(q.newsCategory);
+          updateDamageDisplay();
+        } else {
+          // 本物を誤って「詐欺」と削除した（ペナルティ -50点）
+          earnedPts = -50;
+          state.score = Math.max(0, state.score + earnedPts);
+        }
+
+        state.results.push({
+          question: q,
+          userChoseScam,
+          isCorrect,
+          didInspect,
+          questionTimeSec,
+          earnedPts,
+          damageAdded
+        });
+
+        showFeedbackOverlay(q, isCorrect, earnedPts, damageAdded, didInspect);
+      }
+
+      // 解答直後フィードバック表示
+      function showFeedbackOverlay(q, isCorrect, earnedPts, damageAdded, didInspect) {
+        el.feedbackOverlay.className = "feedback-overlay";
+        el.fbDamageBox.classList.add("hidden");
+
+        if (isCorrect) {
+          SoundFX.correct();
+          el.feedbackOverlay.classList.add("type-correct");
+          el.fbIcon.textContent = "✅";
+          el.fbTitle.textContent = `正解！（+${earnedPts}点${didInspect ? "・確認ボーナス付" : ""}）`;
+          el.fbPointBox.innerHTML = `<strong>💡 ポイント：</strong>${escapeHtml(q.explanation)}`;
+        } else if (q.isScam) {
+          SoundFX.phished();
+          el.feedbackOverlay.classList.add("type-phished");
+          el.fbIcon.textContent = "🚨";
+          el.fbTitle.textContent = "警告：フィッシング詐欺被害！";
+          el.fbDamageBox.classList.remove("hidden");
+          el.fbDamageText.textContent = `⚠️ ${q.damageScenario}`;
+          el.fbDamageAmount.textContent = `被害発生：+${damageAdded.toLocaleString()}円`;
+          el.fbPointBox.innerHTML = `<strong>🔍 見抜き方：</strong>${escapeHtml(q.explanation)}`;
+        } else {
+          SoundFX.falsePositive();
+          el.feedbackOverlay.classList.add("type-false-positive");
+          el.fbIcon.textContent = "💦";
+          el.fbTitle.textContent = "正規の連絡を削除してしまった！";
+          el.fbPointBox.innerHTML = `<strong>⚠️ 手続き遅延ペナルティ（-50点）</strong><br />${escapeHtml(q.explanation)}`;
+        }
+
+        el.btnNextQuestion.textContent =
+          state.currentIndex + 1 < TOTAL_QUESTIONS ? "次の問題へ ➔" : "結果＆振り返りを見る ➔";
+        el.feedbackOverlay.classList.remove("hidden");
+      }
+
+      // 次の問題または結果画面へ
+      function nextQuestion() {
+        SoundFX.tap();
+        if (state.currentIndex + 1 < TOTAL_QUESTIONS) {
+          state.currentIndex += 1;
+          renderCurrentQuestion();
+        } else {
+          finishGame();
+        }
+      }
+
+      // ランク判定ロジック
+      function evaluateRank(correctCount, score, damage) {
+        if (correctCount === 8 && damage === 0 && score >= 880) {
+          return { rank: "S", title: "伝説のサイバー防衛官" };
+        }
+        if (correctCount >= 7 && damage === 0 && score >= 750) {
+          return { rank: "A", title: "優秀なセキュリティ見抜き師" };
+        }
+        if (correctCount >= 6 && damage <= 150000 && score >= 580) {
+          return { rank: "B", title: "堅実なデジタル市民" };
+        }
+        if (correctCount >= 5 && score >= 400) {
+          return { rank: "C", title: "見習いネットパトロール" };
+        }
+        if (correctCount >= 3 && score >= 200) {
+          return { rank: "D", title: "油断大敵ルーキー" };
+        }
+        return { rank: "E", title: "詐欺師の絶好のターゲット…" };
+      }
+
+      // ゲーム終了＆結果画面生成
+      function finishGame() {
+        stopTimer();
+        SoundFX.fanfare();
+
+        const correctCount = state.results.filter(r => r.isCorrect).length;
+        const inspectedCount = state.results.filter(r => r.didInspect).length;
+        const totalSeconds = Number((state.elapsedMs / 1000).toFixed(1));
+        const avgSeconds = Number((totalSeconds / TOTAL_QUESTIONS).toFixed(1));
+        const inspectRate = Math.round((inspectedCount / TOTAL_QUESTIONS) * 100);
+        const accuracyRate = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+        const rankInfo = evaluateRank(correctCount, state.score, state.totalDamage);
+
+        // 履歴保存
+        const nowStr = new Date().toLocaleString("ja-JP", {
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+        const { isNewRecord } = StorageManager.saveResult({
+          date: nowStr,
+          rank: rankInfo.rank,
+          score: state.score,
+          correctCount,
+          totalSeconds,
+          damage: state.totalDamage,
+          inspectRate
+        });
+
+        // スタート画面の自己ベスト表示も最新化
+        refreshBestDisplays();
+
+        // 結果UI反映
+        const newRecEl = document.getElementById("res-new-record");
+        if (isNewRecord) {
+          newRecEl.classList.remove("hidden");
+        } else {
+          newRecEl.classList.add("hidden");
+        }
+
+        const rankCircle = document.getElementById("res-rank-circle");
+        rankCircle.className = `rank-badge-circle rank-${rankInfo.rank}`;
+        document.getElementById("res-rank-letter").textContent = rankInfo.rank;
+        document.getElementById("res-rank-title").textContent = rankInfo.title;
+        document.getElementById("res-score-line").textContent = `総合スコア：${state.score.toLocaleString()} / 1,000 点`;
+
+        document.getElementById("res-correct-count").textContent = `${correctCount} / ${TOTAL_QUESTIONS} 問`;
+        document.getElementById("res-accuracy-rate").textContent = `正答率 ${accuracyRate}%`;
+        document.getElementById("res-total-time").textContent = `${totalSeconds.toFixed(1)} 秒`;
+        document.getElementById("res-avg-time").textContent = `平均 ${avgSeconds.toFixed(1)} 秒/問`;
+
+        const damageEl = document.getElementById("res-total-damage");
+        damageEl.textContent = `${state.totalDamage.toLocaleString()} 円`;
+        damageEl.className = state.totalDamage > 0 ? "stat-value danger" : "stat-value safe";
+        document.getElementById("res-damage-note").textContent =
+          state.totalDamage === 0 ? "被害ゼロ達成！" : "詐欺リンクに注意！";
+
+        document.getElementById("res-inspect-rate").textContent = `${inspectRate}%`;
+        document.getElementById("res-inspect-count").textContent = `${inspectedCount} / ${TOTAL_QUESTIONS} 問で確認`;
+
+        renderReviewList();
+
+        // 引っかかった手口に関連するニュース事例があれば優先選択
+        if (state.matchedNewsCategories.size > 0) {
+          state.activeNewsTab = Array.from(state.matchedNewsCategories)[0];
+        } else {
+          state.activeNewsTab = 1;
+        }
+        renderNewsSection();
+
+        showScreen("result");
+      }
+
+      // 8問振り返りリストの描画
+      function renderReviewList() {
+        const listEl = document.getElementById("res-review-list");
+        listEl.innerHTML = state.results.map((r, idx) => {
+          const q = r.question;
+          const statusClass = r.isCorrect ? "correct" : "wrong";
+          const resultBadge = r.isCorrect
+            ? `<span class="badge badge-ok">⭕ 正解</span>`
+            : `<span class="badge badge-ng">❌ 不正解（${q.isScam ? "詐欺に引っかかった" : "本物を誤削除"}）</span>`;
+          const truthBadge = q.isScam
+            ? `<span class="badge badge-scam">正解：🚨 詐欺</span>`
+            : `<span class="badge badge-safe">正解：✅ 本物（安全）</span>`;
+          const inspectBadge = r.didInspect
+            ? `<span class="badge badge-inspected">🔍 確認実施</span>`
+            : "";
+
+          const addressOrUrl = q.channel === "mail"
+            ? `差出人: ${q.senderAddress}${q.realUrl ? ` ／ URL: ${q.realUrl}` : ""}`
+            : `送信元: ${q.senderName}${q.realUrl ? ` ／ URL: ${q.realUrl}` : ""}`;
+
+          return `
+            <div class="review-item ${statusClass}">
+              <div class="review-top">
+                <div class="review-badges">
+                  <span class="badge badge-qnum">第${idx + 1}問（${q.channel === "mail" ? "メール" : "SMS"}）</span>
+                  ${resultBadge}
+                  ${truthBadge}
+                  ${inspectBadge}
+                </div>
+                <span style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">
+                  判断時間: ${r.questionTimeSec.toFixed(1)}秒
+                </span>
+              </div>
+              <div class="review-title">${escapeHtml(q.title)}</div>
+              <div class="review-meta">${escapeHtml(addressOrUrl)}</div>
+              <div class="review-highlight">
+                ${q.isScam ? "🚨 見抜くポイント：" : "✅ 安全の根拠："}${escapeHtml(q.explanation)}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 実在ニュース事例セクション描画
+      function renderNewsSection() {
+        const tabsBar = document.getElementById("news-tabs-bar");
+        const cardContainer = document.getElementById("news-card-container");
+
+        tabsBar.innerHTML = NEWS_CASES.map(nc => {
+          const isActive = nc.id === state.activeNewsTab;
+          const isMatched = state.matchedNewsCategories.has(nc.id);
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isActive}"
+              class="news-tab-btn ${isActive ? "active" : ""} ${isMatched ? "matched" : ""}"
+              data-news-id="${nc.id}"
+            >
+              <span>${escapeHtml(nc.tabLabel)}</span>
+              ${isMatched ? `<span style="color:#dc2626;">⚠️</span>` : ""}
+            </button>
+          `;
+        }).join("");
+
+        tabsBar.querySelectorAll(".news-tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            SoundFX.tap();
+            state.activeNewsTab = Number(btn.dataset.newsId);
+            renderNewsSection();
+          });
+        });
+
+        const currentCase = NEWS_CASES.find(nc => nc.id === state.activeNewsTab) || NEWS_CASES[0];
+        const isMatched = state.matchedNewsCategories.has(currentCase.id);
+
+        cardContainer.innerHTML = `
+          <div class="news-card ${isMatched ? "matched-card" : ""}">
+            ${isMatched ? `<div class="news-matched-ribbon">⚠️ あなたが引っかかった手口に関連！</div>` : ""}
+            <h4 class="news-card-title">${escapeHtml(currentCase.title)}</h4>
+            <p class="news-card-body">${escapeHtml(currentCase.body)}</p>
+            <div class="news-defense-box">${escapeHtml(currentCase.defense)}</div>
+          </div>
+        `;
+      }
+
+      // 自己ベスト・履歴の画面反映
+      function refreshBestDisplays() {
+        const best = StorageManager.getBest();
+        const history = StorageManager.getHistory();
+
+        document.getElementById("start-play-count").textContent = `挑戦回数：${history.length}回`;
+
+        const rankTxt = best ? `${best.rank} ランク` : "--";
+        const scoreTxt = best ? `${best.score.toLocaleString()} 点` : "-- 点";
+        const damageTxt = best ? `${best.minDamage.toLocaleString()} 円` : "-- 円";
+        const timeTxt = best ? `${best.fastestTime.toFixed(1)} 秒` : "-- 秒";
+
+        document.getElementById("best-rank-disp").textContent = rankTxt;
+        document.getElementById("best-score-disp").textContent = scoreTxt;
+        document.getElementById("best-damage-disp").textContent = damageTxt;
+        document.getElementById("best-time-disp").textContent = timeTxt;
+
+        document.getElementById("modal-best-rank").textContent = rankTxt;
+        document.getElementById("modal-best-score").textContent = scoreTxt;
+        document.getElementById("modal-best-damage").textContent = damageTxt;
+        document.getElementById("modal-best-time").textContent = timeTxt;
+
+        const histEl = document.getElementById("modal-history-list");
+        if (history.length === 0) {
+          histEl.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); text-align:center; padding:16px 0;">まだ挑戦履歴がありません。タイムアタックに挑戦しよう！</p>`;
+        } else {
+          histEl.innerHTML = history.map(h => `
+            <div class="history-row">
+              <div>
+                <strong>[${h.rank}ランク] ${h.score}点</strong>
+                <span style="color:var(--text-muted); margin-left:6px;">(${h.correctCount}/8問・${h.totalSeconds.toFixed(1)}秒)</span>
+              </div>
+              <div style="text-align:right;">
+                <span style="font-weight:700; color:${h.damage > 0 ? "#dc2626" : "#059669"};">
+                  被害 ${h.damage.toLocaleString()}円
+                </span>
+                <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(h.date)}</div>
+              </div>
+            </div>
+          `).join("");
+        }
+      }
+
+      // HTMLエスケープ処理
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      // 初期イベントバインド
+      function init() {
+        refreshBestDisplays();
+
+        // 効果音トグル
+        document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+          const on = SoundFX.toggle();
+          document.getElementById("sound-icon").textContent = on ? "🔊" : "🔇";
+          document.getElementById("sound-label").textContent = on ? "効果音 ON" : "ミュート";
+          if (on) SoundFX.tap();
+        });
+
+        // スタート・リトライ・タイトル戻り
+        document.getElementById("btn-start-game").addEventListener("click", startGame);
+        document.getElementById("btn-retry-game").addEventListener("click", startGame);
+        document.getElementById("btn-back-title").addEventListener("click", () => {
+          SoundFX.tap();
+          stopTimer();
+          showScreen("start");
+        });
+
+        // 仕分けアクションボタン
+        document.getElementById("btn-judge-safe").addEventListener("click", () => submitAnswer(false));
+        document.getElementById("btn-judge-scam").addEventListener("click", () => submitAnswer(true));
+        el.btnNextQuestion.addEventListener("click", nextQuestion);
+
+        // URLシート閉じる
+        document.getElementById("btn-close-url-sheet").addEventListener("click", closeUrlPreview);
+        el.urlSheetBackdrop.addEventListener("click", (e) => {
+          if (e.target === el.urlSheetBackdrop) closeUrlPreview();
+        });
+
+        // 履歴モーダル開閉
+        const modalRecords = document.getElementById("modal-records");
+        const openRecords = () => {
+          SoundFX.tap();
+          refreshBestDisplays();
+          modalRecords.classList.remove("hidden");
+        };
+        const closeRecords = () => {
+          SoundFX.tap();
+          modalRecords.classList.add("hidden");
+        };
+        document.getElementById("btn-open-records-start").addEventListener("click", openRecords);
+        document.getElementById("btn-open-records-result").addEventListener("click", openRecords);
+        document.getElementById("btn-close-records").addEventListener("click", closeRecords);
+        document.getElementById("btn-close-records-bottom").addEventListener("click", closeRecords);
+
+        // リセット確認モーダル
+        const modalConfirm = document.getElementById("modal-confirm-reset");
+        document.getElementById("btn-ask-reset").addEventListener("click", () => {
+          SoundFX.tap();
+          modalConfirm.classList.remove("hidden");
+        });
+        document.getElementById("btn-cancel-reset").addEventListener("click", () => {
+          SoundFX.tap();
+          modalConfirm.classList.add("hidden");
+        });
+        document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+          SoundFX.tap();
+          StorageManager.resetAll();
+          refreshBestDisplays();
+          document.getElementById("chk-dont-show-tutorial").checked = false;
+          modalConfirm.classList.add("hidden");
+        });
+
+        // 導入・ヘルプモーダル開閉＆「次回表示しない」設定保存
+        const modalTutorial = document.getElementById("modal-tutorial");
+        const chkDontShow = document.getElementById("chk-dont-show-tutorial");
+
+        const openTutorial = (playSound = true) => {
+          if (playSound) SoundFX.tap();
+          chkDontShow.checked = StorageManager.getHideTutorial();
+          modalTutorial.classList.remove("hidden");
+        };
+
+        const closeTutorial = () => {
+          SoundFX.tap();
+          StorageManager.setHideTutorial(chkDontShow.checked);
+          modalTutorial.classList.add("hidden");
+        };
+
+        document.getElementById("btn-open-help").addEventListener("click", () => openTutorial(true));
+        document.getElementById("btn-close-tutorial").addEventListener("click", closeTutorial);
+        document.getElementById("btn-close-tutorial-bottom").addEventListener("click", closeTutorial);
+        modalTutorial.addEventListener("click", (e) => {
+          if (e.target === modalTutorial) closeTutorial();
+        });
+
+        // 初回起動時に「次回表示しない」が未設定であれば自動的に説明ポップアップを表示
+        if (!StorageManager.getHideTutorial()) {
+          openTutorial(false);
+        }
+
+        // キーボード操作サポート（PC授業用）
+        document.addEventListener("keydown", (e) => {
+          if (el.screenPlay.classList.contains("hidden")) return;
+          if (!el.urlSheetBackdrop.classList.contains("hidden")) {
+            if (e.key === "Escape" || e.key === "Enter") closeUrlPreview();
+            return;
+          }
+          if (!el.feedbackOverlay.classList.contains("hidden")) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              nextQuestion();
+            }
+            return;
+          }
+          if (e.key === "1" || e.key === "ArrowLeft") submitAnswer(false);
+          if (e.key === "2" || e.key === "ArrowRight") submitAnswer(true);
+        });
+      }
+
+      return { init };
+    })();
+
+    window.addEventListener("DOMContentLoaded", () => {
+      GameEngine.init();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,4733 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>デジタル製図ラボ（応用A）｜正投影図・等角図 作図＆スピード検定</title>
+  <style>
+    /* ==========================================================================
+       1. CSS変数・テーマ定義（自動 / ライト / ダーク）
+       ========================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-sub: #f8fafc;
+      --bg-header: #1e293b;
+      --text-header: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --border-strong: #94a3b8;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --primary-text: #1e40af;
+
+      --accent: #0d9488;
+      --accent-soft: #ccfbf1;
+      --accent-text: #115e59;
+
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+
+      /* 方眼紙Canvas専用カラー（ライト） */
+      --grid-bg: #ffffff;
+      --grid-minor: #e2e8f0;
+      --grid-major: #94a3b8;
+      --grid-axis: #cbd5e1;
+      --grid-label: #334155;
+      --grid-dot: #94a3b8;
+      --grid-snap: #2563eb;
+      --line-solid: #0f172a;
+      --line-hidden: #334155;
+      --line-guide: rgba(37, 99, 235, 0.35);
+
+      /* 採点ハイライトカラー（ライト） */
+      --grade-ok: #16a34a;
+      --grade-missing: #2563eb;
+      --grade-error: #dc2626;
+
+      /* 3Dビューアカラー（ライト） */
+      --viewer-bg: #e2e8f0;
+      --viewer-floor: #cbd5e1;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    html.dark {
+      --bg-app: #0b1120;
+      --bg-surface: #1e293b;
+      --bg-surface-sub: #151e2e;
+      --bg-header: #0f172a;
+      --text-header: #f8fafc;
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --border-strong: #475569;
+
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.22);
+      --primary-text: #93c5fd;
+
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.22);
+      --accent-text: #5eead4;
+
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.22);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.22);
+      --success: #4ade80;
+      --success-soft: rgba(34, 197, 94, 0.22);
+
+      /* 方眼紙Canvas専用カラー（ダーク：高コントラスト濃紺・スレート） */
+      --grid-bg: #0f172a;
+      --grid-minor: #1e293b;
+      --grid-major: #475569;
+      --grid-axis: #334155;
+      --grid-label: #cbd5e1;
+      --grid-dot: #64748b;
+      --grid-snap: #38bdf8;
+      --line-solid: #f8fafc;
+      --line-hidden: #cbd5e1;
+      --line-guide: rgba(56, 189, 248, 0.45);
+
+      /* 採点ハイライトカラー（ダーク） */
+      --grade-ok: #34d399;
+      --grade-missing: #38bdf8;
+      --grade-error: #f87171;
+
+      /* 3Dビューアカラー（ダーク） */
+      --viewer-bg: #0f172a;
+      --viewer-floor: #1e293b;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================================================
+       2. リセット＆ベースレイアウト
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+      user-select: none;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       3. ヘッダー＆ナビゲーション
+       ========================================================================== */
+    .app-header {
+      background-color: var(--bg-header);
+      color: var(--text-header);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-help {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0 12px;
+      min-height: 44px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .btn-help:hover {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .header-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-title .title-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-left: 6px;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      background-color: rgba(255, 255, 255, 0.12);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      min-height: 38px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .theme-btn.active {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    /* モード切替タブバー */
+    .mode-nav {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      max-width: 280px;
+      min-height: 44px;
+      background-color: var(--bg-surface-sub);
+      border: 2px solid var(--border-color);
+      color: var(--text-sub);
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .mode-tab.active {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    /* ==========================================================================
+       4. メインワークスペース（レスポンシブ 3段階対応）
+       ========================================================================== */
+    .main-container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+    }
+
+    /* 2カラムワークスペース（PC・横タブレット 900px以上） */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 420px 1fr;
+        gap: 16px;
+      }
+    }
+
+    @media (min-width: 1140px) {
+      .workspace-grid {
+        grid-template-columns: 460px 1fr;
+      }
+    }
+
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       5. 練習モードコントロール＆問題セレクター
+       ========================================================================== */
+    .course-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .course-pills {
+      display: inline-flex;
+      background-color: var(--bg-surface-sub);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      gap: 4px;
+    }
+
+    .course-pill {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .course-pill.active {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .problem-selector {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    @media (max-width: 599px) {
+      .problem-selector {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .prob-btn {
+      min-height: 46px;
+      padding: 4px 2px;
+      background-color: var(--bg-surface-sub);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      flex-direction: column;
+      gap: 1px;
+      font-size: 0.85rem;
+      position: relative;
+    }
+
+    .prob-btn.active {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+      color: var(--primary-text);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .prob-btn.cleared {
+      border-color: var(--success);
+    }
+
+    .prob-badge {
+      font-size: 0.68rem;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .prob-star {
+      color: #f59e0b;
+      font-size: 0.72rem;
+      line-height: 1;
+    }
+
+    /* ==========================================================================
+       6. お題エリア（3Dビューア / 参照図）
+       ========================================================================== */
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .level-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .problem-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .problem-desc {
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      margin: 4px 0 10px 0;
+    }
+
+    .viewer-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 310px;
+      background-color: var(--viewer-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) and (max-width: 899px) {
+      .viewer-box {
+        max-height: 240px;
+        aspect-ratio: 16 / 9;
+      }
+    }
+
+    .viewer-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .viewer-box canvas:active {
+      cursor: grabbing;
+    }
+
+    .viewer-overlay-controls {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .viewer-hint-pill {
+      background-color: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .viewer-reset-btn {
+      pointer-events: auto;
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 0.76rem;
+      background-color: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* ==========================================================================
+       7. ツールバー＆段階ヒント
+       ========================================================================== */
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .toolbar-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tool-btn {
+      background-color: var(--bg-surface-sub);
+      border: 2px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      padding: 4px 6px;
+      min-height: 46px;
+    }
+
+    .tool-btn.active {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .tool-btn.danger-outline:hover {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .hint-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .hint-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .hint-btn {
+      min-height: 44px;
+      font-size: 0.78rem;
+      padding: 4px 6px;
+      background-color: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .hint-btn.used {
+      opacity: 0.75;
+    }
+
+    .hint-message {
+      font-size: 0.84rem;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--warning-soft);
+      color: var(--text-main);
+      border-left: 4px solid var(--warning);
+    }
+
+    /* ==========================================================================
+       8. デジタル方眼紙Canvasエリア＆スマホ面切替タブ
+       ========================================================================== */
+    .canvas-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mobile-view-tabs {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 599px) {
+      .mobile-view-tabs.visible-ortho {
+        display: grid;
+      }
+      .header-title {
+        font-size: 0.92rem;
+      }
+      .header-title .title-sub {
+        display: none;
+      }
+      .theme-btn {
+        padding: 0 7px;
+        font-size: 0.72rem;
+      }
+    }
+
+    .mview-tab {
+      min-height: 44px;
+      padding: 0 4px;
+      font-size: 0.8rem;
+      background-color: var(--bg-surface-sub);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-sub);
+    }
+
+    .mview-tab.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .draft-canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 620px;
+      background-color: var(--grid-bg);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .draft-canvas-wrapper canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .snap-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .legend-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .legend-swatch {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-primary-lg {
+      flex: 1;
+      min-height: 48px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary-lg:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary-lg {
+      min-height: 48px;
+      padding: 0 18px;
+      background-color: var(--bg-surface-sub);
+      border: 2px solid var(--border-color);
+      color: var(--text-main);
+      font-weight: 700;
+      border-radius: var(--radius-md);
+    }
+
+    /* 採点フィードバックバナー */
+    .feedback-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-surface-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback-box.success {
+      border-color: var(--success);
+      background-color: var(--success-soft);
+    }
+
+    .feedback-box.error {
+      border-color: var(--danger);
+      background-color: var(--danger-soft);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .feedback-detail {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .grade-color-guide {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .draft-tools-inline {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .iso-toggle-row {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-iso-3d-toggle {
+      width: 100%;
+      min-height: 44px;
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1.5px solid var(--accent);
+      font-weight: 800;
+    }
+
+    .answer-mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .ans-mode-btn {
+      min-height: 40px;
+      font-size: 0.82rem;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .ans-mode-btn.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       9. 挑戦モード（スピード検定）専用UI
+       ========================================================================== */
+    .challenge-intro-card {
+      max-width: 780px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .diff-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 599px) {
+      .diff-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .diff-card {
+      padding: 16px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface-sub);
+      text-align: left;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-height: 110px;
+    }
+
+    .diff-card.selected {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+    }
+
+    .hud-bar {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hud-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .hud-timer {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.15rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    .hud-timer.urgent {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .challenge-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* リザルト画面・ランクバッジ */
+    .result-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-surface-sub);
+      border: 1px solid var(--border-color);
+    }
+
+    .rank-badge {
+      width: 92px;
+      height: 92px;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+    .rank-S { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .rank-A { background: linear-gradient(135deg, #2563eb, #0284c7); }
+    .rank-B { background: linear-gradient(135deg, #0d9488, #059669); }
+    .rank-C { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+    .rank-E { background: linear-gradient(135deg, #64748b, #475569); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (max-width: 599px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-tile {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-tile .val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-tile .lbl {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .history-table th, .history-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .history-table th {
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       10. モーダル（初回ガイド・3D復習・記録リセット確認）
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .guide-step {
+      background-color: var(--bg-surface-sub);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .guide-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    /* トースト通知 */
+    .toast-container {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      pointer-events: none;
+    }
+
+    .toast {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       ヘッダー（左上：ヘルプボタン / 中央：タイトル / 右上：テーマ切替）
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-left">
+      <button type="button" id="btnOpenHelp" class="btn-help" aria-label="使い方ヘルプを表示">
+        <span>？ ヘルプ</span>
+      </button>
+    </div>
+    <div class="header-title">
+      デジタル製図ラボ<span class="title-sub">（応用A：正投影図・等角図）</span>
+    </div>
+    <div class="theme-switcher" role="group" aria-label="テーマ切替">
+      <button type="button" class="theme-btn active" data-theme-val="auto">自動</button>
+      <button type="button" class="theme-btn" data-theme-val="light">ライト</button>
+      <button type="button" class="theme-btn" data-theme-val="dark">ダーク</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       モード切替ナビゲーション
+       ======================================================================== -->
+  <nav class="mode-nav" aria-label="モード選択">
+    <button type="button" id="tabModePractice" class="mode-tab active">
+      📐 練習モード（作図道場）
+    </button>
+    <button type="button" id="tabModeChallenge" class="mode-tab">
+      ⏱️ 挑戦モード（スピード検定）
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       メインコンテンツ領域
+       ======================================================================== -->
+  <main class="main-container">
+    <!-- ==================== モード1：練習モード ==================== -->
+    <section id="sectionPractice">
+      <!-- コース＆問題選択バー -->
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="course-bar" style="margin-bottom: 10px;">
+          <div class="course-pills" role="group" aria-label="作図コース選択">
+            <button type="button" id="btnCourseOrtho" class="course-pill active">
+              第三角法・正投影図コース
+            </button>
+            <button type="button" id="btnCourseIso" class="course-pill">
+              30度等角図コース
+            </button>
+          </div>
+          <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-sub);" id="practiceProgressText">
+            クリア状況: 0 / 8 問
+          </div>
+        </div>
+        <div class="problem-selector" id="practiceProblemList"></div>
+      </div>
+
+      <!-- 作図ワークスペース（左：お題＋ツール / 右：方眼紙） -->
+      <div class="workspace-grid">
+        <!-- 左パネル -->
+        <div class="left-panel">
+          <!-- お題カード -->
+          <div class="card">
+            <div class="prompt-header">
+              <div>
+                <span class="level-tag" id="pracLevelTag">初級</span>
+                <h2 class="problem-title" id="pracTitle" style="margin-top: 4px;">第1問：段差ブロック</h2>
+              </div>
+              <span id="pracStarStatus" style="font-weight: 800; color: #f59e0b; font-size: 0.92rem;"></span>
+            </div>
+            <p class="problem-desc" id="pracDesc">
+              右のデジタル方眼紙に、この立体の正面図・平面図・右側面図（第三角法）を作図しよう。
+            </p>
+            <div class="viewer-box" id="pracViewerBox">
+              <canvas id="pracPromptCanvas"></canvas>
+              <div class="viewer-overlay-controls" id="pracViewerControls">
+                <span class="viewer-hint-pill">ドラッグで3D回転</span>
+                <button type="button" class="viewer-reset-btn" id="btnResetPracCam">向きを戻す</button>
+              </div>
+            </div>
+            <!-- 等角図コース：採点後にのみ表示される3D立体⇔三面図切替ボタン -->
+            <div class="iso-toggle-row hidden" id="pracIso3dToggleRow">
+              <button type="button" class="btn-iso-3d-toggle" id="btnToggleIso3D">
+                📦 3D立体で確認する
+              </button>
+            </div>
+          </div>
+
+          <!-- 段階ヒントカード（作図画面と作図ボタンの間を邪魔しないようお題側に配置） -->
+          <div class="card">
+            <div class="hint-bar" style="padding-top: 0; border-top: none;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-sub);">段階ヒント（未使用クリアで★パーフェクト）</span>
+              </div>
+              <div class="hint-buttons">
+                <button type="button" class="hint-btn" id="btnHint1">ヒント1<br>不足本数</button>
+                <button type="button" class="hint-btn" id="btnHint2">ヒント2<br>立体確認</button>
+                <button type="button" class="hint-btn" id="btnHint3">ヒント3<br>1本ガイド</button>
+              </div>
+              <div class="hint-message hidden" id="pracHintMsg"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右パネル（デジタル方眼紙＋直下に作図ボタン） -->
+        <div class="right-panel">
+          <div class="card">
+            <div class="canvas-header-bar">
+              <strong id="pracGridTitle" style="font-size: 0.98rem;">デジタル方眼紙（第三角法：正面図・平面図・右側面図）</strong>
+              <span id="pracSnapIndicator" style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">待機中</span>
+            </div>
+
+            <!-- スマホ縦画面用：投影面切替タブ -->
+            <div class="mobile-view-tabs visible-ortho" id="pracMobileTabs">
+              <button type="button" class="mview-tab active" data-mview="front">正面図</button>
+              <button type="button" class="mview-tab" data-mview="top">平面図</button>
+              <button type="button" class="mview-tab" data-mview="right">右側面図</button>
+              <button type="button" class="mview-tab" data-mview="all">全体確認</button>
+            </div>
+
+            <div class="draft-canvas-wrapper">
+              <canvas id="pracDraftCanvas"></canvas>
+            </div>
+
+            <div class="snap-status-bar">
+              <div class="legend-inline">
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--line-solid);"></span>外形線（実線）</span>
+                <span class="legend-item"><span class="legend-swatch" style="border-top: 3px dashed var(--line-hidden); background: none;"></span>かくれ線（破線）</span>
+              </div>
+              <span>※同じ線種でなぞると消去可能</span>
+            </div>
+
+            <!-- 作図ツールバー（作図画面のすぐ下に配置） -->
+            <div class="draft-tools-inline">
+              <div class="toolbar-grid" id="pracToolGroup">
+                <button type="button" class="tool-btn active" data-tool="solid">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                  外形線(実線)
+                </button>
+                <button type="button" class="tool-btn" data-tool="dashed">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 3"><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                  かくれ線(破線)
+                </button>
+                <button type="button" class="tool-btn" data-tool="eraser">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8l9.6-9.6c.8-.8 2-.8 2.8 0l5.2 5.2c.8.8.8 2 0 2.8L13 19"/></svg>
+                  消しゴム
+                </button>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="tool-btn" id="btnPracUndo">
+                  ↶ 1つ戻す
+                </button>
+                <button type="button" class="tool-btn danger-outline" id="btnPracClear">
+                  🗑️ 全消去
+                </button>
+              </div>
+            </div>
+
+            <div class="submit-row">
+              <button type="button" class="btn-primary-lg" id="btnPracGrade">
+                ✔ 採点する
+              </button>
+              <button type="button" class="btn-secondary-lg hidden" id="btnPracNext">
+                次の問題へ →
+              </button>
+            </div>
+
+            <!-- 採点結果フィードバック -->
+            <div class="feedback-box hidden" id="pracFeedbackBox">
+              <div class="feedback-title">
+                <span id="pracFeedbackTitle">採点結果</span>
+                <span id="pracFeedbackBadge"></span>
+              </div>
+              <div class="feedback-detail" id="pracFeedbackDetail"></div>
+              <div class="grade-color-guide" id="pracGradeColorGuide">
+                <span style="color: var(--grade-ok);">■ 緑：正解の線</span>
+                <span style="color: var(--grade-missing);">■ 青：足りない線</span>
+                <span style="color: var(--grade-error);">■ 赤：余計な線・線種ミス</span>
+              </div>
+              <!-- 等角図コース専用：採点比較表示 ⇔ 正解の線だけ表示の切替 -->
+              <div class="answer-mode-switch hidden" id="pracIsoAnswerSwitch">
+                <button type="button" class="ans-mode-btn active" id="btnIsoAnsCompare">採点比較（緑・青・赤）</button>
+                <button type="button" class="ans-mode-btn" id="btnIsoAnsOnly">正解の線だけ表示</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== モード2：挑戦モード（スピード検定） ==================== -->
+    <section id="sectionChallenge" class="hidden">
+      <!-- 2-A: スタート画面 -->
+      <div id="chalStartView" class="card challenge-intro-card">
+        <div>
+          <span class="level-tag">全5問ミックス・タイムアタック</span>
+          <h2 style="margin: 6px 0 4px 0; font-size: 1.25rem;">製図マスター検定（スピード＆正確さテスト）</h2>
+          <p style="margin: 0; color: var(--text-sub); font-size: 0.9rem;">
+            定期テストによく出る3タイプ（①かくれ線ハンター / ②残り1面チャレンジ / ③間違い線レスキュー）がランダムに5問出題されます。
+          </p>
+        </div>
+
+        <div>
+          <div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 8px;">1. 難易度を選択してください</div>
+          <div class="diff-cards">
+            <button type="button" class="diff-card selected" data-diff="standard">
+              <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                <strong style="font-size: 1.05rem;">標準コース（基礎〜応用）</strong>
+                <span class="level-tag">制限時間 180秒</span>
+              </div>
+              <span style="font-size: 0.84rem; color: var(--text-sub);">
+                全問題で3D立体モデルを回転確認しながら解答できます。はじめての検定におすすめ！
+              </span>
+            </button>
+            <button type="button" class="diff-card" data-diff="advanced">
+              <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                <strong style="font-size: 1.05rem;">上級コース（達人検定）</strong>
+                <span class="level-tag" style="background: var(--danger-soft); color: var(--danger);">制限時間 120秒</span>
+              </div>
+              <span style="font-size: 0.84rem; color: var(--text-sub);">
+                「残り1面チャレンジ」では3D立体ヒントなし！図面だけから空間を想像してSランクを目指そう。
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary-lg" id="btnStartChallenge" style="font-size: 1.1rem;">
+          🚀 検定スタート！（全5問）
+        </button>
+
+        <!-- 自己ベスト＆履歴 -->
+        <div style="border-top: 1px solid var(--border-color); padding-top: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong style="font-size: 0.96rem;">🏆 この端末の自己ベスト＆検定履歴</strong>
+            <button type="button" id="btnOpenResetModal" style="min-height: 36px; font-size: 0.78rem; color: var(--danger); border: 1px solid var(--danger); padding: 0 10px;">
+              記録リセット
+            </button>
+          </div>
+          <div class="stats-grid" id="chalBestGrid" style="margin-bottom: 12px;"></div>
+          <div style="overflow-x: auto;">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>日時</th>
+                  <th>難易度</th>
+                  <th>ランク</th>
+                  <th>スコア</th>
+                  <th>正解</th>
+                  <th>タイム</th>
+                </tr>
+              </thead>
+              <tbody id="chalHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-B: プレイ中画面 -->
+      <div id="chalPlayView" class="hidden">
+        <!-- HUDバー -->
+        <div class="hud-bar" style="margin-bottom: 12px;">
+          <div class="hud-stat">
+            <span id="chalProgressBadge" class="level-tag">第 1 / 5 問</span>
+            <span id="chalComboText" style="color: var(--warning); font-size: 0.88rem;"></span>
+          </div>
+          <div class="hud-stat">
+            <span>スコア: <span id="chalScoreText" style="color: var(--primary);">0</span> pt</span>
+          </div>
+          <div class="hud-timer" id="chalTimerText">03:00</div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="left-panel">
+            <div class="card">
+              <div style="margin-bottom: 6px;">
+                <span class="challenge-type-badge" id="chalTypeBadge">かくれ線ハンター</span>
+              </div>
+              <h2 class="problem-title" id="chalTaskTitle">不足している「かくれ線」を描き足そう</h2>
+              <p class="problem-desc" id="chalTaskDesc">
+                外形線（実線）は描かれています。立体を見て見えない部分の「かくれ線（破線）」を追加しよう。
+              </p>
+              <div class="viewer-box" id="chalViewerBox">
+                <canvas id="chalPromptCanvas"></canvas>
+                <div class="viewer-overlay-controls" id="chalViewerControls">
+                  <span class="viewer-hint-pill">ドラッグで3D回転</span>
+                  <button type="button" class="viewer-reset-btn" id="btnResetChalCam">向きを戻す</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="right-panel">
+            <div class="card">
+              <div class="canvas-header-bar">
+                <strong style="font-size: 0.96rem;">第三角法・作図方眼紙</strong>
+                <span id="chalSnapIndicator" style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">待機中</span>
+              </div>
+
+              <!-- スマホ縦画面用：投影面切替タブ -->
+              <div class="mobile-view-tabs visible-ortho" id="chalMobileTabs">
+                <button type="button" class="mview-tab active" data-mview="front">正面図</button>
+                <button type="button" class="mview-tab" data-mview="top">平面図</button>
+                <button type="button" class="mview-tab" data-mview="right">右側面図</button>
+                <button type="button" class="mview-tab" data-mview="all">全体確認</button>
+              </div>
+
+              <div class="draft-canvas-wrapper">
+                <canvas id="chalDraftCanvas"></canvas>
+              </div>
+
+              <!-- 作図ツールバー（作図画面のすぐ下に配置） -->
+              <div class="draft-tools-inline">
+                <div class="toolbar-grid" id="chalToolGroup">
+                  <button type="button" class="tool-btn active" data-tool="solid">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                    外形線(実線)
+                  </button>
+                  <button type="button" class="tool-btn" data-tool="dashed">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 3"><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                    かくれ線(破線)
+                  </button>
+                  <button type="button" class="tool-btn" data-tool="eraser">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8l9.6-9.6c.8-.8 2-.8 2.8 0l5.2 5.2c.8.8.8 2 0 2.8L13 19"/></svg>
+                    消しゴム
+                  </button>
+                </div>
+                <div class="toolbar-actions">
+                  <button type="button" class="tool-btn" id="btnChalUndo">↶ 1つ戻す</button>
+                  <button type="button" class="tool-btn danger-outline" id="btnChalResetLines">↺ 初期状態に戻す</button>
+                </div>
+              </div>
+
+              <div class="submit-row">
+                <button type="button" class="btn-primary-lg" id="btnChalSubmit">
+                  ✔ 解答を確定する
+                </button>
+              </div>
+
+              <div class="feedback-box hidden" id="chalFeedbackBox">
+                <div class="feedback-title">
+                  <span id="chalFeedbackTitle">判定</span>
+                </div>
+                <div class="feedback-detail" id="chalFeedbackDetail"></div>
+                <button type="button" class="btn-primary-lg" id="btnChalProceed" style="margin-top: 6px;">
+                  次の問題へ進む →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-C: 終了・リザルト画面 -->
+      <div id="chalResultView" class="hidden card challenge-intro-card">
+        <div class="result-hero">
+          <div style="font-size: 0.88rem; font-weight: 800; color: var(--text-sub);" id="resDiffLabel">標準コース 検定結果</div>
+          <div class="rank-badge rank-A" id="resRankBadge">A</div>
+          <div style="font-size: 1.35rem; font-weight: 900;" id="resHeadline">すばらしい！製図マスター級！</div>
+          <div id="resNewRecordTag" class="hidden" style="background: #f59e0b; color: #fff; font-weight: 800; font-size: 0.8rem; padding: 3px 12px; border-radius: 999px;">
+            🎉 NEW RECORD! 自己ベスト更新！
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="val" id="resScore">0</div>
+            <div class="lbl">総合スコア (pt)</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val" id="resCorrect">0 / 5</div>
+            <div class="lbl">正解数</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val" id="resTime">00:00</div>
+            <div class="lbl">クリアタイム</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val" id="resComboMiss">0 / 0</div>
+            <div class="lbl">最大コンボ / ミス</div>
+          </div>
+        </div>
+
+        <!-- 問題別振り返りリスト -->
+        <div>
+          <strong style="font-size: 0.94rem;">📋 今回の出題結果一覧</strong>
+          <div id="resQuestionSummary" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;"></div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="btn-primary-lg" id="btnReviewMistakes" style="background-color: var(--accent);">
+            🔍 間違えた問題を3D立体で復習する
+          </button>
+          <button type="button" class="btn-secondary-lg" id="btnBackToChalStart">
+            検定トップへ戻る
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       モーダル1：初回起動＆ヘルプガイドモーダル
+       ======================================================================== -->
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="helpModalTitle">📐 デジタル製図ラボの使い方ガイド</h2>
+        <button type="button" id="btnCloseHelpX" style="min-height: 40px; width: 40px; font-size: 1.2rem;" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">1</div>
+        <div>
+          <strong>2つの学習モードを使い分けよう</strong>
+          <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--text-sub);">
+            <strong>「練習モード（作図道場）」</strong>は全8問の立体について、第三角法の正投影図と30度等角図をじっくり作図できます（段階ヒント付き）。<br>
+            <strong>「挑戦モード（スピード検定）」</strong>は全5問ミックスのタイムアタック！定期テスト対策やランク認定に挑戦できます。
+          </p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">2</div>
+        <div>
+          <strong>方眼の格子点をタップ／ドラッグして線を引こう</strong>
+          <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--text-sub);">
+            方眼の交点（格子点）に指やマウスが自動で吸い付きます。始点から終点へ<strong>ドラッグ</strong>するか、<strong>始点をタップ → 終点をタップ</strong>して直線を引けます。<br>
+            ※長さ2マスの線を1マスずつ分けて引いても、自動採点で正しく統合判定されます！
+          </p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">3</div>
+        <div>
+          <strong>外形線（実線）とかくれ線（破線）の使い分け</strong>
+          <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: var(--text-sub);">
+            <strong>外形線（実線）</strong>：品物の見える輪郭や角の線。<br>
+            <strong>かくれ線（破線）</strong>：手前の壁などに隠れて見えない奥の段差・溝・穴の線。<br>
+            ※同じ場所に実線と破線が重なるときは<strong>実線を優先</strong>して描きます。
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkDontShowHelp" />
+          <span>次回から自動で表示しない</span>
+        </label>
+        <button type="button" class="btn-primary-lg" id="btnStartFromHelp" style="min-width: 140px; flex: 0 1 auto;">
+          はじめる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       モーダル2：3D立体復習モーダル（挑戦モード終了後）
+       ======================================================================== -->
+  <div class="modal-backdrop hidden" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+    <div class="modal-card" style="max-width: 780px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="reviewModalTitle">🔍 3D立体＆正解図面 復習ビューア</h2>
+        <button type="button" id="btnCloseReview" style="min-height: 40px; width: 40px; font-size: 1.2rem;">✕</button>
+      </div>
+
+      <div id="reviewTabs" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+
+      <div id="reviewInfoText" style="font-size: 0.9rem; font-weight: 700; color: var(--primary);"></div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+        <div>
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-sub); margin-bottom: 4px;">
+            3D立体モデル（360度ドラッグ回転可能）
+          </div>
+          <div class="viewer-box" style="aspect-ratio: 1 / 1; max-height: 300px;">
+            <canvas id="review3dCanvas"></canvas>
+            <div class="viewer-overlay-controls">
+              <span class="viewer-hint-pill">指・マウスで自由回転</span>
+              <button type="button" class="viewer-reset-btn" id="btnResetReviewCam">正面へ戻す</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-sub); margin-bottom: 4px;">
+            正解の三面図（緑：正解 / 青：不足だった線 / 赤：ミス線）
+          </div>
+          <div class="draft-canvas-wrapper" style="max-height: 300px;">
+            <canvas id="reviewGridCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button type="button" class="btn-primary-lg" id="btnCloseReviewBottom" style="flex: 0 1 160px;">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       モーダル3：記録リセット確認カスタムダイアログ（confirm()不使用）
+       ======================================================================== -->
+  <div class="modal-backdrop hidden" id="resetConfirmModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="resetModalTitle">⚠️ 学習記録のリセット確認</h2>
+      </div>
+      <p style="margin: 0; font-size: 0.92rem; line-height: 1.6;">
+        この端末に保存されている<strong>練習モードのクリア状況（★パーフェクト含む）</strong>と<strong>挑戦モードの自己ベスト・履歴</strong>をすべて消去します。よろしいですか？
+      </p>
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button type="button" class="btn-secondary-lg" id="btnCancelReset">キャンセル</button>
+        <button type="button" class="btn-primary-lg" id="btnConfirmReset" style="background-color: var(--danger); flex: 0 1 150px;">
+          リセット実行
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div class="toast-container">
+    <div class="toast" id="toastEl"></div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       デジタル製図ラボ（応用A）完全スタンドアロン・エンジン
+       1. 永続化ストレージ管理 & テーマ管理
+       2. 厳密3D幾何学メッシュ生成 & 隠線消去（正投影図・等角図自動算出）
+       3. 軽量3Dソフトウェアレンダラー（ドラッグ回転・シェーディング・軸ガイド）
+       4. デジタル方眼紙Canvasエンジン（スナップ・タッチ対応・スマホ単面ズーム）
+       5. 線分正規化（同一直線統合・実線優先）＆採点アドバイスエンジン
+       6. 練習モード＆挑戦モード（スピード検定）コントローラー
+       ========================================================================== */
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. ストレージ管理（try-catch 保護）＆ テーマ制御
+         ------------------------------------------------------------------------ */
+      const STORAGE_KEY = 'jhs_tech_drafting_app_a_v1';
+
+      function getDefaultSaveData() {
+        return {
+          theme: 'auto', // 'auto' | 'light' | 'dark'
+          hideWelcomeHelp: false,
+          practice: {
+            ortho: {}, // { [probId]: { cleared: true, perfect: boolean } }
+            iso: {}
+          },
+          challenge: {
+            bestStandard: null, // { rank, score, timeSec }
+            bestAdvanced: null,
+            history: [] // 最大10件
+          }
+        };
+      }
+
+      let saveData = loadSaveData();
+
+      function loadSaveData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultSaveData();
+          const parsed = JSON.parse(raw);
+          const def = getDefaultSaveData();
+          return {
+            theme: parsed.theme || def.theme,
+            hideWelcomeHelp: Boolean(parsed.hideWelcomeHelp),
+            practice: {
+              ortho: (parsed.practice && parsed.practice.ortho) || {},
+              iso: (parsed.practice && parsed.practice.iso) || {}
+            },
+            challenge: {
+              bestStandard: (parsed.challenge && parsed.challenge.bestStandard) || null,
+              bestAdvanced: (parsed.challenge && parsed.challenge.bestAdvanced) || null,
+              history: Array.isArray(parsed.challenge && parsed.challenge.history) ? parsed.challenge.history : []
+            }
+          };
+        } catch (e) {
+          return getDefaultSaveData();
+        }
+      }
+
+      function persistSaveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+        } catch (e) {
+          // プライベートブラウズ等で保存不可の場合も動作継続
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      // OSダークモード監視
+      const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function applyTheme(mode) {
+        saveData.theme = mode;
+        document.documentElement.setAttribute('data-theme', mode);
+        const isDark = mode === 'dark' || (mode === 'auto' && darkMediaQuery.matches);
+        document.documentElement.classList.toggle('dark', isDark);
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeVal === mode);
+        });
+        persistSaveData();
+        redrawAllCanvases();
+      }
+
+      darkMediaQuery.addEventListener('change', () => {
+        if (saveData.theme === 'auto') {
+          applyTheme('auto');
+        }
+      });
+
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      /* ------------------------------------------------------------------------
+         2. 4×4×4 厳密立体幾何学エンジン（自動メッシュ構築＆隠線消去投影）
+         ------------------------------------------------------------------------
+         座標系定義（JIS第三角法準拠）:
+           x ∈ [0, 4]: 左(0) → 右(4)
+           y ∈ [0, 4]: 底(0) → 上(4)
+           z ∈ [0, 4]: 奥(0) → 手前(4)  ※正面図は +z 側(手前)から見る
+         ------------------------------------------------------------------------ */
+
+      // 8問の立体プリズム定義ビルダー
+      // 各立体は凸ポリゴンの集合（三角形または四角形）で定義し、
+      // 隣接する同一平面（コプラナー）の境界線を自動消去して「真の稜線」のみを抽出する！
+      function createBoxFaces(x0, y0, z0, x1, y1, z1) {
+        // 直方体 [x0,x1] x [y0,y1] x [z0,z1] の6面（外向き法線・反時計回り頂点順）
+        return [
+          { n: [0, 0, 1],  pts: [[x0,y0,z1], [x1,y0,z1], [x1,y1,z1], [x0,y1,z1]] }, // 前面 (+z)
+          { n: [0, 0, -1], pts: [[x1,y0,z0], [x0,y0,z0], [x0,y1,z0], [x1,y1,z0]] }, // 背面 (-z)
+          { n: [1, 0, 0],  pts: [[x1,y0,z1], [x1,y0,z0], [x1,y1,z0], [x1,y1,z1]] }, // 右面 (+x)
+          { n: [-1, 0, 0], pts: [[x0,y0,z0], [x0,y0,z1], [x0,y1,z1], [x0,y1,z0]] }, // 左面 (-x)
+          { n: [0, 1, 0],  pts: [[x0,y1,z1], [x1,y1,z1], [x1,y1,z0], [x0,y1,z0]] }, // 上面 (+y)
+          { n: [0, -1, 0], pts: [[x0,y0,z0], [x1,y0,z0], [x1,y0,z1], [x0,y0,z1]] }  // 底面 (-y)
+        ];
+      }
+
+      // 押し出し多角形（Z方向またはX方向に押し出した柱体）の面生成
+      function extrudePolygonZ(poly2d, z0, z1) {
+        // poly2d: [[x,y], ...] 反時計回り
+        const faces = [];
+        const front = poly2d.map(([x, y]) => [x, y, z1]);
+        const back = [...poly2d].reverse().map(([x, y]) => [x, y, z0]);
+        faces.push({ n: [0, 0, 1], pts: front });
+        faces.push({ n: [0, 0, -1], pts: back });
+
+        const m = poly2d.length;
+        for (let i = 0; i < m; i++) {
+          const [ax, ay] = poly2d[i];
+          const [bx, by] = poly2d[(i + 1) % m];
+          const dx = bx - ax;
+          const dy = by - ay;
+          const len = Math.hypot(dx, dy);
+          // 反時計回り輪郭の外向き法線は (dy, -dx, 0)
+          faces.push({
+            n: [dy / len, -dx / len, 0],
+            pts: [[ax, ay, z1], [bx, by, z1], [bx, by, z0], [ax, ay, z0]]
+          });
+        }
+        return faces;
+      }
+
+      function extrudePolygonX(poly2dZY, x0, x1) {
+        // poly2dZY: [[z,y], ...] (zが右, yが上の2D平面で反時計回り)
+        const faces = [];
+        // +x面から見ると zが左, yが上になるので順序調整
+        const right = [...poly2dZY].reverse().map(([z, y]) => [x1, y, z]);
+        const left = poly2dZY.map(([z, y]) => [x0, y, z]);
+        faces.push({ n: [1, 0, 0], pts: right });
+        faces.push({ n: [-1, 0, 0], pts: left });
+
+        const m = poly2dZY.length;
+        for (let i = 0; i < m; i++) {
+          const [az, ay] = poly2dZY[i];
+          const [bz, by] = poly2dZY[(i + 1) % m];
+          const dz = bz - az;
+          const dy = by - ay;
+          const len = Math.hypot(dz, dy);
+          // (z, y) 平面で反時計回りの外向き法線は (0, -dz, dy)
+          faces.push({
+            n: [0, -dz / len, dy / len],
+            pts: [[x0, ay, az], [x0, by, bz], [x1, by, bz], [x1, ay, az]]
+          });
+        }
+        return faces;
+      }
+
+      // 8問の立体データ定義
+      const RAW_SOLIDS = [
+        {
+          id: 1,
+          level: '初級',
+          title: '第1問：段差ブロック',
+          desc: '手前半分が低く、奥半分が高いL字型の段差立体です。',
+          buildFaces: () => {
+            // (z,y) 断面を x=0..4 に押し出し: (0,0)-(4,0)-(4,2)-(2,2)-(2,4)-(0,4)
+            return extrudePolygonX([[0,0],[4,0],[4,2],[2,2],[2,4],[0,4]], 0, 4);
+          }
+        },
+        {
+          id: 2,
+          level: '初級',
+          title: '第2問：斜面ブロック',
+          desc: '左側が平らで、右側が手前に向かって斜めに下る立体です。',
+          buildFaces: () => {
+            // 内部共有壁を発生させない閉じた表面メッシュを構築
+            // 左半分 [0,2]x[0,4]x[0,4] の外表面（右面 x=2 は露出する上側三角形のみ）
+            const left = extrudePolygonX([[0,0],[4,0],[4,4],[0,4]], 0, 2)
+              .filter(f => !(f.n[0] > 0.9));
+            left.push({ n: [1, 0, 0], pts: [[2,0,4],[2,4,0],[2,4,4]] });
+            // 右半分 [2,4] の斜面三角柱（左面 x=2 は内部のため除外）
+            const right = extrudePolygonX([[0,0],[4,0],[0,4]], 2, 4)
+              .filter(f => !(f.n[0] < -0.9));
+            return [...left, ...right];
+          }
+        },
+        {
+          id: 3,
+          level: '初級',
+          title: '第3問：3段の階段ブロック',
+          desc: '左から右へ階段状に高さが変わる立体です。段差の境界線に注意しよう。',
+          buildFaces: () => {
+            // (x,y) 断面を z=0..4 に押し出し
+            return extrudePolygonZ([
+              [0,0],[4,0],[4,1],[3,1],[3,2],[2,2],[2,4],[0,4]
+            ], 0, 4);
+          }
+        },
+        {
+          id: 4,
+          level: '中級',
+          title: '第4問：コの字溝ブロック',
+          desc: '上面の中央に前後へ貫通する四角い溝がある立体です。右側面図の「かくれ線」がポイント！',
+          buildFaces: () => {
+            // (x,y) 断面を z=0..4 に押し出し
+            return extrudePolygonZ([
+              [0,0],[4,0],[4,4],[3,4],[3,2],[1,2],[1,4],[0,4]
+            ], 0, 4);
+          }
+        },
+        {
+          id: 5,
+          level: '中級',
+          title: '第5問：隅切りブロック',
+          desc: '手前の上部が斜めに面取り（隅切り）された立体です。',
+          buildFaces: () => {
+            // (z,y) 断面: (0,0)-(4,0)-(4,2)-(2,4)-(0,4)
+            return extrudePolygonX([
+              [0,0],[4,0],[4,2],[2,4],[0,4]
+            ], 0, 4);
+          }
+        },
+        {
+          id: 6,
+          level: '中級',
+          title: '第6問：段差＋斜面ブロック',
+          desc: '左側は高さ4から2へ下る斜面、右側は高さ2の水平な段差の複合立体です。',
+          buildFaces: () => {
+            // 左半分 [0,2] の台形柱（右面 x=2 は露出する上側三角形のみ）
+            const left = extrudePolygonX([[0,0],[4,0],[4,2],[0,4]], 0, 2)
+              .filter(f => !(f.n[0] > 0.9));
+            left.push({ n: [1, 0, 0], pts: [[2,2,4],[2,2,0],[2,4,0]] });
+            // 右半分 [2,4] の低い段差直方体（左面 x=2 は内部のため除外）
+            const right = extrudePolygonX([[0,0],[4,0],[4,2],[0,2]], 2, 4)
+              .filter(f => !(f.n[0] < -0.9));
+            return [...left, ...right];
+          }
+        },
+        {
+          id: 7,
+          level: '上級',
+          title: '第7問：貫通トンネルブロック',
+          desc: '正面から奥へ四角いトンネルが貫通している門型の立体です。平面図と右側面図にかくれ線が出ます。',
+          buildFaces: () => {
+            // 単一押し出し多角形（継ぎ目・内壁のない厳密な門型ソリッド）
+            return extrudePolygonZ([
+              [0,0],[1,0],[1,2],[3,2],[3,0],[4,0],[4,4],[0,4]
+            ], 0, 4);
+          }
+        },
+        {
+          id: 8,
+          level: '上級',
+          title: '第8問：V字溝ブロック',
+          desc: '上面に左右から中央へ下るV字型の溝が貫通している立体です。谷底のかくれ線・等角図の斜線に挑戦！',
+          buildFaces: () => {
+            // (x,y) 断面: 等角方眼の格子点に全稜線が厳密一致する45度V字溝
+            return extrudePolygonZ([
+              [0,0],[4,0],[4,4],[2,2],[0,4]
+            ], 0, 4);
+          }
+        }
+      ];
+
+      // 隣接ソリッドの完全に重なる共有内壁を除去するユーティリティ
+      function faceCenterKey(pts) {
+        let sx = 0, sy = 0, sz = 0;
+        for (const p of pts) { sx += p[0]; sy += p[1]; sz += p[2]; }
+        const n = pts.length;
+        return `${(sx/n).toFixed(3)},${(sy/n).toFixed(3)},${(sz/n).toFixed(3)}`;
+      }
+
+      function mergeAdjacentSolids(facesA, facesB) {
+        const map = new Map();
+        for (const f of [...facesA, ...facesB]) {
+          const key = faceCenterKey(f.pts);
+          if (map.has(key)) {
+            // 逆向き法線で完全に一致する内壁同士は相殺
+            const prev = map.get(key);
+            const dot = prev.n[0]*f.n[0] + prev.n[1]*f.n[1] + prev.n[2]*f.n[2];
+            if (dot < -0.99 && prev.pts.length === f.pts.length) {
+              map.delete(key);
+              continue;
+            }
+          }
+          map.set(key, f);
+        }
+        return Array.from(map.values());
+      }
+
+      // 3Dエッジの抽出（コプラナーな2面の境界線は無視し、角度がついた真の稜線のみ抽出）
+      function extractTrue3DEdges(faces) {
+        const edgeMap = new Map();
+        const ptStr = p => `${p[0]},${p[1]},${p[2]}`;
+        const edgeKey = (a, b) => {
+          const sa = ptStr(a), sb = ptStr(b);
+          return sa < sb ? `${sa}|${sb}` : `${sb}|${sa}`;
+        };
+
+        for (const f of faces) {
+          const m = f.pts.length;
+          for (let i = 0; i < m; i++) {
+            const p1 = f.pts[i];
+            const p2 = f.pts[(i + 1) % m];
+            const key = edgeKey(p1, p2);
+            if (!edgeMap.has(key)) {
+              edgeMap.set(key, { p1, p2, normals: [f.n] });
+            } else {
+              edgeMap.get(key).normals.push(f.n);
+            }
+          }
+        }
+
+        const trueEdges = [];
+        for (const e of edgeMap.values()) {
+          if (e.normals.length === 1) {
+            trueEdges.push({ p1: e.p1, p2: e.p2 });
+          } else {
+            // 2面の法線が異なる（内積 < 0.999）場合のみ稜線
+            const n0 = e.normals[0];
+            let isSharp = false;
+            for (let i = 1; i < e.normals.length; i++) {
+              const ni = e.normals[i];
+              const dot = n0[0]*ni[0] + n0[1]*ni[1] + n0[2]*ni[2];
+              if (dot < 0.999) { isSharp = true; break; }
+            }
+            if (isSharp) {
+              trueEdges.push({ p1: e.p1, p2: e.p2 });
+            }
+          }
+        }
+        return trueEdges;
+      }
+
+      // 2D三角形内外判定（境界上を含む：四角形対角線や隣接面の境目で奥の線が透けるのを防止）
+      // ※自身に隣接する面は depth が等しいため、depth > pmid.depth + 1e-4 で誤遮蔽されない
+      function pointInTriangle2DInclusive(px, py, ax, ay, bx, by, cx, cy) {
+        const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+        const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+        const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+        const eps = 1e-5;
+        const hasNeg = (d1 < -eps) || (d2 < -eps) || (d3 < -eps);
+        const hasPos = (d1 > eps) || (d2 > eps) || (d3 > eps);
+        return !(hasNeg && hasPos);
+      }
+
+      // ポリゴン面を三角形リストに分割
+      function triangulateFaces(faces) {
+        const tris = [];
+        for (const f of faces) {
+          for (let i = 1; i < f.pts.length - 1; i++) {
+            tris.push({
+              n: f.n,
+              a: f.pts[0],
+              b: f.pts[i],
+              c: f.pts[i + 1]
+            });
+          }
+        }
+        return tris;
+      }
+
+      // 指定投影関数 projFn(p) -> { u, v, depth } に基づき、外形線(solid)とかくれ線(dashed)を自動計算
+      function computeProjectedSegments(faces, edges, projFn, allowHidden) {
+        const tris = triangulateFaces(faces).map(t => ({
+          pa: projFn(t.a),
+          pb: projFn(t.b),
+          pc: projFn(t.c)
+        }));
+
+        // 3Dエッジを整数ステップ数に分割（最小1マス単位で正確に遮蔽判定）
+        const rawSegments = [];
+        for (const e of edges) {
+          const dx = e.p2[0] - e.p1[0];
+          const dy = e.p2[1] - e.p1[1];
+          const dz = e.p2[2] - e.p1[2];
+          const steps = Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz), 1);
+
+          for (let s = 0; s < steps; s++) {
+            const t0 = s / steps;
+            const t1 = (s + 1) / steps;
+            const q0 = [e.p1[0] + dx * t0, e.p1[1] + dy * t0, e.p1[2] + dz * t0];
+            const q1 = [e.p1[0] + dx * t1, e.p1[1] + dy * t1, e.p1[2] + dz * t1];
+            const mid = [(q0[0] + q1[0]) * 0.5, (q0[1] + q1[1]) * 0.5, (q0[2] + q1[2]) * 0.5];
+
+            const pq0 = projFn(q0);
+            const pq1 = projFn(q1);
+            // 視線方向に平行で点に縮退するエッジはスキップ
+            if (Math.hypot(pq1.u - pq0.u, pq1.v - pq0.v) < 1e-4) continue;
+
+            const pmid = projFn(mid);
+            let occluded = false;
+
+            for (const tri of tris) {
+              // 射影三角形の面積がゼロ（視線と平行な面）はスキップ
+              const area = (tri.pb.u - tri.pa.u) * (tri.pc.v - tri.pa.v) - (tri.pb.v - tri.pa.v) * (tri.pc.u - tri.pa.u);
+              if (Math.abs(area) < 1e-5) continue;
+
+              if (pointInTriangle2DInclusive(pmid.u, pmid.v, tri.pa.u, tri.pa.v, tri.pb.u, tri.pb.v, tri.pc.u, tri.pc.v)) {
+                // 重心座標で三角形上のdepthを補間
+                const w1 = ((tri.pb.v - tri.pc.v) * (pmid.u - tri.pc.u) + (tri.pc.u - tri.pb.u) * (pmid.v - tri.pc.v)) / area;
+                const w2 = ((tri.pc.v - tri.pa.v) * (pmid.u - tri.pc.u) + (tri.pa.u - tri.pc.u) * (pmid.v - tri.pc.v)) / area;
+                const w3 = 1 - w1 - w2;
+                const triDepth = w1 * tri.pa.depth + w2 * tri.pb.depth + w3 * tri.pc.depth;
+                // depthが大きい方がカメラ（手前）側
+                if (triDepth > pmid.depth + 1e-4) {
+                  occluded = true;
+                  break;
+                }
+              }
+            }
+
+            if (occluded && !allowHidden) continue;
+
+            rawSegments.push({
+              u1: Math.round(pq0.u),
+              v1: Math.round(pq0.v),
+              u2: Math.round(pq1.u),
+              v2: Math.round(pq1.v),
+              type: occluded ? 'dashed' : 'solid'
+            });
+          }
+        }
+        return normalizeSegments(rawSegments);
+      }
+
+      /* ------------------------------------------------------------------------
+         3. 線分正規化エンジン（同一直線統合・単位分解・実線優先ルール）
+         ------------------------------------------------------------------------ */
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a;
+      }
+
+      // 線分リストを正規化（同一直線上の重なりを統合し、実線優先でマージした線分配列を返す）
+      function normalizeSegments(segments) {
+        // 直線キーごとに単位区間 [t, t+1] -> 'solid' | 'dashed' を保持
+        const lineGroups = new Map();
+
+        for (const seg of segments) {
+          const u1 = Math.round(seg.u1);
+          const v1 = Math.round(seg.v1);
+          const u2 = Math.round(seg.u2);
+          const v2 = Math.round(seg.v2);
+          if (u1 === u2 && v1 === v2) continue;
+
+          const du = u2 - u1;
+          const dv = v2 - v1;
+          const g = gcd(du, dv);
+          let dx = du / g;
+          let dy = dv / g;
+          // 方向ベクトルの向きを正規化（dx > 0 または dx === 0 && dy > 0）
+          if (dx < 0 || (dx === 0 && dy < 0)) {
+            dx = -dx;
+            dy = -dy;
+          }
+
+          // 法線切片 c = dy * u - dx * v（同一直線上なら必ず不変）
+          const c = dy * u1 - dx * v1;
+          const key = `${dx},${dy},${c}`;
+
+          if (!lineGroups.has(key)) {
+            lineGroups.set(key, { dx, dy, c, units: new Map() });
+          }
+          const group = lineGroups.get(key);
+
+          // 直線上の1次元パラメータ t
+          const tA = dx !== 0 ? u1 / dx : v1 / dy;
+          const tB = dx !== 0 ? u2 / dx : v2 / dy;
+          const tMin = Math.min(tA, tB);
+          const tMax = Math.max(tA, tB);
+
+          for (let t = tMin; t < tMax; t++) {
+            const cur = group.units.get(t);
+            // 製図ルール：実線(solid)とかくれ線(dashed)が重なった場合は実線を優先
+            if (cur === 'solid' || seg.type === 'solid') {
+              group.units.set(t, 'solid');
+            } else {
+              group.units.set(t, 'dashed');
+            }
+          }
+        }
+
+        // 単位区間を連続した同一線種ごとに統合して返却
+        const merged = [];
+        for (const group of lineGroups.values()) {
+          const ts = Array.from(group.units.keys()).sort((a, b) => a - b);
+          if (ts.length === 0) continue;
+
+          // 基準点 (u0, v0) を求める: dy * u0 - dx * v0 = c
+          // 任意の単位 t に対応する格子点 (u, v) を復元
+          let startT = ts[0];
+          let prevT = ts[0];
+          let curType = group.units.get(startT);
+
+          const emitRun = (t0, t1, type) => {
+            const p0 = paramToPoint(group.dx, group.dy, group.c, t0);
+            const p1 = paramToPoint(group.dx, group.dy, group.c, t1);
+            merged.push({
+              u1: p0.u,
+              v1: p0.v,
+              u2: p1.u,
+              v2: p1.v,
+              type
+            });
+          };
+
+          for (let i = 1; i < ts.length; i++) {
+            const t = ts[i];
+            const type = group.units.get(t);
+            if (t === prevT + 1 && type === curType) {
+              prevT = t;
+            } else {
+              emitRun(startT, prevT + 1, curType);
+              startT = t;
+              prevT = t;
+              curType = type;
+            }
+          }
+          emitRun(startT, prevT + 1, curType);
+        }
+
+        return merged;
+      }
+
+      function paramToPoint(dx, dy, c, t) {
+        if (dx !== 0) {
+          const u = t * dx;
+          const v = (dy * u - c) / dx;
+          return { u: Math.round(u), v: Math.round(v) };
+        } else {
+          // dx === 0, dy === 1 => c = u
+          return { u: Math.round(c), v: Math.round(t) };
+        }
+      }
+
+      // 単位区間マップを生成（採点比較用）
+      function buildUnitMap(segments) {
+        const norm = normalizeSegments(segments);
+        const map = new Map(); // unitKey -> { u1, v1, u2, v2, type }
+        for (const seg of norm) {
+          const du = seg.u2 - seg.u1;
+          const dv = seg.v2 - seg.v1;
+          const g = gcd(du, dv);
+          const sx = du / g;
+          const sy = dv / g;
+          for (let i = 0; i < g; i++) {
+            const au = seg.u1 + sx * i;
+            const av = seg.v1 + sy * i;
+            const bu = au + sx;
+            const bv = av + sy;
+            const k = au < bu || (au === bu && av < bv)
+              ? `${au},${av}-${bu},${bv}`
+              : `${bu},${bv}-${au},${av}`;
+            map.set(k, { u1: au, v1: av, u2: bu, v2: bv, type: seg.type });
+          }
+        }
+        return map;
+      }
+
+      // 全8問の正解データを事前計算してキャッシュ
+      const PROBLEMS = RAW_SOLIDS.map(raw => {
+        const faces = raw.buildFaces();
+        const edges = extractTrue3DEdges(faces);
+
+        // 第三角法 3面の投影関数
+        // 正面図 (+z視線): u = x ∈ [0,4], v = 4 - y ∈ [0,4], depth = z
+        const frontSegs = computeProjectedSegments(faces, edges, p => ({
+          u: p[0], v: 4 - p[1], depth: p[2]
+        }), true);
+
+        // 平面図 (+y視線): u = x ∈ [0,4], v = z ∈ [0,4], depth = y
+        const topSegs = computeProjectedSegments(faces, edges, p => ({
+          u: p[0], v: p[2], depth: p[1]
+        }), true);
+
+        // 右側面図 (+x視線): u = 4 - z ∈ [0,4], v = 4 - y ∈ [0,4], depth = x
+        const rightSegs = computeProjectedSegments(faces, edges, p => ({
+          u: 4 - p[2], v: 4 - p[1], depth: p[0]
+        }), true);
+
+        // 等角図 (手前右下 (4,0,4) を基準点 (u=0, v=16) に固定：左上に正面、右上に右側面、真上に高さ)
+        // 格子整数座標: u = x - z ∈ [-4,4], v = 8 + x + z - 2y ∈ [0,16] (u+vは常に偶数)
+        const isoSegs = computeProjectedSegments(faces, edges, p => ({
+          u: p[0] - p[2],
+          v: 8 + p[0] + p[2] - 2 * p[1],
+          depth: p[0] + p[1] + p[2]
+        }), false);
+
+        return {
+          ...raw,
+          faces,
+          edges,
+          ortho: {
+            front: frontSegs,
+            top: topSegs,
+            right: rightSegs
+          },
+          iso: isoSegs
+        };
+      });
+
+      /* ------------------------------------------------------------------------
+         4. 軽量3Dソフトウェアレンダラー（外部ライブラリ不要・平行投影＋シェーディング）
+         ------------------------------------------------------------------------ */
+      class Solid3DViewer {
+        constructor(canvas, options = {}) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          // 初期カメラ角：手前右下の角を中心に見る標準等角図アングル
+          this.defaultYaw = -Math.PI / 4;   // -45度（左に正面、右に右側面）
+          this.defaultPitch = 0.56;         // 約32度見下ろし
+          this.yaw = this.defaultYaw;
+          this.pitch = this.defaultPitch;
+          this.interactive = options.interactive !== false;
+          this.problem = null;
+          this.autoSpin = false;
+
+          if (this.interactive) {
+            this.bindEvents();
+          }
+        }
+
+        setProblem(prob) {
+          this.problem = prob;
+          this.render();
+        }
+
+        resetCamera() {
+          this.yaw = this.defaultYaw;
+          this.pitch = this.defaultPitch;
+          this.render();
+        }
+
+        bindEvents() {
+          let dragging = false;
+          let lastX = 0, lastY = 0;
+
+          const onDown = (x, y) => {
+            if (!this.interactive) return;
+            dragging = true;
+            lastX = x;
+            lastY = y;
+            this.autoSpin = false;
+          };
+          const onMove = (x, y) => {
+            if (!this.interactive || !dragging) return;
+            const dx = x - lastX;
+            const dy = y - lastY;
+            lastX = x;
+            lastY = y;
+            this.yaw += dx * 0.012;
+            this.pitch = Math.max(-1.2, Math.min(1.35, this.pitch + dy * 0.012));
+            this.render();
+          };
+          const onUp = () => { dragging = false; };
+
+          this.canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+          window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+          window.addEventListener('mouseup', onUp);
+
+          this.canvas.addEventListener('touchstart', e => {
+            if (!this.interactive) return;
+            if (e.touches.length === 1) {
+              e.preventDefault();
+              onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }, { passive: false });
+
+          this.canvas.addEventListener('touchmove', e => {
+            if (!this.interactive) return;
+            if (dragging && e.touches.length === 1) {
+              e.preventDefault();
+              onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }, { passive: false });
+
+          this.canvas.addEventListener('touchend', onUp);
+        }
+
+        project3D(pt, cx, cy, scale) {
+          // 立体中心 (2, 2, 2) を原点に平行移動
+          const x = pt[0] - 2;
+          const y = pt[1] - 2;
+          const z = pt[2] - 2;
+
+          // Y軸周り回転 (yaw)
+          const cosY = Math.cos(this.yaw);
+          const sinY = Math.sin(this.yaw);
+          const x1 = x * cosY + z * sinY;
+          const z1 = -x * sinY + z * cosY;
+
+          // X軸周り回転 (pitch: 正の値で見下ろし)
+          const cosP = Math.cos(this.pitch);
+          const sinP = Math.sin(this.pitch);
+          const y2 = y * cosP - z1 * sinP;
+          const z2 = y * sinP + z1 * cosP;
+
+          return {
+            sx: cx + x1 * scale,
+            sy: cy - y2 * scale,
+            depth: z2
+          };
+        }
+
+        rotateNormal(n) {
+          const cosY = Math.cos(this.yaw);
+          const sinY = Math.sin(this.yaw);
+          const x1 = n[0] * cosY + n[2] * sinY;
+          const z1 = -n[0] * sinY + n[2] * cosY;
+
+          const cosP = Math.cos(this.pitch);
+          const sinP = Math.sin(this.pitch);
+          const y2 = n[1] * cosP - z1 * sinP;
+          const z2 = n[1] * sinP + z1 * cosP;
+          return [x1, y2, z2];
+        }
+
+        render() {
+          const rect = this.canvas.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          const w = Math.round(rect.width * dpr);
+          const h = Math.round(rect.height * dpr);
+          if (this.canvas.width !== w || this.canvas.height !== h) {
+            this.canvas.width = w;
+            this.canvas.height = h;
+          }
+
+          const ctx = this.ctx;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          const W = rect.width;
+          const H = rect.height;
+          const isDark = document.documentElement.classList.contains('dark');
+
+          // 背景クリア
+          ctx.fillStyle = getCssVar('--viewer-bg');
+          ctx.fillRect(0, 0, W, H);
+
+          if (!this.problem) {
+            ctx.restore();
+            return;
+          }
+
+          const cx = W * 0.5;
+          const cy = H * 0.52;
+          const scale = Math.min(W, H) * 0.145;
+
+          // 床グリッドガイド（空間認識補助）
+          ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(71, 85, 105, 0.16)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= 4; i++) {
+            const a1 = this.project3D([i, 0, 0], cx, cy, scale);
+            const a2 = this.project3D([i, 0, 4], cx, cy, scale);
+            ctx.beginPath(); ctx.moveTo(a1.sx, a1.sy); ctx.lineTo(a2.sx, a2.sy); ctx.stroke();
+
+            const b1 = this.project3D([0, 0, i], cx, cy, scale);
+            const b2 = this.project3D([4, 0, i], cx, cy, scale);
+            ctx.beginPath(); ctx.moveTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.stroke();
+          }
+
+          // 面のZソート（ペインターアルゴリズム）
+          const renderFaces = [];
+          // 光源ベクトル（左上手前）
+          const light = [-0.45, 0.78, 0.43];
+
+          for (const f of this.problem.faces) {
+            const rn = this.rotateNormal(f.n);
+            // 背面カリング（カメラ方向 +z に対して後ろ向きの面を除外）
+            if (rn[2] <= -0.02) continue;
+
+            const projPts = f.pts.map(p => this.project3D(p, cx, cy, scale));
+            const avgDepth = projPts.reduce((acc, p) => acc + p.depth, 0) / projPts.length;
+
+            // ワールド法線によるフラットシェーディング（面の向きが直感的に分かる配色）
+            const dot = f.n[0]*light[0] + f.n[1]*light[1] + f.n[2]*light[2];
+            const shade = Math.max(0, Math.min(1, 0.55 + dot * 0.42));
+
+            renderFaces.push({ projPts, avgDepth, shade, normal: f.n });
+          }
+
+          renderFaces.sort((a, b) => a.avgDepth - b.avgDepth);
+
+          for (const rf of renderFaces) {
+            ctx.beginPath();
+            rf.projPts.forEach((p, idx) => {
+              if (idx === 0) ctx.moveTo(p.sx, p.sy);
+              else ctx.lineTo(p.sx, p.sy);
+            });
+            ctx.closePath();
+
+            // 上面・正面・側面で見分けやすい爽やかなブルー〜スレート色調
+            const baseR = isDark ? 56 : 59;
+            const baseG = isDark ? 130 : 130;
+            const baseB = isDark ? 210 : 246;
+            const mult = 0.62 + rf.shade * 0.48;
+            const r = Math.min(255, Math.round(baseR * mult + (isDark ? 30 : 60)));
+            const g = Math.min(255, Math.round(baseG * mult + (isDark ? 45 : 70)));
+            const b = Math.min(255, Math.round(baseB * mult + (isDark ? 55 : 40)));
+
+            ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+            ctx.fill();
+
+            ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+
+          // 方向ラベル（「正面」「右側面」「平面」）を立体周辺に表示
+          ctx.font = '700 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const lblFront = this.project3D([2, 0, 4.9], cx, cy, scale);
+          const lblRight = this.project3D([4.9, 0, 2], cx, cy, scale);
+          const lblTop = this.project3D([2, 4.7, 2], cx, cy, scale);
+
+          const drawTag = (text, pos, color) => {
+            const tw = ctx.measureText(text).width + 12;
+            ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.88)';
+            ctx.beginPath();
+            ctx.roundRect(pos.sx - tw / 2, pos.sy - 11, tw, 22, 6);
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.fillText(text, pos.sx, pos.sy);
+          };
+
+          drawTag('▲ 正面', lblFront, isDark ? '#38bdf8' : '#2563eb');
+          drawTag('▲ 右側面', lblRight, isDark ? '#5eead4' : '#0d9488');
+          drawTag('▼ 平面', lblTop, isDark ? '#fbbf24' : '#d97706');
+
+          ctx.restore();
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         5. 参照用三面図レンダラー（練習モードの「等角図コース」の左画面用）
+         ------------------------------------------------------------------------ */
+      class OrthoReferenceViewer {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.problem = null;
+        }
+
+        setProblem(prob) {
+          this.problem = prob;
+          this.render();
+        }
+
+        render() {
+          const rect = this.canvas.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          const w = Math.round(rect.width * dpr);
+          const h = Math.round(rect.height * dpr);
+          if (this.canvas.width !== w || this.canvas.height !== h) {
+            this.canvas.width = w;
+            this.canvas.height = h;
+          }
+
+          const ctx = this.ctx;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          const W = rect.width;
+          const H = rect.height;
+          ctx.fillStyle = getCssVar('--grid-bg');
+          ctx.fillRect(0, 0, W, H);
+
+          if (!this.problem) {
+            ctx.restore();
+            return;
+          }
+
+          // 第三角法レイアウト（平面図が上、正面図が左下、右側面図が右下）
+          const pad = 18;
+          const gap = 22;
+          const cell = Math.min((W - pad * 2 - gap) / 8, (H - pad * 2 - gap) / 8);
+          const boxSize = cell * 4;
+          const totalW = boxSize * 2 + gap;
+          const totalH = boxSize * 2 + gap;
+          const ox = (W - totalW) * 0.5;
+          const oy = (H - totalH) * 0.5;
+
+          const views = [
+            { key: 'top', label: '平面図', x: ox, y: oy, segs: this.problem.ortho.top },
+            { key: 'front', label: '正面図', x: ox, y: oy + boxSize + gap, segs: this.problem.ortho.front },
+            { key: 'right', label: '右側面図', x: ox + boxSize + gap, y: oy + boxSize + gap, segs: this.problem.ortho.right }
+          ];
+
+          for (const v of views) {
+            // グリッド線
+            ctx.strokeStyle = getCssVar('--grid-minor');
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+              ctx.beginPath();
+              ctx.moveTo(v.x + i * cell, v.y);
+              ctx.lineTo(v.x + i * cell, v.y + boxSize);
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.moveTo(v.x, v.y + i * cell);
+              ctx.lineTo(v.x + boxSize, v.y + i * cell);
+              ctx.stroke();
+            }
+
+            // 外枠
+            ctx.strokeStyle = getCssVar('--grid-major');
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(v.x, v.y, boxSize, boxSize);
+
+            // ラベル
+            ctx.fillStyle = getCssVar('--grid-label');
+            ctx.font = '700 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(v.label, v.x + boxSize * 0.5, v.y - 5);
+
+            // 正解線分描画
+            for (const s of v.segs) {
+              drawStyledSegment(
+                ctx,
+                v.x + s.u1 * cell,
+                v.y + s.v1 * cell,
+                v.x + s.u2 * cell,
+                v.y + s.v2 * cell,
+                s.type
+              );
+            }
+
+            // 等角図の基準点（x=4, y=0, z=4）に対応する角に赤い基準点マーカーを表示
+            const basePt = v.key === 'right'
+              ? { x: v.x, y: v.y + boxSize }           // 右側面図：左下角 (u=0, v=4)
+              : { x: v.x + boxSize, y: v.y + boxSize }; // 正面図・平面図：右下角 (u=4, v=4)
+            ctx.save();
+            ctx.fillStyle = '#ef4444';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(basePt.x, basePt.y, 4.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 基準点凡例を右上の空きスペースに表示
+          const legendX = ox + boxSize + gap + boxSize * 0.5;
+          const legendY = oy + boxSize * 0.5;
+          ctx.save();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(legendX - 36, legendY - 8, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = getCssVar('--grid-label');
+          ctx.font = '700 11px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('基準点', legendX - 27, legendY - 4);
+          ctx.font = '600 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('等角方眼の●と', legendX, legendY + 12);
+          ctx.fillText('合わせて作図', legendX, legendY + 25);
+          ctx.restore();
+
+          ctx.restore();
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         6. 共通線分描画ヘルパー（実線・破線・採点ハイライト）
+         ------------------------------------------------------------------------ */
+      function drawStyledSegment(ctx, x1, y1, x2, y2, styleType, pulseAlpha = 1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+
+        if (styleType === 'solid') {
+          ctx.strokeStyle = getCssVar('--line-solid');
+          ctx.lineWidth = 3.2;
+          ctx.setLineDash([]);
+        } else if (styleType === 'dashed') {
+          ctx.strokeStyle = getCssVar('--line-hidden');
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([6, 4]);
+        } else if (styleType === 'guide') {
+          ctx.strokeStyle = getCssVar('--line-guide');
+          ctx.lineWidth = 5;
+          ctx.setLineDash([]);
+        } else if (styleType === 'grade-ok') {
+          ctx.strokeStyle = getCssVar('--grade-ok');
+          ctx.lineWidth = 3.8;
+          ctx.setLineDash([]);
+        } else if (styleType === 'grade-ok-dashed') {
+          ctx.strokeStyle = getCssVar('--grade-ok');
+          ctx.lineWidth = 3.4;
+          ctx.setLineDash([6, 4]);
+        } else if (styleType === 'grade-missing') {
+          ctx.strokeStyle = getCssVar('--grade-missing');
+          ctx.globalAlpha = pulseAlpha;
+          ctx.lineWidth = 4.5;
+          ctx.setLineDash([7, 4]);
+        } else if (styleType === 'grade-error') {
+          ctx.strokeStyle = getCssVar('--grade-error');
+          ctx.lineWidth = 4.2;
+          ctx.setLineDash([]);
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------------
+         7. デジタル方眼紙Canvasエンジン（第三角法＆30度等角方眼・スナップ・タッチ対応）
+         ------------------------------------------------------------------------ */
+      class DraftingGridController {
+        constructor(canvas, options = {}) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.mode = 'ortho'; // 'ortho' | 'iso'
+          this.mobileView = 'front'; // 'front' | 'top' | 'right' | 'all' (幅599px以下で有効)
+          this.currentTool = 'solid'; // 'solid' | 'dashed' | 'eraser'
+          this.readonly = Boolean(options.readonly);
+          this.onStatusChange = options.onStatusChange || (() => {});
+          this.onLinesModified = options.onLinesModified || (() => {});
+
+          // 線分データ構造
+          // ortho: { front: [], top: [], right: [] }
+          // iso: []
+          this.lines = { front: [], top: [], right: [] };
+          this.lockedLines = { front: [], top: [], right: [] }; // 挑戦モードの固定問題線
+          this.lockedViews = { front: false, top: false, right: false }; // 残り1面チャレンジ用
+          this.historyStack = [];
+
+          // 採点オーバーレイ・ヒントガイド
+          this.gradeOverlay = null; // { front: [...], top: [...], right: [...] } or [...]
+          this.answerOnlySegments = null; // 等角図「正解の線だけ表示」モード用
+          this.hintGuide = null;    // { view, seg }
+
+          // インタラクション状態
+          this.hoverSnap = null;    // { view, u, v, sx, sy }
+          this.dragStart = null;    // { view, u, v, sx, sy }
+          this.tapAnchor = null;    // 2点タップ作図用の始点ピン
+          this.isDragging = false;
+          this.pointerDownPos = null;
+
+          // アニメーション用
+          this.pulsePhase = 0;
+          this.animFrameId = null;
+
+          if (!this.readonly) {
+            this.bindPointerEvents();
+          }
+        }
+
+        setMode(mode) {
+          this.mode = mode;
+          this.resetData();
+        }
+
+        setMobileView(v) {
+          this.mobileView = v;
+          this.tapAnchor = null;
+          this.dragStart = null;
+          this.render();
+        }
+
+        setTool(tool) {
+          this.currentTool = tool;
+          this.tapAnchor = null;
+          this.dragStart = null;
+          this.render();
+        }
+
+        resetData() {
+          if (this.mode === 'ortho') {
+            this.lines = { front: [], top: [], right: [] };
+            this.lockedLines = { front: [], top: [], right: [] };
+          } else {
+            this.lines = [];
+            this.lockedLines = [];
+          }
+          this.lockedViews = { front: false, top: false, right: false };
+          this.historyStack = [];
+          this.gradeOverlay = null;
+          this.answerOnlySegments = null;
+          this.hintGuide = null;
+          this.dragStart = null;
+          this.tapAnchor = null;
+          this.stopPulse();
+          this.render();
+        }
+
+        saveSnapshot() {
+          this.historyStack.push(JSON.stringify(this.lines));
+          if (this.historyStack.length > 50) this.historyStack.shift();
+        }
+
+        undo() {
+          if (this.historyStack.length === 0) return false;
+          const prev = JSON.parse(this.historyStack.pop());
+          this.lines = prev;
+          this.gradeOverlay = null;
+          this.answerOnlySegments = null;
+          this.stopPulse();
+          this.render();
+          this.onLinesModified();
+          return true;
+        }
+
+        clearUserLines() {
+          this.saveSnapshot();
+          if (this.mode === 'ortho') {
+            this.lines = {
+              front: JSON.parse(JSON.stringify(this.lockedLines.front)),
+              top: JSON.parse(JSON.stringify(this.lockedLines.top)),
+              right: JSON.parse(JSON.stringify(this.lockedLines.right))
+            };
+          } else {
+            this.lines = JSON.parse(JSON.stringify(this.lockedLines));
+          }
+          this.gradeOverlay = null;
+          this.answerOnlySegments = null;
+          this.hintGuide = null;
+          this.tapAnchor = null;
+          this.stopPulse();
+          this.render();
+          this.onLinesModified();
+        }
+
+        isMobileCompact() {
+          return window.innerWidth <= 599;
+        }
+
+        // 現在のCanvasサイズに応じたジオメトリ配置を計算
+        computeLayout(W, H) {
+          if (this.mode === 'ortho') {
+            const singleView = this.isMobileCompact() && this.mobileView !== 'all';
+            if (singleView) {
+              const pad = 34;
+              const size = Math.min(W - pad * 2, H - pad * 2);
+              const cell = size / 4;
+              const ox = (W - size) * 0.5;
+              const oy = (H - size) * 0.5 + 8;
+              const labels = { front: '正面図（拡大作図）', top: '平面図（拡大作図）', right: '右側面図（拡大作図）' };
+              return {
+                type: 'ortho-single',
+                cell,
+                views: [
+                  { key: this.mobileView, label: labels[this.mobileView], x: ox, y: oy, size }
+                ]
+              };
+            } else {
+              const pad = 28;
+              const gap = Math.max(24, Math.min(W, H) * 0.06);
+              const cell = Math.min((W - pad * 2 - gap) / 8, (H - pad * 2 - gap) / 8);
+              const size = cell * 4;
+              const totalW = size * 2 + gap;
+              const totalH = size * 2 + gap;
+              const ox = (W - totalW) * 0.5;
+              const oy = (H - totalH) * 0.5 + 6;
+              return {
+                type: 'ortho-all',
+                cell,
+                views: [
+                  { key: 'top', label: '平面図', x: ox, y: oy, size },
+                  { key: 'front', label: '正面図', x: ox, y: oy + size + gap, size },
+                  { key: 'right', label: '右側面図', x: ox + size + gap, y: oy + size + gap, size }
+                ]
+              };
+            }
+          } else {
+            // 30度等角方眼レイアウト
+            // 格子整数座標 u ∈ [-4, 4] (幅8ステップ), v ∈ [0, 16] (高さ16半ステップ)
+            // 画面座標: sx = cx + u * stepX, sy = topY + v * stepY
+            // 30度等角比率: stepX = L * cos(30°), stepY = L * sin(30°) = 0.5 * L
+            const padTop = 24;
+            const padBottom = 42;
+            const padSide = 34;
+            const maxLByH = (H - padTop - padBottom) / 8;
+            const maxLByW = (W - padSide * 2) / (8 * Math.cos(Math.PI / 6));
+            const L = Math.min(maxLByH, maxLByW);
+            const stepX = L * Math.cos(Math.PI / 6);
+            const stepY = L * 0.5;
+            const cx = W * 0.5;
+            const topY = padTop + ((H - padTop - padBottom) - 16 * stepY) * 0.5;
+            return {
+              type: 'iso',
+              L,
+              stepX,
+              stepY,
+              cx,
+              topY
+            };
+          }
+        }
+
+        // ポインター座標 (px, py) から最も近い格子点をスナップ検索
+        findNearestSnap(px, py) {
+          const rect = this.canvas.getBoundingClientRect();
+          const layout = this.computeLayout(rect.width, rect.height);
+
+          if (this.mode === 'ortho') {
+            const snapRadius = layout.cell * 0.44;
+            let best = null;
+            let bestDist = snapRadius;
+
+            for (const v of layout.views) {
+              if (this.lockedViews[v.key]) continue;
+              for (let gu = 0; gu <= 4; gu++) {
+                for (let gv = 0; gv <= 4; gv++) {
+                  const sx = v.x + gu * layout.cell;
+                  const sy = v.y + gv * layout.cell;
+                  const d = Math.hypot(px - sx, py - sy);
+                  if (d <= bestDist) {
+                    bestDist = d;
+                    best = { view: v.key, u: gu, v: gv, sx, sy };
+                  }
+                }
+              }
+            }
+            return best;
+          } else {
+            const snapRadius = layout.L * 0.44;
+            let best = null;
+            let bestDist = snapRadius;
+
+            for (let u = -4; u <= 4; u++) {
+              for (let v = 0; v <= 16; v++) {
+                // 等角グリッドの有効格子点は (u + v) が偶数
+                if ((Math.abs(u) + v) % 2 !== 0) continue;
+                const sx = layout.cx + u * layout.stepX;
+                const sy = layout.topY + v * layout.stepY;
+                const d = Math.hypot(px - sx, py - sy);
+                if (d <= bestDist) {
+                  bestDist = d;
+                  best = { view: 'iso', u, v, sx, sy };
+                }
+              }
+            }
+            return best;
+          }
+        }
+
+        // 線分の追加（または同一線種なぞり消去・消しゴム削除）
+        commitSegment(pA, pB) {
+          if (!pA || !pB) return;
+          if (pA.view !== pB.view) return;
+          if (pA.u === pB.u && pA.v === pB.v) return;
+
+          const view = pA.view;
+          const list = this.mode === 'ortho' ? this.lines[view] : this.lines;
+          const lockedList = this.mode === 'ortho' ? this.lockedLines[view] : this.lockedLines;
+
+          if (this.currentTool === 'eraser') {
+            this.eraseAlongSegment(view, pA, pB);
+            return;
+          }
+
+          const newSeg = {
+            u1: pA.u,
+            v1: pA.v,
+            u2: pB.u,
+            v2: pB.v,
+            type: this.currentTool // 'solid' | 'dashed'
+          };
+
+          // 同じ線種で全く同じ始点・終点をなぞった場合は消去（トグル操作）
+          const exactIdx = list.findIndex(s =>
+            s.type === newSeg.type &&
+            ((s.u1 === newSeg.u1 && s.v1 === newSeg.v1 && s.u2 === newSeg.u2 && s.v2 === newSeg.v2) ||
+             (s.u1 === newSeg.u2 && s.v1 === newSeg.v2 && s.u2 === newSeg.u1 && s.v2 === newSeg.v1))
+          );
+
+          if (exactIdx !== -1) {
+            // 固定問題線でない場合のみ消去
+            const target = list[exactIdx];
+            const isLocked = lockedList.some(ls =>
+              ls.u1 === target.u1 && ls.v1 === target.v1 && ls.u2 === target.u2 && ls.v2 === target.v2 && ls.type === target.type
+            );
+            if (!isLocked) {
+              this.saveSnapshot();
+              list.splice(exactIdx, 1);
+              this.gradeOverlay = null;
+              this.answerOnlySegments = null;
+              this.stopPulse();
+              this.render();
+              this.onLinesModified();
+              return;
+            }
+          }
+
+          this.saveSnapshot();
+          list.push(newSeg);
+          this.gradeOverlay = null;
+          this.answerOnlySegments = null;
+          this.stopPulse();
+          this.render();
+          this.onLinesModified();
+        }
+
+        // 消しゴム：タップ位置またはドラッグ線分に触れた線分を削除
+        eraseAtPoint(px, py) {
+          const rect = this.canvas.getBoundingClientRect();
+          const layout = this.computeLayout(rect.width, rect.height);
+          const hitDist = 14;
+
+          const checkViewList = (viewKey, list, lockedList, toScreen) => {
+            for (let i = list.length - 1; i >= 0; i--) {
+              const s = list[i];
+              // 固定問題線は消せない
+              const isLocked = lockedList.some(ls =>
+                ls.u1 === s.u1 && ls.v1 === s.v1 && ls.u2 === s.u2 && ls.v2 === s.v2 && ls.type === s.type
+              );
+              if (isLocked) continue;
+
+              const a = toScreen(s.u1, s.v1);
+              const b = toScreen(s.u2, s.v2);
+              const d = distToSegment(px, py, a.sx, a.sy, b.sx, b.sy);
+              if (d <= hitDist) {
+                this.saveSnapshot();
+                list.splice(i, 1);
+                this.gradeOverlay = null;
+                this.answerOnlySegments = null;
+                this.stopPulse();
+                this.render();
+                this.onLinesModified();
+                return true;
+              }
+            }
+            return false;
+          };
+
+          if (this.mode === 'ortho') {
+            for (const v of layout.views) {
+              if (this.lockedViews[v.key]) continue;
+              const hit = checkViewList(
+                v.key,
+                this.lines[v.key],
+                this.lockedLines[v.key],
+                (u, gv) => ({ sx: v.x + u * layout.cell, sy: v.y + gv * layout.cell })
+              );
+              if (hit) return;
+            }
+          } else {
+            checkViewList(
+              'iso',
+              this.lines,
+              this.lockedLines,
+              (u, v) => ({ sx: layout.cx + u * layout.stepX, sy: layout.topY + v * layout.stepY })
+            );
+          }
+        }
+
+        eraseAlongSegment(view, pA, pB) {
+          const list = this.mode === 'ortho' ? this.lines[view] : this.lines;
+          const lockedList = this.mode === 'ortho' ? this.lockedLines[view] : this.lockedLines;
+          const midU = (pA.u + pB.u) * 0.5;
+          const midV = (pA.v + pB.v) * 0.5;
+
+          for (let i = list.length - 1; i >= 0; i--) {
+            const s = list[i];
+            const isLocked = lockedList.some(ls =>
+              ls.u1 === s.u1 && ls.v1 === s.v1 && ls.u2 === s.u2 && ls.v2 === s.v2 && ls.type === s.type
+            );
+            if (isLocked) continue;
+
+            const d = distToSegment(midU, midV, s.u1, s.v1, s.u2, s.v2);
+            if (d < 0.25) {
+              this.saveSnapshot();
+              list.splice(i, 1);
+              this.gradeOverlay = null;
+              this.answerOnlySegments = null;
+              this.stopPulse();
+              this.render();
+              this.onLinesModified();
+              return;
+            }
+          }
+        }
+
+        bindPointerEvents() {
+          const getPos = e => {
+            const rect = this.canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { px: clientX - rect.left, py: clientY - rect.top };
+          };
+
+          const handleStart = (px, py) => {
+            this.pointerDownPos = { px, py };
+            if (this.currentTool === 'eraser') {
+              this.eraseAtPoint(px, py);
+              this.isDragging = true;
+              return;
+            }
+            const snap = this.findNearestSnap(px, py);
+            this.hoverSnap = snap;
+            if (snap) {
+              this.dragStart = snap;
+              this.isDragging = true;
+              this.updateStatusText();
+              this.render();
+            }
+          };
+
+          const handleMove = (px, py) => {
+            if (this.currentTool === 'eraser') {
+              if (this.isDragging) this.eraseAtPoint(px, py);
+              return;
+            }
+            const snap = this.findNearestSnap(px, py);
+            this.hoverSnap = snap;
+            this.updateStatusText();
+            this.render();
+          };
+
+          const handleEnd = (px, py) => {
+            if (this.currentTool === 'eraser') {
+              this.isDragging = false;
+              return;
+            }
+            const movedDist = this.pointerDownPos
+              ? Math.hypot(px - this.pointerDownPos.px, py - this.pointerDownPos.py)
+              : 0;
+
+            const endSnap = this.findNearestSnap(px, py) || this.hoverSnap;
+
+            if (this.isDragging && this.dragStart) {
+              if (movedDist > 10 && endSnap && endSnap.view === this.dragStart.view &&
+                  (endSnap.u !== this.dragStart.u || endSnap.v !== this.dragStart.v)) {
+                // ドラッグで線引き確定
+                this.commitSegment(this.dragStart, endSnap);
+                this.tapAnchor = null;
+              } else if (movedDist <= 10) {
+                // タップ操作（2点タップモードのサポート）
+                if (!this.tapAnchor) {
+                  this.tapAnchor = this.dragStart;
+                  this.updateStatusText();
+                } else {
+                  if (this.tapAnchor.view === this.dragStart.view &&
+                      (this.tapAnchor.u !== this.dragStart.u || this.tapAnchor.v !== this.dragStart.v)) {
+                    this.commitSegment(this.tapAnchor, this.dragStart);
+                    this.tapAnchor = null;
+                  } else {
+                    // 同じ点を再タップしたらアンカー解除
+                    this.tapAnchor = null;
+                  }
+                  this.updateStatusText();
+                }
+              }
+            }
+
+            this.isDragging = false;
+            this.dragStart = null;
+            this.render();
+          };
+
+          this.canvas.addEventListener('mousedown', e => {
+            const { px, py } = getPos(e);
+            handleStart(px, py);
+          });
+          this.canvas.addEventListener('mousemove', e => {
+            const { px, py } = getPos(e);
+            handleMove(px, py);
+          });
+          window.addEventListener('mouseup', e => {
+            if (!this.isDragging) return;
+            const rect = this.canvas.getBoundingClientRect();
+            handleEnd(e.clientX - rect.left, e.clientY - rect.top);
+          });
+
+          this.canvas.addEventListener('touchstart', e => {
+            if (e.touches.length === 1) {
+              e.preventDefault();
+              const { px, py } = getPos(e);
+              handleStart(px, py);
+            }
+          }, { passive: false });
+
+          this.canvas.addEventListener('touchmove', e => {
+            if (e.touches.length === 1) {
+              e.preventDefault();
+              const { px, py } = getPos(e);
+              handleMove(px, py);
+            }
+          }, { passive: false });
+
+          this.canvas.addEventListener('touchend', e => {
+            if (e.changedTouches.length === 1) {
+              e.preventDefault();
+              const rect = this.canvas.getBoundingClientRect();
+              const t = e.changedTouches[0];
+              handleEnd(t.clientX - rect.left, t.clientY - rect.top);
+            }
+          }, { passive: false });
+        }
+
+        updateStatusText() {
+          if (this.tapAnchor) {
+            this.onStatusChange(`始点固定中 (${this.tapAnchor.u}, ${this.tapAnchor.v}) → 終点をタップ`);
+          } else if (this.hoverSnap) {
+            this.onStatusChange(`格子点スナップ (${this.hoverSnap.u}, ${this.hoverSnap.v})`);
+          } else {
+            this.onStatusChange('格子点に指・カーソルを合わせて作図');
+          }
+        }
+
+        startPulse() {
+          if (this.animFrameId) return;
+          const tick = () => {
+            this.pulsePhase += 0.08;
+            this.render();
+            this.animFrameId = requestAnimationFrame(tick);
+          };
+          this.animFrameId = requestAnimationFrame(tick);
+        }
+
+        stopPulse() {
+          if (this.animFrameId) {
+            cancelAnimationFrame(this.animFrameId);
+            this.animFrameId = null;
+          }
+        }
+
+        render() {
+          const rect = this.canvas.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          const w = Math.round(rect.width * dpr);
+          const h = Math.round(rect.height * dpr);
+          if (this.canvas.width !== w || this.canvas.height !== h) {
+            this.canvas.width = w;
+            this.canvas.height = h;
+          }
+
+          const ctx = this.ctx;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          const W = rect.width;
+          const H = rect.height;
+          ctx.fillStyle = getCssVar('--grid-bg');
+          ctx.fillRect(0, 0, W, H);
+
+          const layout = this.computeLayout(W, H);
+          const pulseAlpha = 0.45 + 0.55 * Math.abs(Math.sin(this.pulsePhase));
+
+          if (this.mode === 'ortho') {
+            this.renderOrthoGrid(ctx, layout, pulseAlpha);
+          } else {
+            this.renderIsoGrid(ctx, layout, pulseAlpha);
+          }
+
+          ctx.restore();
+        }
+
+        renderOrthoGrid(ctx, layout, pulseAlpha) {
+          const { cell, views } = layout;
+
+          // 全体確認表示時は第三角法の対応補助線（投影線）を薄く描画
+          if (layout.type === 'ortho-all' && views.length === 3) {
+            const topV = views[0];
+            const frontV = views[1];
+            const rightV = views[2];
+            ctx.save();
+            ctx.strokeStyle = getCssVar('--grid-axis');
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            // 上下（平面図 ↔ 正面図）の対応線
+            for (const gu of [0, 4]) {
+              ctx.beginPath();
+              ctx.moveTo(topV.x + gu * cell, topV.y + topV.size);
+              ctx.lineTo(frontV.x + gu * cell, frontV.y);
+              ctx.stroke();
+            }
+            // 左右（正面図 ↔ 右側面図）の対応線
+            for (const gv of [0, 4]) {
+              ctx.beginPath();
+              ctx.moveTo(frontV.x + frontV.size, frontV.y + gv * cell);
+              ctx.lineTo(rightV.x, rightV.y + gv * cell);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          for (const v of views) {
+            const isLocked = this.lockedViews[v.key];
+
+            // ロックされた面の背景トーン
+            if (isLocked) {
+              ctx.fillStyle = document.documentElement.classList.contains('dark')
+                ? 'rgba(148, 163, 184, 0.08)'
+                : 'rgba(241, 245, 249, 0.85)';
+              ctx.fillRect(v.x, v.y, v.size, v.size);
+            }
+
+            // 方眼線
+            ctx.strokeStyle = getCssVar('--grid-minor');
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+              ctx.beginPath();
+              ctx.moveTo(v.x + i * cell, v.y);
+              ctx.lineTo(v.x + i * cell, v.y + v.size);
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.moveTo(v.x, v.y + i * cell);
+              ctx.lineTo(v.x + v.size, v.y + i * cell);
+              ctx.stroke();
+            }
+
+            // 基準外枠（4x4）
+            ctx.strokeStyle = getCssVar('--grid-major');
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(v.x, v.y, v.size, v.size);
+
+            // 格子点ドット（作図可能な面のみ）
+            if (!isLocked && !this.readonly) {
+              ctx.fillStyle = getCssVar('--grid-dot');
+              for (let gu = 0; gu <= 4; gu++) {
+                for (let gv = 0; gv <= 4; gv++) {
+                  ctx.beginPath();
+                  ctx.arc(v.x + gu * cell, v.y + gv * cell, 2.4, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
+
+            // 面ラベル
+            ctx.fillStyle = getCssVar('--grid-label');
+            ctx.font = '800 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(v.label + (isLocked ? '（提示済み）' : ''), v.x + v.size * 0.5, v.y - 8);
+
+            // ヒント3ガイド線
+            if (this.hintGuide && this.hintGuide.view === v.key) {
+              const gs = this.hintGuide.seg;
+              drawStyledSegment(
+                ctx,
+                v.x + gs.u1 * cell, v.y + gs.v1 * cell,
+                v.x + gs.u2 * cell, v.y + gs.v2 * cell,
+                'guide'
+              );
+            }
+
+            // 生徒の線分（採点オーバーレイがある場合は採点色分けで表示）
+            if (this.gradeOverlay && this.gradeOverlay[v.key]) {
+              for (const g of this.gradeOverlay[v.key]) {
+                drawStyledSegment(
+                  ctx,
+                  v.x + g.u1 * cell, v.y + g.v1 * cell,
+                  v.x + g.u2 * cell, v.y + g.v2 * cell,
+                  g.style,
+                  pulseAlpha
+                );
+              }
+            } else {
+              const normUser = normalizeSegments(this.lines[v.key]);
+              for (const s of normUser) {
+                drawStyledSegment(
+                  ctx,
+                  v.x + s.u1 * cell, v.y + s.v1 * cell,
+                  v.x + s.u2 * cell, v.y + s.v2 * cell,
+                  s.type
+                );
+              }
+            }
+
+            // ドラッグ中またはタップアンカー中のラバーバンドプレビュー
+            const activeOrigin = this.dragStart || this.tapAnchor;
+            if (activeOrigin && activeOrigin.view === v.key) {
+              const ox = v.x + activeOrigin.u * cell;
+              const oy = v.y + activeOrigin.v * cell;
+
+              // 始点リング
+              ctx.save();
+              ctx.strokeStyle = getCssVar('--grid-snap');
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.arc(ox, oy, 7, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+
+              if (this.hoverSnap && this.hoverSnap.view === v.key &&
+                  (this.hoverSnap.u !== activeOrigin.u || this.hoverSnap.v !== activeOrigin.v)) {
+                const tx = v.x + this.hoverSnap.u * cell;
+                const ty = v.y + this.hoverSnap.v * cell;
+                ctx.save();
+                ctx.globalAlpha = 0.65;
+                drawStyledSegment(ctx, ox, oy, tx, ty, this.currentTool);
+                ctx.restore();
+              }
+            }
+
+            // ホバースナップマーカー
+            if (this.hoverSnap && this.hoverSnap.view === v.key && !this.readonly) {
+              const hx = v.x + this.hoverSnap.u * cell;
+              const hy = v.y + this.hoverSnap.v * cell;
+              ctx.save();
+              ctx.fillStyle = getCssVar('--grid-snap');
+              ctx.beginPath();
+              ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+
+        renderIsoGrid(ctx, layout, pulseAlpha) {
+          const { stepX, stepY, cx, topY } = layout;
+          const toScreen = (u, v) => ({
+            sx: cx + u * stepX,
+            sy: topY + v * stepY
+          });
+
+          // 30度等角方眼のグリッド線を描画
+          ctx.save();
+          ctx.strokeStyle = getCssVar('--grid-minor');
+          ctx.lineWidth = 1;
+
+          // 1. 垂直線 (u = -4 .. 4)
+          for (let u = -4; u <= 4; u++) {
+            const vMin = Math.abs(u);
+            const vMax = 16 - Math.abs(u);
+            const p1 = toScreen(u, vMin);
+            const p2 = toScreen(u, vMax);
+            ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+          }
+
+          // 2. 右上がり30度線 (u + v = const) & 左上がり30度線 (v - u = const)
+          for (let k = 0; k <= 8; k++) {
+            const ptsPlus = [];
+            const ptsMinus = [];
+            for (let u = -4; u <= 4; u++) {
+              const vPlus = 2 * k - u;
+              if (vPlus >= Math.abs(u) && vPlus <= 16 - Math.abs(u)) {
+                ptsPlus.push(toScreen(u, vPlus));
+              }
+              const vMinus = 2 * k + u;
+              if (vMinus >= Math.abs(u) && vMinus <= 16 - Math.abs(u)) {
+                ptsMinus.push(toScreen(u, vMinus));
+              }
+            }
+            if (ptsPlus.length >= 2) {
+              const first = ptsPlus[0];
+              const last = ptsPlus[ptsPlus.length - 1];
+              ctx.beginPath(); ctx.moveTo(first.sx, first.sy); ctx.lineTo(last.sx, last.sy); ctx.stroke();
+            }
+            if (ptsMinus.length >= 2) {
+              const first = ptsMinus[0];
+              const last = ptsMinus[ptsMinus.length - 1];
+              ctx.beginPath(); ctx.moveTo(first.sx, first.sy); ctx.lineTo(last.sx, last.sy); ctx.stroke();
+            }
+          }
+
+          // 外周の正六角形枠線
+          const hexVerts = [
+            toScreen(0, 0), toScreen(4, 4), toScreen(4, 12),
+            toScreen(0, 16), toScreen(-4, 12), toScreen(-4, 4)
+          ];
+          ctx.strokeStyle = getCssVar('--grid-major');
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          hexVerts.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.sx, pt.sy);
+            else ctx.lineTo(pt.sx, pt.sy);
+          });
+          ctx.closePath();
+          ctx.stroke();
+
+          // 等角格子点ドット
+          if (!this.readonly) {
+            ctx.fillStyle = getCssVar('--grid-dot');
+            for (let u = -4; u <= 4; u++) {
+              const vMin = Math.abs(u);
+              const vMax = 16 - Math.abs(u);
+              for (let v = vMin; v <= vMax; v += 2) {
+                const pt = toScreen(u, v);
+                ctx.beginPath();
+                ctx.arc(pt.sx, pt.sy, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+          ctx.restore();
+
+          // 基準点（手前下の角 u=0, v=16）の固定マーカー＆正面・右側面方向の明示
+          const originPt = toScreen(0, 16);
+          const leftCorner = toScreen(-4, 12);
+          const rightCorner = toScreen(4, 12);
+
+          // 正面方向（左上30度）と右側面方向（右上30度）の方向ガイドラベル
+          ctx.save();
+          ctx.font = '800 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const frontMidX = (originPt.sx + leftCorner.sx) * 0.5 - 16;
+          const frontMidY = (originPt.sy + leftCorner.sy) * 0.5 + 16;
+          ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#38bdf8' : '#2563eb';
+          ctx.fillText('↖ 正面側', frontMidX, frontMidY);
+
+          const rightMidX = (originPt.sx + rightCorner.sx) * 0.5 + 18;
+          const rightMidY = (originPt.sy + rightCorner.sy) * 0.5 + 16;
+          ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#5eead4' : '#0d9488';
+          ctx.fillText('右側面側 ↗', rightMidX, rightMidY);
+
+          // 固定基準点ピン（赤の二重丸）
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(originPt.sx, originPt.sy, 8.5, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(originPt.sx, originPt.sy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = '800 11px sans-serif';
+          ctx.fillText('● 基準点（正面の右下）', originPt.sx, originPt.sy + 20);
+          ctx.restore();
+
+          // ヒント3ガイド線
+          if (this.hintGuide && this.hintGuide.view === 'iso') {
+            const gs = this.hintGuide.seg;
+            const p1 = toScreen(gs.u1, gs.v1);
+            const p2 = toScreen(gs.u2, gs.v2);
+            drawStyledSegment(ctx, p1.sx, p1.sy, p2.sx, p2.sy, 'guide');
+          }
+
+          // 「正解の線だけ表示」モード / 採点オーバーレイ / ユーザー線分
+          if (this.answerOnlySegments && Array.isArray(this.answerOnlySegments)) {
+            for (const s of this.answerOnlySegments) {
+              const p1 = toScreen(s.u1, s.v1);
+              const p2 = toScreen(s.u2, s.v2);
+              drawStyledSegment(ctx, p1.sx, p1.sy, p2.sx, p2.sy, 'grade-ok');
+            }
+          } else if (this.gradeOverlay && Array.isArray(this.gradeOverlay)) {
+            for (const g of this.gradeOverlay) {
+              const p1 = toScreen(g.u1, g.v1);
+              const p2 = toScreen(g.u2, g.v2);
+              drawStyledSegment(ctx, p1.sx, p1.sy, p2.sx, p2.sy, g.style, pulseAlpha);
+            }
+          } else {
+            const normUser = normalizeSegments(this.lines);
+            for (const s of normUser) {
+              const p1 = toScreen(s.u1, s.v1);
+              const p2 = toScreen(s.u2, s.v2);
+              drawStyledSegment(ctx, p1.sx, p1.sy, p2.sx, p2.sy, s.type);
+            }
+          }
+
+          // ラバーバンドプレビュー
+          const activeOrigin = this.dragStart || this.tapAnchor;
+          if (activeOrigin) {
+            const op = toScreen(activeOrigin.u, activeOrigin.v);
+            ctx.save();
+            ctx.strokeStyle = getCssVar('--grid-snap');
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(op.sx, op.sy, 7, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            if (this.hoverSnap && (this.hoverSnap.u !== activeOrigin.u || this.hoverSnap.v !== activeOrigin.v)) {
+              const tp = toScreen(this.hoverSnap.u, this.hoverSnap.v);
+              ctx.save();
+              ctx.globalAlpha = 0.65;
+              drawStyledSegment(ctx, op.sx, op.sy, tp.sx, tp.sy, this.currentTool);
+              ctx.restore();
+            }
+          }
+
+          if (this.hoverSnap && !this.readonly) {
+            const hp = toScreen(this.hoverSnap.u, this.hoverSnap.v);
+            ctx.save();
+            ctx.fillStyle = getCssVar('--grid-snap');
+            ctx.beginPath();
+            ctx.arc(hp.sx, hp.sy, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+
+      // 点と線分の最短距離
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+      }
+
+      /* ------------------------------------------------------------------------
+         8. 自動採点＆具体的アドバイス生成エンジン
+         ------------------------------------------------------------------------ */
+      function evaluateSingleView(userSegs, ansSegs) {
+        const userMap = buildUnitMap(userSegs);
+        const ansMap = buildUnitMap(ansSegs);
+
+        const overlay = [];
+        const missingRaw = [];
+        const extraRaw = [];
+        const wrongTypeRaw = [];
+        let okUnits = 0;
+
+        // 1. 正解側の単位区間をチェック
+        for (const [key, ansUnit] of ansMap.entries()) {
+          if (userMap.has(key)) {
+            const userUnit = userMap.get(key);
+            if (userUnit.type === ansUnit.type) {
+              okUnits++;
+              overlay.push({
+                ...ansUnit,
+                style: ansUnit.type === 'dashed' ? 'grade-ok-dashed' : 'grade-ok'
+              });
+            } else {
+              wrongTypeRaw.push(ansUnit);
+              overlay.push({ ...ansUnit, style: 'grade-error' });
+            }
+          } else {
+            missingRaw.push(ansUnit);
+            overlay.push({ ...ansUnit, style: 'grade-missing' });
+          }
+        }
+
+        // 2. 生徒側の余計な線をチェック
+        for (const [key, userUnit] of userMap.entries()) {
+          if (!ansMap.has(key)) {
+            extraRaw.push(userUnit);
+            overlay.push({ ...userUnit, style: 'grade-error' });
+          }
+        }
+
+        // 本数カウント用に連結マージ
+        const missingMerged = normalizeSegments(missingRaw);
+        const extraMerged = normalizeSegments(extraRaw);
+        const wrongTypeMerged = normalizeSegments(wrongTypeRaw);
+
+        const isPerfect =
+          missingMerged.length === 0 &&
+          extraMerged.length === 0 &&
+          wrongTypeMerged.length === 0;
+
+        return {
+          isPerfect,
+          okUnits,
+          totalAnsUnits: ansMap.size,
+          overlay,
+          missingMerged,
+          extraMerged,
+          wrongTypeMerged
+        };
+      }
+
+      function gradeDrawing(mode, userLines, problem) {
+        if (mode === 'ortho') {
+          const viewNames = { front: '正面図', top: '平面図', right: '右側面図' };
+          const results = {};
+          let allPerfect = true;
+          let totalOk = 0;
+          let totalAns = 0;
+          let totalErrors = 0;
+
+          for (const key of ['front', 'top', 'right']) {
+            const r = evaluateSingleView(userLines[key], problem.ortho[key]);
+            results[key] = r;
+            if (!r.isPerfect) allPerfect = false;
+            totalOk += r.okUnits;
+            totalAns += r.totalAnsUnits;
+            totalErrors += r.missingMerged.length + r.extraMerged.length + r.wrongTypeMerged.length;
+          }
+
+          // 具体的な1〜2行アドバイス生成
+          const advices = [];
+          for (const key of ['front', 'top', 'right']) {
+            const r = results[key];
+            const vName = viewNames[key];
+            if (r.wrongTypeMerged.length > 0) {
+              advices.push(`${vName}の実線（外形線）と破線（かくれ線）が逆になっている箇所があります（${r.wrongTypeMerged.length}本）。`);
+            }
+            if (r.missingMerged.length > 0) {
+              const missDashed = r.missingMerged.filter(s => s.type === 'dashed').length;
+              const missSolid = r.missingMerged.filter(s => s.type === 'solid').length;
+              if (missDashed > 0 && missSolid === 0) {
+                advices.push(`${vName}のかくれ線（破線）が${missDashed}本足りません。手前から見えない段差や溝を探してみよう！`);
+              } else if (missSolid > 0 && missDashed === 0) {
+                advices.push(`${vName}の外形線（実線）が${missSolid}本足りません。青く点滅している箇所を確認しよう。`);
+              } else {
+                advices.push(`${vName}に足りない線が計${r.missingMerged.length}本あります（青色の線）。`);
+              }
+            }
+            if (r.extraMerged.length > 0) {
+              advices.push(`${vName}に余計な線が${r.extraMerged.length}本引かれています（赤色の線）。立体と見比べて消してみよう。`);
+            }
+          }
+
+          const message = allPerfect
+            ? '完璧です！正面図・平面図・右側面図のすべての外形線とかくれ線が正確に描けています。'
+            : advices.slice(0, 2).join(' ');
+
+          return {
+            isPerfect: allPerfect,
+            overlay: {
+              front: results.front.overlay,
+              top: results.top.overlay,
+              right: results.right.overlay
+            },
+            accuracy: totalAns > 0 ? Math.max(0, (totalOk - totalErrors * 0.5) / totalAns) : 1,
+            message,
+            results
+          };
+        } else {
+          // 等角図モード
+          const r = evaluateSingleView(userLines, problem.iso);
+          const advices = [];
+          if (r.missingMerged.length > 0) {
+            advices.push(`等角図の外形線が${r.missingMerged.length}本足りません（青く点滅している辺を確認しよう）。`);
+          }
+          if (r.extraMerged.length > 0) {
+            advices.push(`見えない裏側の線や余計な線が${r.extraMerged.length}本引かれています（赤色の線）。`);
+          }
+          if (r.wrongTypeMerged.length > 0) {
+            advices.push(`等角図ではかくれ線（破線）は描かず、すべて外形線（実線）で描きます。`);
+          }
+
+          const message = r.isPerfect
+            ? '見事です！30度等角図のすべての見える稜線が正確に描けています。'
+            : advices.slice(0, 2).join(' ');
+
+          return {
+            isPerfect: r.isPerfect,
+            overlay: r.overlay,
+            accuracy: r.totalAnsUnits > 0 ? Math.max(0, r.okUnits / r.totalAnsUnits) : 1,
+            message
+          };
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         9. アプリケーション状態＆練習モード・挑戦モード制御
+         ------------------------------------------------------------------------ */
+      let activeMainMode = 'practice'; // 'practice' | 'challenge'
+
+      // --- 練習モード状態 ---
+      const pracState = {
+        course: 'ortho', // 'ortho' | 'iso'
+        problemIdx: 0,
+        usedHint: false,
+        isoGraded: false,
+        isoShow3D: false,
+        isoAnswerOnly: false
+      };
+
+      const prac3DViewer = new Solid3DViewer(document.getElementById('pracPromptCanvas'));
+      const pracOrthoRefViewer = new OrthoReferenceViewer(document.getElementById('pracPromptCanvas'));
+      const pracDraftGrid = new DraftingGridController(document.getElementById('pracDraftCanvas'), {
+        onStatusChange: text => {
+          document.getElementById('pracSnapIndicator').textContent = text;
+        },
+        onLinesModified: () => {
+          document.getElementById('pracFeedbackBox').classList.add('hidden');
+          pracState.isoAnswerOnly = false;
+          pracDraftGrid.answerOnlySegments = null;
+        }
+      });
+
+      function renderPracticeProblemList() {
+        const container = document.getElementById('practiceProblemList');
+        container.innerHTML = '';
+        const progressMap = saveData.practice[pracState.course];
+        let clearedCount = 0;
+
+        PROBLEMS.forEach((prob, idx) => {
+          const rec = progressMap[prob.id];
+          if (rec && rec.cleared) clearedCount++;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'prob-btn' +
+            (idx === pracState.problemIdx ? ' active' : '') +
+            (rec && rec.cleared ? ' cleared' : '');
+
+          const starHtml = rec && rec.perfect
+            ? '<span class="prob-star">★</span>'
+            : (rec && rec.cleared ? '<span style="color:var(--success);font-size:0.7rem;">✔</span>' : '<span class="prob-badge">' + prob.level + '</span>');
+
+          btn.innerHTML = `<strong>第${prob.id}問</strong>${starHtml}`;
+          btn.addEventListener('click', () => loadPracticeProblem(idx));
+          container.appendChild(btn);
+        });
+
+        document.getElementById('practiceProgressText').textContent = `クリア状況: ${clearedCount} / 8 問`;
+      }
+
+      function loadPracticeProblem(idx) {
+        pracState.problemIdx = idx;
+        pracState.usedHint = false;
+        pracState.isoGraded = false;
+        pracState.isoShow3D = false;
+        pracState.isoAnswerOnly = false;
+
+        const prob = PROBLEMS[idx];
+        const rec = saveData.practice[pracState.course][prob.id];
+
+        document.getElementById('pracLevelTag').textContent = prob.level;
+        document.getElementById('pracTitle').textContent = prob.title;
+        document.getElementById('pracStarStatus').textContent =
+          rec && rec.perfect ? '★パーフェクト達成済み' : (rec && rec.cleared ? '✔ クリア済み' : '');
+
+        document.getElementById('pracHintMsg').classList.add('hidden');
+        document.getElementById('pracFeedbackBox').classList.add('hidden');
+        document.getElementById('btnPracNext').classList.add('hidden');
+        document.getElementById('pracIso3dToggleRow').classList.add('hidden');
+        document.getElementById('pracIsoAnswerSwitch').classList.add('hidden');
+        document.getElementById('btnToggleIso3D').textContent = '📦 3D立体で確認する';
+
+        // ツールボタンを実線にリセット
+        setPracticeTool('solid');
+
+        const btnHint2 = document.getElementById('btnHint2');
+        if (pracState.course === 'ortho') {
+          document.getElementById('pracDesc').textContent =
+            prob.desc + ' 右の方眼紙に第三角法（正面図・平面図・右側面図）を作図しよう。';
+          document.getElementById('pracGridTitle').textContent =
+            'デジタル方眼紙（第三角法：正面図・平面図・右側面図）';
+          document.getElementById('pracMobileTabs').classList.add('visible-ortho');
+          document.getElementById('pracViewerControls').classList.remove('hidden');
+
+          btnHint2.disabled = false;
+          btnHint2.innerHTML = 'ヒント2<br>立体確認';
+
+          prac3DViewer.interactive = true;
+          prac3DViewer.resetCamera();
+          prac3DViewer.setProblem(prob);
+
+          pracDraftGrid.setMode('ortho');
+        } else {
+          document.getElementById('pracDesc').textContent =
+            '左の三面図の「●基準点」を等角方眼の「●基準点」に合わせ、左上に正面側・右上に右側面側が来るように等角図（外形線）を作図しよう。';
+          document.getElementById('pracGridTitle').textContent =
+            '30度等角方眼（●基準点固定・左上：正面側 / 右上：右側面側）';
+          document.getElementById('pracMobileTabs').classList.remove('visible-ortho');
+          document.getElementById('pracViewerControls').classList.add('hidden');
+
+          // 等角図コースでは解答前に3D立体を見られないようにする
+          btnHint2.disabled = true;
+          btnHint2.innerHTML = 'ヒント2<br>採点後3D';
+
+          prac3DViewer.interactive = false;
+          pracOrthoRefViewer.setProblem(prob);
+          pracDraftGrid.setMode('iso');
+        }
+
+        renderPracticeProblemList();
+      }
+
+      function setPracticeTool(tool) {
+        pracDraftGrid.setTool(tool);
+        document.querySelectorAll('#pracToolGroup .tool-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tool === tool);
+        });
+      }
+
+      // 段階ヒント実装
+      function triggerPracticeHint(step) {
+        pracState.usedHint = true;
+        const prob = PROBLEMS[pracState.problemIdx];
+        const hintEl = document.getElementById('pracHintMsg');
+        hintEl.classList.remove('hidden');
+
+        if (step === 1) {
+          // ヒント1：足りない本数を表示
+          if (pracState.course === 'ortho') {
+            const g = gradeDrawing('ortho', pracDraftGrid.lines, prob);
+            const parts = [];
+            for (const [k, label] of [['front', '正面図'], ['top', '平面図'], ['right', '右側面図']]) {
+              const miss = g.results[k].missingMerged;
+              if (miss.length > 0) {
+                const sCnt = miss.filter(x => x.type === 'solid').length;
+                const dCnt = miss.filter(x => x.type === 'dashed').length;
+                parts.push(`${label}（実線${sCnt}本・破線${dCnt}本）`);
+              }
+            }
+            hintEl.textContent = parts.length > 0
+              ? `【ヒント1】現在足りない線：${parts.join(' ／ ')}`
+              : '【ヒント1】必要な線はすべて描けています！余計な線や線種ミスがないか確認しよう。';
+          } else {
+            const g = evaluateSingleView(pracDraftGrid.lines, prob.iso);
+            hintEl.textContent = g.missingMerged.length > 0
+              ? `【ヒント1】等角図の外形線があと ${g.missingMerged.length} 本足りません。`
+              : '【ヒント1】必要な外形線はすべて描けています！余計な線がないか確認しよう。';
+          }
+        } else if (step === 2) {
+          // ヒント2：投影図コースのみ3D立体確認（等角図コースは解答後のボタン切替で表示）
+          if (pracState.course === 'ortho') {
+            hintEl.textContent = '【ヒント2】3D立体を自動で回転させて角度を変えました。左の立体をドラッグして裏側や上から覗いてみよう！';
+            prac3DViewer.yaw += 0.65;
+            prac3DViewer.pitch = 0.72;
+            prac3DViewer.render();
+          } else {
+            hintEl.textContent = '【ヒント2】等角図コースでは、採点後に「3D立体で確認する」ボタンから立体を確認できます。';
+          }
+        } else if (step === 3) {
+          // ヒント3：正解の線を1本だけ薄くガイド表示
+          if (pracState.course === 'ortho') {
+            const g = gradeDrawing('ortho', pracDraftGrid.lines, prob);
+            let found = null;
+            for (const k of ['front', 'top', 'right']) {
+              if (g.results[k].missingMerged.length > 0) {
+                found = { view: k, seg: g.results[k].missingMerged[0] };
+                break;
+              }
+            }
+            if (found) {
+              pracDraftGrid.hintGuide = found;
+              pracDraftGrid.render();
+              const vNames = { front: '正面図', top: '平面図', right: '右側面図' };
+              hintEl.textContent = `【ヒント3】${vNames[found.view]}に足りない正解の線を1本だけ薄く表示しました！`;
+            } else {
+              hintEl.textContent = '【ヒント3】不足している線はありません。赤い線がないか採点して確認してみよう。';
+            }
+          } else {
+            const g = evaluateSingleView(pracDraftGrid.lines, prob.iso);
+            if (g.missingMerged.length > 0) {
+              pracDraftGrid.hintGuide = { view: 'iso', seg: g.missingMerged[0] };
+              pracDraftGrid.render();
+              hintEl.textContent = '【ヒント3】等角図に足りない正解の線を1本だけ薄く表示しました！';
+            } else {
+              hintEl.textContent = '【ヒント3】不足している線はありません！';
+            }
+          }
+        }
+      }
+
+      // 練習モード採点実行
+      function runPracticeGrading() {
+        const prob = PROBLEMS[pracState.problemIdx];
+        const res = gradeDrawing(pracState.course, pracDraftGrid.lines, prob);
+
+        pracDraftGrid.gradeOverlay = res.overlay;
+        pracDraftGrid.answerOnlySegments = null;
+        pracDraftGrid.hintGuide = null;
+        pracState.isoAnswerOnly = false;
+
+        if (!res.isPerfect) {
+          pracDraftGrid.startPulse();
+        } else {
+          pracDraftGrid.stopPulse();
+          pracDraftGrid.render();
+        }
+
+        // 等角図コースでは採点後に「3D立体で確認」ボタンと「解答表示切替」を有効化
+        const isoToggleRow = document.getElementById('pracIso3dToggleRow');
+        const isoAnsSwitch = document.getElementById('pracIsoAnswerSwitch');
+        if (pracState.course === 'iso') {
+          pracState.isoGraded = true;
+          isoToggleRow.classList.remove('hidden');
+          isoAnsSwitch.classList.remove('hidden');
+          setIsoAnswerDisplayMode(false);
+        } else {
+          isoToggleRow.classList.add('hidden');
+          isoAnsSwitch.classList.add('hidden');
+        }
+
+        const fbBox = document.getElementById('pracFeedbackBox');
+        const fbTitle = document.getElementById('pracFeedbackTitle');
+        const fbBadge = document.getElementById('pracFeedbackBadge');
+        const fbDetail = document.getElementById('pracFeedbackDetail');
+
+        fbBox.classList.remove('hidden', 'success', 'error');
+        if (res.isPerfect) {
+          fbBox.classList.add('success');
+          fbTitle.textContent = '🎉 正解！クリアおめでとう！';
+          const isPerfectStar = !pracState.usedHint;
+          fbBadge.textContent = isPerfectStar ? '★パーフェクト獲得！' : '✔ クリア';
+          fbBadge.style.color = isPerfectStar ? '#d97706' : 'var(--success)';
+
+          const prev = saveData.practice[pracState.course][prob.id];
+          saveData.practice[pracState.course][prob.id] = {
+            cleared: true,
+            perfect: Boolean((prev && prev.perfect) || isPerfectStar)
+          };
+          persistSaveData();
+          renderPracticeProblemList();
+
+          document.getElementById('pracStarStatus').textContent =
+            saveData.practice[pracState.course][prob.id].perfect ? '★パーフェクト達成済み' : '✔ クリア済み';
+
+          if (pracState.problemIdx < PROBLEMS.length - 1) {
+            document.getElementById('btnPracNext').classList.remove('hidden');
+          }
+        } else {
+          fbBox.classList.add('error');
+          fbTitle.textContent = '惜しい！もう一度確認しよう';
+          fbBadge.textContent = '';
+        }
+
+        fbDetail.textContent = res.message;
+      }
+
+      // 等角図コース：採点後の「3D立体 ⇔ 三面図」ボタン切替
+      function toggleIsoPrompt3D() {
+        if (pracState.course !== 'iso' || !pracState.isoGraded) return;
+        const prob = PROBLEMS[pracState.problemIdx];
+        pracState.isoShow3D = !pracState.isoShow3D;
+        const btn = document.getElementById('btnToggleIso3D');
+        const controls = document.getElementById('pracViewerControls');
+
+        if (pracState.isoShow3D) {
+          prac3DViewer.interactive = true;
+          prac3DViewer.resetCamera();
+          prac3DViewer.setProblem(prob);
+          controls.classList.remove('hidden');
+          btn.textContent = '📐 三面図に戻す';
+        } else {
+          prac3DViewer.interactive = false;
+          pracOrthoRefViewer.setProblem(prob);
+          controls.classList.add('hidden');
+          btn.textContent = '📦 3D立体で確認する';
+        }
+      }
+
+      // 等角図コース：採点後の「採点比較表示 ⇔ 正解の線だけ表示」切替
+      function setIsoAnswerDisplayMode(answerOnly) {
+        if (pracState.course !== 'iso') return;
+        const prob = PROBLEMS[pracState.problemIdx];
+        pracState.isoAnswerOnly = answerOnly;
+
+        document.getElementById('btnIsoAnsCompare').classList.toggle('active', !answerOnly);
+        document.getElementById('btnIsoAnsOnly').classList.toggle('active', answerOnly);
+        document.getElementById('pracGradeColorGuide').classList.toggle('hidden', answerOnly);
+
+        if (answerOnly) {
+          pracDraftGrid.answerOnlySegments = prob.iso;
+          pracDraftGrid.stopPulse();
+          pracDraftGrid.render();
+        } else {
+          pracDraftGrid.answerOnlySegments = null;
+          const hasMissing = Array.isArray(pracDraftGrid.gradeOverlay) &&
+            pracDraftGrid.gradeOverlay.some(g => g.style === 'grade-missing');
+          if (hasMissing) pracDraftGrid.startPulse();
+          else pracDraftGrid.render();
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         10. 挑戦モード（製図マスター検定・全5問タイムアタック）
+         ------------------------------------------------------------------------ */
+      const chalState = {
+        difficulty: 'standard', // 'standard' | 'advanced'
+        questions: [],
+        currentIdx: 0,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        missCount: 0,
+        correctCount: 0,
+        timeLimit: 180,
+        remainingSec: 180,
+        timerId: null,
+        resultsLog: [] // 復習用詳細ログ
+      };
+
+      const chal3DViewer = new Solid3DViewer(document.getElementById('chalPromptCanvas'));
+      const chalDraftGrid = new DraftingGridController(document.getElementById('chalDraftCanvas'), {
+        onStatusChange: text => {
+          document.getElementById('chalSnapIndicator').textContent = text;
+        }
+      });
+
+      function renderChallengeStats() {
+        const grid = document.getElementById('chalBestGrid');
+        const bStd = saveData.challenge.bestStandard;
+        const bAdv = saveData.challenge.bestAdvanced;
+
+        grid.innerHTML = `
+          <div class="stat-tile">
+            <div class="val">${bStd ? bStd.rank + 'ランク' : '-'}</div>
+            <div class="lbl">標準 最高ランク</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val">${bStd ? bStd.score + ' pt' : '-'}</div>
+            <div class="lbl">標準 ベストスコア</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val">${bAdv ? bAdv.rank + 'ランク' : '-'}</div>
+            <div class="lbl">上級 最高ランク</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val">${bAdv ? bAdv.score + ' pt' : '-'}</div>
+            <div class="lbl">上級 ベストスコア</div>
+          </div>
+        `;
+
+        const tbody = document.getElementById('chalHistoryBody');
+        if (saveData.challenge.history.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted); padding: 14px;">まだ検定の記録がありません</td></tr>';
+        } else {
+          tbody.innerHTML = saveData.challenge.history.map(h => `
+            <tr>
+              <td>${h.date}</td>
+              <td>${h.diff === 'advanced' ? '上級' : '標準'}</td>
+              <td><strong>${h.rank}</strong></td>
+              <td>${h.score} pt</td>
+              <td>${h.correct}/5</td>
+              <td>${formatTime(h.elapsed)}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      // 全5問ミックス問題を生成（3タイプをバランスよく出題）
+      function generateChallengeQuestions(diff) {
+        // かくれ線がある立体（第4, 7, 8問）を優先して「かくれ線ハンター」に割り当て
+        const hiddenCandidates = PROBLEMS.filter(p =>
+          [...p.ortho.front, ...p.ortho.top, ...p.ortho.right].some(s => s.type === 'dashed')
+        );
+        const shuffledHidden = shuffleArray([...hiddenCandidates]);
+        const pHidden = shuffledHidden[0];
+
+        const remaining = shuffleArray(PROBLEMS.filter(p => p.id !== pHidden.id));
+
+        // 5問構成:
+        // Q1: かくれ線ハンター
+        // Q2: 残り1面チャレンジ
+        // Q3: 間違い線レスキュー
+        // Q4: 残り1面チャレンジ または かくれ線ハンター
+        // Q5: 間違い線レスキュー
+        const plan = [
+          { type: 'hidden-hunter', prob: pHidden },
+          { type: 'missing-view', prob: remaining[0] },
+          { type: 'error-rescue', prob: remaining[1] },
+          { type: shuffledHidden[1] ? 'hidden-hunter' : 'missing-view', prob: shuffledHidden[1] || remaining[2] },
+          { type: 'error-rescue', prob: remaining[3] }
+        ];
+
+        // 重複排除保証
+        const usedIds = new Set();
+        const finalPlan = [];
+        for (const item of plan) {
+          let chosen = item.prob;
+          if (usedIds.has(chosen.id)) {
+            chosen = PROBLEMS.find(p => !usedIds.has(p.id));
+          }
+          usedIds.add(chosen.id);
+          finalPlan.push(buildChallengeQuestionData(item.type, chosen, diff));
+        }
+        return finalPlan;
+      }
+
+      function buildChallengeQuestionData(type, prob, diff) {
+        const cloneLines = obj => JSON.parse(JSON.stringify(obj));
+
+        if (type === 'hidden-hunter') {
+          // 外形線(solid)のみ初期配置し、かくれ線(dashed)をすべて除去
+          const initial = {
+            front: prob.ortho.front.filter(s => s.type === 'solid').map(s => ({ ...s })),
+            top: prob.ortho.top.filter(s => s.type === 'solid').map(s => ({ ...s })),
+            right: prob.ortho.right.filter(s => s.type === 'solid').map(s => ({ ...s }))
+          };
+          return {
+            type,
+            typeLabel: '① かくれ線ハンター',
+            title: `${prob.title}：不足している「かくれ線」を描き足そう`,
+            desc: '外形線（実線）は描かれています。立体を見て見えない部分の「かくれ線（破線）」を描き足そう。',
+            show3D: true,
+            prob,
+            initialLines: initial,
+            lockedLines: cloneLines(initial),
+            lockedViews: { front: false, top: false, right: false }
+          };
+        } else if (type === 'missing-view') {
+          // 正面図と平面図を提示し、右側面図を空欄にする
+          const initial = {
+            front: cloneLines(prob.ortho.front),
+            top: cloneLines(prob.ortho.top),
+            right: []
+          };
+          const show3D = diff === 'standard';
+          return {
+            type,
+            typeLabel: '② 残り1面チャレンジ',
+            title: `${prob.title}：空欄の「右側面図」を完成させよう`,
+            desc: show3D
+              ? '正面図・平面図と3D立体をもとに、右側の「右側面図」を作図しよう。'
+              : '【上級・立体ヒントなし】正面図と平面図だけから立体の形を想像し、「右側面図」を作図しよう！',
+            show3D,
+            prob,
+            initialLines: initial,
+            lockedLines: cloneLines(initial),
+            lockedViews: { front: true, top: true, right: false }
+          };
+        } else {
+          // 間違い線レスキュー：正解図面に1〜2箇所のミス（線種逆転・欠落・余計な線）を仕込む
+          const buggy = cloneLines(prob.ortho);
+          const viewKeys = ['front', 'top', 'right'];
+          let injected = 0;
+
+          // 1つ目：かくれ線があれば実線に変える、なければ線分を1本削除
+          for (const vk of shuffleArray([...viewKeys])) {
+            const dIdx = buggy[vk].findIndex(s => s.type === 'dashed');
+            if (dIdx !== -1) {
+              buggy[vk][dIdx].type = 'solid';
+              injected++;
+              break;
+            }
+          }
+          if (injected === 0) {
+            for (const vk of shuffleArray([...viewKeys])) {
+              if (buggy[vk].length > 2) {
+                buggy[vk].pop();
+                injected++;
+                break;
+              }
+            }
+          }
+
+          // 2つ目：別の面に余計な線（対角線またはグリッド線）を1本追加
+          for (const vk of shuffleArray([...viewKeys])) {
+            const candidate = { u1: 1, v1: 1, u2: 3, v2: 1, type: 'solid' };
+            const exists = buggy[vk].some(s => s.u1 === candidate.u1 && s.v1 === candidate.v1 && s.u2 === candidate.u2 && s.v2 === candidate.v2);
+            if (!exists) {
+              buggy[vk].push(candidate);
+              injected++;
+              break;
+            }
+          }
+
+          return {
+            type,
+            typeLabel: '③ 間違い線レスキュー',
+            title: `${prob.title}：図面の間違いを修正しよう`,
+            desc: 'この三面図には「余計な線」「足りない線」「実線と破線の間違い」が隠れています。立体と見比べて正しく直そう！',
+            show3D: true,
+            prob,
+            initialLines: buggy,
+            lockedLines: { front: [], top: [], right: [] }, // すべて修正可能
+            lockedViews: { front: false, top: false, right: false }
+          };
+        }
+      }
+
+      function startChallenge() {
+        chalState.questions = generateChallengeQuestions(chalState.difficulty);
+        chalState.currentIdx = 0;
+        chalState.score = 0;
+        chalState.combo = 0;
+        chalState.maxCombo = 0;
+        chalState.missCount = 0;
+        chalState.correctCount = 0;
+        chalState.timeLimit = chalState.difficulty === 'advanced' ? 120 : 180;
+        chalState.remainingSec = chalState.timeLimit;
+        chalState.resultsLog = [];
+
+        document.getElementById('chalStartView').classList.add('hidden');
+        document.getElementById('chalResultView').classList.add('hidden');
+        document.getElementById('chalPlayView').classList.remove('hidden');
+
+        updateChallengeHUD();
+        loadChallengeQuestion(0);
+
+        clearInterval(chalState.timerId);
+        chalState.timerId = setInterval(() => {
+          chalState.remainingSec--;
+          updateChallengeHUD();
+          if (chalState.remainingSec <= 0) {
+            clearInterval(chalState.timerId);
+            showToast('タイムアップ！結果を集計します');
+            finishChallenge();
+          }
+        }, 1000);
+      }
+
+      function updateChallengeHUD() {
+        document.getElementById('chalProgressBadge').textContent = `第 ${chalState.currentIdx + 1} / 5 問`;
+        document.getElementById('chalScoreText').textContent = chalState.score;
+        document.getElementById('chalComboText').textContent =
+          chalState.combo >= 2 ? `🔥 ${chalState.combo}連続コンボ！` : '';
+
+        const timerEl = document.getElementById('chalTimerText');
+        timerEl.textContent = formatTime(Math.max(0, chalState.remainingSec));
+        timerEl.classList.toggle('urgent', chalState.remainingSec <= 25);
+      }
+
+      function loadChallengeQuestion(idx) {
+        chalState.currentIdx = idx;
+        const q = chalState.questions[idx];
+        updateChallengeHUD();
+
+        document.getElementById('chalTypeBadge').textContent = q.typeLabel;
+        document.getElementById('chalTaskTitle').textContent = q.title;
+        document.getElementById('chalTaskDesc').textContent = q.desc;
+        document.getElementById('chalFeedbackBox').classList.add('hidden');
+        document.getElementById('btnChalSubmit').disabled = false;
+
+        // ツール選択（かくれ線ハンターなら最初から破線ツールを選択して親切設計に！）
+        const defaultTool = q.type === 'hidden-hunter' ? 'dashed' : 'solid';
+        chalDraftGrid.setTool(defaultTool);
+        document.querySelectorAll('#chalToolGroup .tool-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tool === defaultTool);
+        });
+
+        // 3Dビューア制御
+        const viewerBox = document.getElementById('chalViewerBox');
+        if (q.show3D) {
+          viewerBox.classList.remove('hidden');
+          chal3DViewer.resetCamera();
+          chal3DViewer.setProblem(q.prob);
+        } else {
+          viewerBox.classList.add('hidden');
+        }
+
+        // 方眼紙初期セット
+        chalDraftGrid.setMode('ortho');
+        chalDraftGrid.lines = JSON.parse(JSON.stringify(q.initialLines));
+        chalDraftGrid.lockedLines = JSON.parse(JSON.stringify(q.lockedLines));
+        chalDraftGrid.lockedViews = { ...q.lockedViews };
+        chalDraftGrid.render();
+      }
+
+      function submitChallengeAnswer() {
+        const q = chalState.questions[chalState.currentIdx];
+        const res = gradeDrawing('ortho', chalDraftGrid.lines, q.prob);
+
+        document.getElementById('btnChalSubmit').disabled = true;
+        chalDraftGrid.gradeOverlay = res.overlay;
+        if (!res.isPerfect) chalDraftGrid.startPulse();
+        else chalDraftGrid.render();
+
+        let earned = 0;
+        if (res.isPerfect) {
+          chalState.correctCount++;
+          chalState.combo++;
+          chalState.maxCombo = Math.max(chalState.maxCombo, chalState.combo);
+          const comboBonus = (chalState.combo - 1) * 40;
+          const speedBonus = Math.round((chalState.remainingSec / chalState.timeLimit) * 60);
+          earned = 200 + comboBonus + speedBonus;
+          chalState.score += earned;
+        } else {
+          chalState.combo = 0;
+          chalState.missCount++;
+          // 部分点
+          earned = Math.round(res.accuracy * 80);
+          chalState.score += earned;
+        }
+
+        updateChallengeHUD();
+
+        chalState.resultsLog.push({
+          qIndex: chalState.currentIdx + 1,
+          typeLabel: q.typeLabel,
+          prob: q.prob,
+          isPerfect: res.isPerfect,
+          overlay: res.overlay,
+          message: res.message
+        });
+
+        const fbBox = document.getElementById('chalFeedbackBox');
+        const fbTitle = document.getElementById('chalFeedbackTitle');
+        const fbDetail = document.getElementById('chalFeedbackDetail');
+        const btnProceed = document.getElementById('btnChalProceed');
+
+        fbBox.classList.remove('hidden', 'success', 'error');
+        if (res.isPerfect) {
+          fbBox.classList.add('success');
+          fbTitle.textContent = `⭕ 正解！（+${earned} pt）`;
+        } else {
+          fbBox.classList.add('error');
+          fbTitle.textContent = `❌ 不正解（部分点 +${earned} pt）`;
+        }
+        fbDetail.textContent = res.message;
+        btnProceed.textContent = chalState.currentIdx < 4 ? '次の問題へ進む →' : '結果発表を見る 🏆';
+      }
+
+      function proceedChallengeNext() {
+        chalDraftGrid.stopPulse();
+        if (chalState.currentIdx < 4) {
+          loadChallengeQuestion(chalState.currentIdx + 1);
+        } else {
+          finishChallenge();
+        }
+      }
+
+      function finishChallenge() {
+        clearInterval(chalState.timerId);
+        chalDraftGrid.stopPulse();
+
+        // 未回答問題（タイムアップ時）をログ補完
+        while (chalState.resultsLog.length < 5) {
+          const idx = chalState.resultsLog.length;
+          const q = chalState.questions[idx];
+          const res = gradeDrawing('ortho', q.initialLines, q.prob);
+          chalState.resultsLog.push({
+            qIndex: idx + 1,
+            typeLabel: q.typeLabel,
+            prob: q.prob,
+            isPerfect: false,
+            overlay: res.overlay,
+            message: '時間切れのため未解答'
+          });
+        }
+
+        const elapsed = Math.max(1, chalState.timeLimit - Math.max(0, chalState.remainingSec));
+        const s = chalState.score;
+        const c = chalState.correctCount;
+
+        // S〜E ランク判定
+        let rank = 'E';
+        let headline = '基本の投影ルールを練習モードで復習しよう！';
+        if (c === 5 && s >= 1220) {
+          rank = 'S';
+          headline = '伝説の製図マイスター！空間認識・スピードともに完璧です！';
+        } else if (c >= 4 && s >= 950) {
+          rank = 'A';
+          headline = '優秀！定期テストでも高得点が狙える実力です！';
+        } else if (c >= 3 && s >= 680) {
+          rank = 'B';
+          headline = '合格ライン突破！かくれ線の見落としを減らしてAランクを目指そう！';
+        } else if (c >= 2 || s >= 400) {
+          rank = 'C';
+          headline = 'あと一歩！間違えた問題を3D立体で見直してみよう！';
+        }
+
+        // 自己ベスト更新判定
+        const bestKey = chalState.difficulty === 'advanced' ? 'bestAdvanced' : 'bestStandard';
+        const prevBest = saveData.challenge[bestKey];
+        const isNewRecord = !prevBest || s > prevBest.score;
+
+        if (isNewRecord) {
+          saveData.challenge[bestKey] = { rank, score: s, timeSec: elapsed };
+        }
+
+        const now = new Date();
+        const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        saveData.challenge.history.unshift({
+          date: dateStr,
+          diff: chalState.difficulty,
+          rank,
+          score: s,
+          correct: c,
+          elapsed
+        });
+        if (saveData.challenge.history.length > 10) {
+          saveData.challenge.history.length = 10;
+        }
+        persistSaveData();
+
+        // リザルト画面描画
+        document.getElementById('chalPlayView').classList.add('hidden');
+        document.getElementById('chalResultView').classList.remove('hidden');
+
+        document.getElementById('resDiffLabel').textContent =
+          (chalState.difficulty === 'advanced' ? '上級コース' : '標準コース') + ' 検定結果';
+
+        const rankBadge = document.getElementById('resRankBadge');
+        rankBadge.textContent = rank;
+        rankBadge.className = `rank-badge rank-${rank}`;
+
+        document.getElementById('resHeadline').textContent = headline;
+        document.getElementById('resNewRecordTag').classList.toggle('hidden', !isNewRecord);
+
+        document.getElementById('resScore').textContent = s;
+        document.getElementById('resCorrect').textContent = `${c} / 5`;
+        document.getElementById('resTime').textContent = formatTime(elapsed);
+        document.getElementById('resComboMiss').textContent = `${chalState.maxCombo} / ${chalState.missCount}`;
+
+        const summaryEl = document.getElementById('resQuestionSummary');
+        summaryEl.innerHTML = chalState.resultsLog.map(item => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-surface-sub);">
+            <div>
+              <strong>第${item.qIndex}問 [${item.typeLabel}]</strong> ${item.prob.title}
+              <div style="font-size:0.8rem; color:var(--text-sub);">${item.message}</div>
+            </div>
+            <span style="font-weight:800; color:${item.isPerfect ? 'var(--success)' : 'var(--danger)'}; flex-shrink:0;">
+              ${item.isPerfect ? '⭕ 正解' : '❌ ミス'}
+            </span>
+          </div>
+        `).join('');
+
+        const hasMistakes = chalState.resultsLog.some(item => !item.isPerfect);
+        document.getElementById('btnReviewMistakes').textContent = hasMistakes
+          ? '🔍 間違えた問題を3D立体で復習する'
+          : '🔍 全問題を3D立体で振り返る';
+      }
+
+      /* ------------------------------------------------------------------------
+         11. 3D立体復習モーダル制御
+         ------------------------------------------------------------------------ */
+      const review3DViewer = new Solid3DViewer(document.getElementById('review3dCanvas'));
+      const reviewGridViewer = new DraftingGridController(document.getElementById('reviewGridCanvas'), {
+        readonly: true
+      });
+
+      function openReviewModal() {
+        const mistakes = chalState.resultsLog.filter(item => !item.isPerfect);
+        const targetList = mistakes.length > 0 ? mistakes : chalState.resultsLog;
+
+        const tabsEl = document.getElementById('reviewTabs');
+        tabsEl.innerHTML = '';
+
+        const selectReviewItem = (item, activeBtn) => {
+          tabsEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          activeBtn.classList.add('active');
+
+          document.getElementById('reviewInfoText').textContent =
+            `第${item.qIndex}問（${item.typeLabel}） ${item.prob.title} — ${item.message}`;
+
+          review3DViewer.resetCamera();
+          review3DViewer.setProblem(item.prob);
+
+          reviewGridViewer.setMode('ortho');
+          reviewGridViewer.mobileView = 'all';
+          reviewGridViewer.gradeOverlay = item.overlay;
+          reviewGridViewer.render();
+        };
+
+        targetList.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'course-pill';
+          btn.textContent = `第${item.qIndex}問: ${item.prob.title.replace(/^第\d+問：/, '')}`;
+          btn.addEventListener('click', () => selectReviewItem(item, btn));
+          tabsEl.appendChild(btn);
+          if (idx === 0) {
+            requestAnimationFrame(() => selectReviewItem(item, btn));
+          }
+        });
+
+        document.getElementById('reviewModal').classList.remove('hidden');
+      }
+
+      /* ------------------------------------------------------------------------
+         12. ユーティリティ＆イベントバインド初期化
+         ------------------------------------------------------------------------ */
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function redrawAllCanvases() {
+        if (activeMainMode === 'practice') {
+          if (pracState.course === 'ortho' || pracState.isoShow3D) prac3DViewer.render();
+          else pracOrthoRefViewer.render();
+          pracDraftGrid.render();
+        } else {
+          if (!document.getElementById('chalPlayView').classList.contains('hidden')) {
+            chal3DViewer.render();
+            chalDraftGrid.render();
+          }
+        }
+        if (!document.getElementById('reviewModal').classList.contains('hidden')) {
+          review3DViewer.render();
+          reviewGridViewer.render();
+        }
+      }
+
+      // モーダル制御（初回ヘルプ・記録リセット・3D復習）
+      function openHelpModal() {
+        document.getElementById('chkDontShowHelp').checked = saveData.hideWelcomeHelp;
+        document.getElementById('helpModal').classList.remove('hidden');
+      }
+
+      function closeHelpModal() {
+        saveData.hideWelcomeHelp = document.getElementById('chkDontShowHelp').checked;
+        persistSaveData();
+        document.getElementById('helpModal').classList.add('hidden');
+      }
+
+      function initEventListeners() {
+        // テーマ切替
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.addEventListener('click', () => applyTheme(btn.dataset.themeVal));
+        });
+
+        // ヘルプモーダル
+        document.getElementById('btnOpenHelp').addEventListener('click', openHelpModal);
+        document.getElementById('btnCloseHelpX').addEventListener('click', closeHelpModal);
+        document.getElementById('btnStartFromHelp').addEventListener('click', closeHelpModal);
+        document.getElementById('helpModal').addEventListener('click', e => {
+          if (e.target.id === 'helpModal') closeHelpModal();
+        });
+
+        // 3D復習モーダル
+        document.getElementById('btnReviewMistakes').addEventListener('click', openReviewModal);
+        document.getElementById('btnCloseReview').addEventListener('click', () => {
+          document.getElementById('reviewModal').classList.add('hidden');
+        });
+        document.getElementById('btnCloseReviewBottom').addEventListener('click', () => {
+          document.getElementById('reviewModal').classList.add('hidden');
+        });
+        document.getElementById('reviewModal').addEventListener('click', e => {
+          if (e.target.id === 'reviewModal') document.getElementById('reviewModal').classList.add('hidden');
+        });
+        document.getElementById('btnResetReviewCam').addEventListener('click', () => review3DViewer.resetCamera());
+
+        // 記録リセット確認カスタムダイアログ
+        document.getElementById('btnOpenResetModal').addEventListener('click', () => {
+          document.getElementById('resetConfirmModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCancelReset').addEventListener('click', () => {
+          document.getElementById('resetConfirmModal').classList.add('hidden');
+        });
+        document.getElementById('resetConfirmModal').addEventListener('click', e => {
+          if (e.target.id === 'resetConfirmModal') document.getElementById('resetConfirmModal').classList.add('hidden');
+        });
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+          const currentTheme = saveData.theme;
+          saveData = getDefaultSaveData();
+          saveData.theme = currentTheme;
+          persistSaveData();
+          document.getElementById('resetConfirmModal').classList.add('hidden');
+          renderPracticeProblemList();
+          loadPracticeProblem(pracState.problemIdx);
+          renderChallengeStats();
+          showToast('学習記録をすべてリセットしました');
+        });
+
+        // Escキーで開いているモーダルを閉じる
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            if (!document.getElementById('helpModal').classList.contains('hidden')) closeHelpModal();
+            document.getElementById('reviewModal').classList.add('hidden');
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+          }
+        });
+
+        // メインモード切替タブ
+        document.getElementById('tabModePractice').addEventListener('click', () => {
+          activeMainMode = 'practice';
+          clearInterval(chalState.timerId);
+          document.getElementById('tabModePractice').classList.add('active');
+          document.getElementById('tabModeChallenge').classList.remove('active');
+          document.getElementById('sectionPractice').classList.remove('hidden');
+          document.getElementById('sectionChallenge').classList.add('hidden');
+          loadPracticeProblem(pracState.problemIdx);
+        });
+
+        document.getElementById('tabModeChallenge').addEventListener('click', () => {
+          activeMainMode = 'challenge';
+          document.getElementById('tabModeChallenge').classList.add('active');
+          document.getElementById('tabModePractice').classList.remove('active');
+          document.getElementById('sectionChallenge').classList.remove('hidden');
+          document.getElementById('sectionPractice').classList.add('hidden');
+
+          document.getElementById('chalStartView').classList.remove('hidden');
+          document.getElementById('chalPlayView').classList.add('hidden');
+          document.getElementById('chalResultView').classList.add('hidden');
+          renderChallengeStats();
+        });
+
+        // 練習モード：コース切替
+        document.getElementById('btnCourseOrtho').addEventListener('click', () => {
+          pracState.course = 'ortho';
+          document.getElementById('btnCourseOrtho').classList.add('active');
+          document.getElementById('btnCourseIso').classList.remove('active');
+          loadPracticeProblem(pracState.problemIdx);
+        });
+
+        document.getElementById('btnCourseIso').addEventListener('click', () => {
+          pracState.course = 'iso';
+          document.getElementById('btnCourseIso').classList.add('active');
+          document.getElementById('btnCourseOrtho').classList.remove('active');
+          loadPracticeProblem(pracState.problemIdx);
+        });
+
+        // 練習モード：カメラ・ツール・ヒント・採点
+        document.getElementById('btnResetPracCam').addEventListener('click', () => prac3DViewer.resetCamera());
+        document.getElementById('btnToggleIso3D').addEventListener('click', toggleIsoPrompt3D);
+        document.getElementById('btnIsoAnsCompare').addEventListener('click', () => setIsoAnswerDisplayMode(false));
+        document.getElementById('btnIsoAnsOnly').addEventListener('click', () => setIsoAnswerDisplayMode(true));
+        document.querySelectorAll('#pracToolGroup .tool-btn').forEach(btn => {
+          btn.addEventListener('click', () => setPracticeTool(btn.dataset.tool));
+        });
+        document.getElementById('btnPracUndo').addEventListener('click', () => {
+          if (!pracDraftGrid.undo()) showToast('これ以上戻せません');
+        });
+        document.getElementById('btnPracClear').addEventListener('click', () => {
+          pracDraftGrid.clearUserLines();
+          document.getElementById('pracFeedbackBox').classList.add('hidden');
+        });
+
+        document.getElementById('btnHint1').addEventListener('click', () => triggerPracticeHint(1));
+        document.getElementById('btnHint2').addEventListener('click', () => triggerPracticeHint(2));
+        document.getElementById('btnHint3').addEventListener('click', () => triggerPracticeHint(3));
+
+        document.getElementById('btnPracGrade').addEventListener('click', runPracticeGrading);
+        document.getElementById('btnPracNext').addEventListener('click', () => {
+          if (pracState.problemIdx < PROBLEMS.length - 1) {
+            loadPracticeProblem(pracState.problemIdx + 1);
+          }
+        });
+
+        // スマホ縦画面用面切替タブ（練習モード）
+        document.querySelectorAll('#pracMobileTabs .mview-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#pracMobileTabs .mview-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            pracDraftGrid.setMobileView(btn.dataset.mview);
+          });
+        });
+
+        // 挑戦モード：難易度カード選択＆スタート＆プレイ操作
+        document.querySelectorAll('.diff-card').forEach(card => {
+          card.addEventListener('click', () => {
+            document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            chalState.difficulty = card.dataset.diff;
+          });
+        });
+
+        document.getElementById('btnStartChallenge').addEventListener('click', startChallenge);
+        document.getElementById('btnResetChalCam').addEventListener('click', () => chal3DViewer.resetCamera());
+
+        document.querySelectorAll('#chalToolGroup .tool-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            chalDraftGrid.setTool(btn.dataset.tool);
+            document.querySelectorAll('#chalToolGroup .tool-btn').forEach(b => {
+              b.classList.toggle('active', b.dataset.tool === btn.dataset.tool);
+            });
+          });
+        });
+
+        document.getElementById('btnChalUndo').addEventListener('click', () => {
+          if (!chalDraftGrid.undo()) showToast('これ以上戻せません');
+        });
+        document.getElementById('btnChalResetLines').addEventListener('click', () => {
+          chalDraftGrid.clearUserLines();
+        });
+
+        document.querySelectorAll('#chalMobileTabs .mview-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#chalMobileTabs .mview-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            chalDraftGrid.setMobileView(btn.dataset.mview);
+          });
+        });
+
+        document.getElementById('btnChalSubmit').addEventListener('click', submitChallengeAnswer);
+        document.getElementById('btnChalProceed').addEventListener('click', proceedChallengeNext);
+        document.getElementById('btnBackToChalStart').addEventListener('click', () => {
+          document.getElementById('chalResultView').classList.add('hidden');
+          document.getElementById('chalStartView').classList.remove('hidden');
+          renderChallengeStats();
+        });
+
+        // リサイズ時にdevicePixelRatio対応で再描画
+        window.addEventListener('resize', redrawAllCanvases);
+      }
+
+      // 起動初期化
+      window.addEventListener('DOMContentLoaded', () => {
+        applyTheme(saveData.theme);
+        initEventListeners();
+        loadPracticeProblem(0);
+        renderChallengeStats();
+
+        if (!saveData.hideWelcomeHelp) {
+          openHelpModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

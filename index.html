@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中学校 技術科 学習アプリポータル｜学習シミュレーター・演習教材集</title>
+  <meta
+    name="description"
+    content="中学校「技術・家庭科（技術分野）」の授業および自主学習で活用できる、体験・検証型の学習シミュレーターと演習教材ポータルです。"
+  />
+
+  <!-- Google Fonts: Inter & Noto Sans JP（清潔感と可読性を両立） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Google Material Symbols Rounded（ビジュアル・カバー用マテリアルアイコン） -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind カスタム設定 -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            surface: '#F8FAFC',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-slate-200 dark:selection:bg-slate-700 selection:text-slate-900 dark:selection:text-white transition-colors duration-200">
+
+  <!-- ==================== ヘッダーエリア（タイトル・検索・分野タブを上部に固定） ==================== -->
+  <header class="bg-white/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-20 backdrop-blur-md transition-colors duration-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-3 sm:pt-4 sm:pb-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- タイトル・ロゴエリア -->
+        <div class="order-1 flex items-center gap-3 min-w-0 flex-1 md:flex-initial">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-800 dark:bg-slate-700 text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+            <!-- 技術科を象徴するシンプルなギア＆スパークSVGアイコン -->
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
+              技術科 学習アプリポータル
+            </h1>
+            <p class="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 sm:line-clamp-none">
+              4つの技術分野から、授業や自主学習に使えるデジタル教材を探せます
+            </p>
+          </div>
+        </div>
+
+        <!-- リアルタイムキーワード検索ボックス -->
+        <div class="order-3 md:order-2 w-full md:w-72 lg:w-80 md:ml-auto">
+          <label for="search-input" class="sr-only">アプリ名・単元・説明文で検索</label>
+          <div class="relative">
+            <!-- 虫眼鏡アイコン -->
+            <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0010.6 10.6z" />
+              </svg>
+            </div>
+            <input
+              id="search-input"
+              type="search"
+              autocomplete="off"
+              placeholder="キーワードで検索（例：製図、歯車、セキュリティ...）"
+              class="w-full min-h-[42px] pl-10 pr-10 py-2 bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400/40 dark:focus:ring-slate-500/40 focus:border-slate-400 dark:focus:border-slate-500 transition"
+            />
+            <!-- 検索クリアボタン（入力がある場合のみ表示） -->
+            <button
+              id="clear-search-btn"
+              type="button"
+              aria-label="検索キーワードをクリア"
+              class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- テーマ切り替えボタン（右上・控えめなサイズ：自動 / ライト / ダーク） -->
+        <div class="order-2 md:order-3 shrink-0 self-start md:self-center">
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label="表示テーマを切り替え（現在：自動）"
+            title="表示テーマを切り替え（自動 / ライト / ダーク）"
+            class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-400/40 cursor-pointer select-none"
+          >
+            <span id="theme-toggle-icon" class="inline-flex items-center justify-center" aria-hidden="true"></span>
+            <span id="theme-toggle-label">自動</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 分野タブ切り替えエリア（1行横スクロール・ヘッダー内固定） -->
+      <nav aria-label="分野フィルター" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+        <div
+          id="field-tabs"
+          role="tablist"
+          aria-label="技術分野の選択"
+          class="flex flex-nowrap items-center gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+        >
+          <!-- JavaScriptで動的にタブボタンを生成 -->
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== メインコンテンツ ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+
+    <!-- ステータスバー（表示件数・検索条件リセット） -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <p id="result-count" class="text-sm font-medium text-slate-600 dark:text-slate-400" aria-live="polite">
+        <!-- 表示件数を動的に出力 -->
+      </p>
+      <button
+        id="reset-filters-inline"
+        type="button"
+        class="hidden text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 underline underline-offset-4 transition py-1 px-2 rounded-lg"
+      >
+        絞り込みを解除
+      </button>
+    </div>
+
+    <!-- アプリカード一覧（PC: 3列 / タブレット: 2列 / スマホ: 1列） -->
+    <section aria-label="学習アプリ一覧">
+      <div
+        id="app-grid"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+      >
+        <!-- JavaScriptでカード要素を動的に生成 -->
+      </div>
+
+      <!-- 該当アプリが0件の場合の表示（エンプティステート） -->
+      <div
+        id="empty-state"
+        class="hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 sm:p-14 text-center shadow-sm"
+      >
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0010.6 10.6z" />
+          </svg>
+        </div>
+        <h2 class="text-base sm:text-lg font-semibold text-slate-800 dark:text-slate-100">
+          条件に一致する学習アプリが見つかりませんでした
+        </h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-md mx-auto">
+          別のキーワードを試すか、分野タブを「すべて」に切り替えてご確認ください。
+        </p>
+        <button
+          id="reset-filters-empty"
+          type="button"
+          class="mt-6 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium hover:bg-slate-700 dark:hover:bg-slate-200 active:bg-slate-900 transition shadow-sm"
+        >
+          すべてのアプリを表示する
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== フッターエリア ==================== -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 mt-12 transition-colors duration-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500">
+      <p>中学校 技術科 学習アプリポータル</p>
+      <p>A 材料と加工 ／ B 生物育成 ／ C エネルギー変換 ／ D 情報の技術</p>
+    </div>
+  </footer>
+
+  <!-- ==================== JavaScript（データ管理・描画ロジック） ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. 分野ごとのデザイン定義（落ち着いた教育向けアクセントカラー＆アイコン）
+     * =========================================================================
+     */
+    const FIELD_CONFIG = {
+      'すべて': {
+        label: 'すべて',
+        shortLabel: 'すべて',
+        // アクティブ時／非アクティブ時のタブスタイル（色味で一目で判別可能に）
+        tabActive:
+          'bg-slate-800 text-white border-slate-800 shadow-sm dark:bg-slate-100 dark:text-slate-900 dark:border-slate-100',
+        tabInactive:
+          'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700',
+        countActive: 'bg-white/20 text-white dark:bg-slate-900/15 dark:text-slate-900',
+        countInactive: 'bg-white/80 text-slate-600 dark:bg-slate-900/50 dark:text-slate-300',
+        dotColor: 'bg-slate-400',
+      },
+      'A 材料と加工': {
+        label: 'A 材料と加工',
+        // 落ち着いたアンバー／ウッド系
+        tabActive:
+          'bg-amber-700 text-white border-amber-700 shadow-sm dark:bg-amber-600 dark:text-white dark:border-amber-500',
+        tabInactive:
+          'bg-amber-50 text-amber-900 border-amber-200/90 hover:bg-amber-100/80 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800/80 dark:hover:bg-amber-900/60',
+        countActive: 'bg-white/20 text-white',
+        countInactive: 'bg-white/80 text-amber-800 dark:bg-amber-900/70 dark:text-amber-100',
+        badgeClass:
+          'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-800/70',
+        accentBar: 'bg-amber-600 dark:bg-amber-500',
+        dotColor: 'bg-amber-600 dark:bg-amber-400',
+        buttonHover:
+          'group-hover:text-amber-800 group-hover:bg-amber-50/70 group-hover:border-amber-200 dark:group-hover:text-amber-200 dark:group-hover:bg-amber-950/60 dark:group-hover:border-amber-800',
+        // ビジュアル・カバー用設定（方眼紙パターン＋アンバー系グラデーション）
+        coverBg:
+          'bg-gradient-to-br from-amber-50 via-orange-50/70 to-amber-100/80 dark:from-amber-950/60 dark:via-slate-900 dark:to-amber-900/40',
+        coverPatternColor: 'text-amber-700/10 dark:text-amber-400/10',
+        coverPatternType: 'grid',
+        coverIconBg:
+          'bg-white/85 dark:bg-slate-900/75 border-amber-200/70 dark:border-amber-800/60 text-amber-700 dark:text-amber-300',
+        cardBodyBg:
+          'bg-gradient-to-b from-amber-50/35 via-white to-white dark:from-amber-950/20 dark:via-slate-900 dark:to-slate-900',
+        cardBodyPatternColor: 'text-amber-700/[0.06] dark:text-amber-400/[0.07]',
+        defaultIcon: 'carpenter',
+        // 定規・工作モチーフのSVG
+        iconSvg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>`,
+      },
+      'B 生物育成': {
+        label: 'B 生物育成',
+        // 落ち着いたエメラルド／フォレスト系
+        tabActive:
+          'bg-emerald-700 text-white border-emerald-700 shadow-sm dark:bg-emerald-600 dark:text-white dark:border-emerald-500',
+        tabInactive:
+          'bg-emerald-50 text-emerald-900 border-emerald-200/90 hover:bg-emerald-100/80 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800/80 dark:hover:bg-emerald-900/60',
+        countActive: 'bg-white/20 text-white',
+        countInactive: 'bg-white/80 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-100',
+        badgeClass:
+          'bg-emerald-50 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-800/70',
+        accentBar: 'bg-emerald-600 dark:bg-emerald-500',
+        dotColor: 'bg-emerald-600 dark:bg-emerald-400',
+        buttonHover:
+          'group-hover:text-emerald-800 group-hover:bg-emerald-50/70 group-hover:border-emerald-200 dark:group-hover:text-emerald-200 dark:group-hover:bg-emerald-950/60 dark:group-hover:border-emerald-800',
+        // ビジュアル・カバー用設定（ドットパターン＋エメラルド系グラデーション）
+        coverBg:
+          'bg-gradient-to-br from-emerald-50 via-teal-50/70 to-emerald-100/80 dark:from-emerald-950/60 dark:via-slate-900 dark:to-emerald-900/40',
+        coverPatternColor: 'text-emerald-700/15 dark:text-emerald-400/15',
+        coverPatternType: 'dots',
+        coverIconBg:
+          'bg-white/85 dark:bg-slate-900/75 border-emerald-200/70 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300',
+        cardBodyBg:
+          'bg-gradient-to-b from-emerald-50/35 via-white to-white dark:from-emerald-950/20 dark:via-slate-900 dark:to-slate-900',
+        cardBodyPatternColor: 'text-emerald-700/[0.09] dark:text-emerald-400/[0.09]',
+        defaultIcon: 'eco',
+        // 葉・植物モチーフのSVG
+        iconSvg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21V9m0 0C12 5 8 3 4 4c0 4 2 8 8 5zm0 0c0-4 4-6 8-5 0 4-2 8-8 5z" /></svg>`,
+      },
+      'C エネルギー変換': {
+        label: 'C エネルギー変換',
+        // 落ち着いたスカイ／ブルー系
+        tabActive:
+          'bg-sky-700 text-white border-sky-700 shadow-sm dark:bg-sky-600 dark:text-white dark:border-sky-500',
+        tabInactive:
+          'bg-sky-50 text-sky-900 border-sky-200/90 hover:bg-sky-100/80 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800/80 dark:hover:bg-sky-900/60',
+        countActive: 'bg-white/20 text-white',
+        countInactive: 'bg-white/80 text-sky-800 dark:bg-sky-900/70 dark:text-sky-100',
+        badgeClass:
+          'bg-sky-50 text-sky-800 border-sky-200/80 dark:bg-sky-950/70 dark:text-sky-200 dark:border-sky-800/70',
+        accentBar: 'bg-sky-600 dark:bg-sky-500',
+        dotColor: 'bg-sky-600 dark:bg-sky-400',
+        buttonHover:
+          'group-hover:text-sky-800 group-hover:bg-sky-50/70 group-hover:border-sky-200 dark:group-hover:text-sky-200 dark:group-hover:bg-sky-950/60 dark:group-hover:border-sky-800',
+        // ビジュアル・カバー用設定（斜線パターン＋スカイ系グラデーション）
+        coverBg:
+          'bg-gradient-to-br from-sky-50 via-cyan-50/70 to-sky-100/80 dark:from-sky-950/60 dark:via-slate-900 dark:to-sky-900/40',
+        coverPatternColor: 'text-sky-700/10 dark:text-sky-400/10',
+        coverPatternType: 'diagonal',
+        coverIconBg:
+          'bg-white/85 dark:bg-slate-900/75 border-sky-200/70 dark:border-sky-800/60 text-sky-700 dark:text-sky-300',
+        cardBodyBg:
+          'bg-gradient-to-b from-sky-50/35 via-white to-white dark:from-sky-950/20 dark:via-slate-900 dark:to-slate-900',
+        cardBodyPatternColor: 'text-sky-700/[0.06] dark:text-sky-400/[0.07]',
+        defaultIcon: 'bolt',
+        // 電気・エネルギーモチーフのSVG
+        iconSvg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>`,
+      },
+      'D 情報の技術': {
+        label: 'D 情報の技術',
+        // 落ち着いたインディゴ／バイオレット系
+        tabActive:
+          'bg-indigo-700 text-white border-indigo-700 shadow-sm dark:bg-indigo-600 dark:text-white dark:border-indigo-500',
+        tabInactive:
+          'bg-indigo-50 text-indigo-900 border-indigo-200/90 hover:bg-indigo-100/80 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800/80 dark:hover:bg-indigo-900/60',
+        countActive: 'bg-white/20 text-white',
+        countInactive: 'bg-white/80 text-indigo-800 dark:bg-indigo-900/70 dark:text-indigo-100',
+        badgeClass:
+          'bg-indigo-50 text-indigo-800 border-indigo-200/80 dark:bg-indigo-950/70 dark:text-indigo-200 dark:border-indigo-800/70',
+        accentBar: 'bg-indigo-600 dark:bg-indigo-500',
+        dotColor: 'bg-indigo-600 dark:bg-indigo-400',
+        buttonHover:
+          'group-hover:text-indigo-800 group-hover:bg-indigo-50/70 group-hover:border-indigo-200 dark:group-hover:text-indigo-200 dark:group-hover:bg-indigo-950/60 dark:group-hover:border-indigo-800',
+        // ビジュアル・カバー用設定（デジタルクロス柄＋インディゴ系グラデーション）
+        coverBg:
+          'bg-gradient-to-br from-indigo-50 via-violet-50/70 to-indigo-100/80 dark:from-indigo-950/60 dark:via-slate-900 dark:to-indigo-900/40',
+        coverPatternColor: 'text-indigo-700/15 dark:text-indigo-400/15',
+        coverPatternType: 'plus',
+        coverIconBg:
+          'bg-white/85 dark:bg-slate-900/75 border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300',
+        cardBodyBg:
+          'bg-gradient-to-b from-indigo-50/35 via-white to-white dark:from-indigo-950/20 dark:via-slate-900 dark:to-slate-900',
+        cardBodyPatternColor: 'text-indigo-700/[0.09] dark:text-indigo-400/[0.09]',
+        defaultIcon: 'code',
+        // プログラム・情報モチーフのSVG
+        iconSvg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>`,
+      },
+    };
+
+    // テーマモードの定義（自動 → ライト → ダーク の順で切り替え）
+    const THEME_MODES = ['system', 'light', 'dark'];
+    const THEME_CONFIG = {
+      system: {
+        label: '自動',
+        ariaLabel: '表示テーマを切り替え（現在：端末に合わせる）',
+        iconSvg: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>`,
+      },
+      light: {
+        label: 'ライト',
+        ariaLabel: '表示テーマを切り替え（現在：ライトモード）',
+        iconSvg: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>`,
+      },
+      dark: {
+        label: 'ダーク',
+        ariaLabel: '表示テーマを切り替え（現在：ダークモード）',
+        iconSvg: `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>`,
+      },
+    };
+    const THEME_STORAGE_KEY = 'tech-portal-theme-mode';
+
+    // タブの表示順序
+    const TAB_ORDER = [
+      'すべて',
+      'A 材料と加工',
+      'B 生物育成',
+      'C エネルギー変換',
+      'D 情報の技術',
+    ];
+
+    /**
+     * =========================================================================
+     * 2. アプリ一覧データ（ここを編集・追加するだけでポータルに反映されます）
+     * =========================================================================
+     * 各オブジェクトの項目:
+     * - title       : アプリ名（必須）
+     * - field       : 4分野のいずれか（必須）
+     * - unit        : 単元・題材テキスト（任意。空文字 "" や未設定でもレイアウト崩れなし）
+     * - description : アプリの概要説明（必須）
+     * - url         : リンク先URL（必須）
+     * - icon        : カバーに表示するGoogle Material Symbolsのアイコン名（任意。未設定時は分野のデフォルトアイコンを表示）
+     * - image       : サムネイル画像のパスまたはURL（任意。設定時はアイコンカバーの代わりに画像を表示）
+     */
+    const APP_LIST = [
+      {
+        title: '製図・立体図形と図法 3Dビューア',
+        field: 'A 材料と加工',
+        unit: '製図の基礎',
+        icon: 'view_in_ar',
+        description:
+          '立体図形を360°回転させながら、等角図や第三角法による正投影図（正面図・平面図・右側面図）の見え方、展開の動き、かくれ線の仕組みを視覚的に確認できる教材です。',
+        url: './apps/drafting-viewer/index.html',
+      },
+      {
+        title: 'デジタル製図ラボ（正投影図・等角図の作図演習）',
+        field: 'A 材料と加工',
+        unit: '製図の応用・定着',
+        icon: 'architecture',
+        description:
+          '3D立体モデルを見ながらデジタル方眼紙に第三角法の正投影図や30度等角図を作図し、自動採点と外形線・かくれ線の確認を通して製図の基礎を定着させる演習ツールです。',
+        url: './apps/drafting-practice-1/index.html',
+      },
+      {
+        title: '3Dブロック立体復元ラボ（三面図の読み取り演習）',
+        field: 'A 材料と加工',
+        unit: '製図の応用・空間把握',
+        icon: 'deployed_code',
+        description:
+          '第三角法で描かれたお題の三面図（正面図・平面図・右側面図）を読み取り、立方体や斜めブロックを組み合わせて元の立体を3D空間に復元する演習ツールです。',
+        url: './apps/drafting-practice-2/index.html',
+      },
+      {
+        title: '橋梁構造ラボ（トラス橋・構造強度シミュレーター）',
+        field: 'A 材料と加工',
+        unit: '構造の強さ・力の分散',
+        icon: 'foundation',
+        description:
+          '四角形構造と三角形（トラス）構造・アーチ構造の耐荷重の違いを物理検証し、木材と鉄骨の適材適所や、少ない材料で丈夫な構造をつくる工夫を学ぶシミュレーターです。',
+        url: './apps/truss-sim/index.html',
+      },
+      {
+        title: '歯車と力の伝達 実験ラボ（ギア比シミュレーター）',
+        field: 'C エネルギー変換',
+        unit: '機械の仕組み・力の伝達',
+        icon: 'settings',
+        description:
+          '1段歯車・2段複合歯車の歯数やタイヤ径を組み合わせて走行実験を行い、ギア比による「速さ」と「回す力（トルク）」の反比例関係を検証するシミュレーターです。',
+        url: './apps/gear-lab/index.html',
+      },
+      {
+        title: 'パスワード安全性シミュレーター',
+        field: 'D 情報の技術',
+        unit: '情報セキュリティ',
+        icon: 'lock',
+        description:
+          '4桁総当たり・アカウントロック防御・桁数と文字種の比較・SNS情報からの推測・使い回しによる連鎖被害の5つの検証を通じ、安全な認証と防御の仕組みを体感する教材です。',
+        url: './apps/password-sim/index.html',
+      },
+      {
+        title: '偽メール・不審メッセージ判別演習',
+        field: 'D 情報の技術',
+        unit: '情報セキュリティ・モラル',
+        icon: 'verified_user',
+        description:
+          'スマホ画面に届くメールやSMSの差出人アドレス・リンク先URLのドメイン・文面を確認し、正規の連絡とフィッシング詐欺を正確に見抜く実践力を養う演習教材です。',
+        url: './apps/phishing-drill/index.html',
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 3. アプリケーションの状態管理
+     * =========================================================================
+     */
+    const state = {
+      selectedField: 'すべて',
+      searchQuery: '',
+      themeMode: 'system', // 'system' | 'light' | 'dark'
+    };
+
+    // DOM要素の参照を取得
+    const elements = {
+      fieldTabs: document.getElementById('field-tabs'),
+      searchInput: document.getElementById('search-input'),
+      clearSearchBtn: document.getElementById('clear-search-btn'),
+      themeToggleBtn: document.getElementById('theme-toggle-btn'),
+      themeToggleIcon: document.getElementById('theme-toggle-icon'),
+      themeToggleLabel: document.getElementById('theme-toggle-label'),
+      resultCount: document.getElementById('result-count'),
+      resetInlineBtn: document.getElementById('reset-filters-inline'),
+      resetEmptyBtn: document.getElementById('reset-filters-empty'),
+      appGrid: document.getElementById('app-grid'),
+      emptyState: document.getElementById('empty-state'),
+    };
+
+    // OSのダークモード設定を監視するメディアクエリ
+    const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+    /**
+     * =========================================================================
+     * 3.5. テーマ管理ロジック（自動 / ライト / ダーク）
+     * =========================================================================
+     */
+
+    /**
+     * 保存済みのテーマ設定を読み込む（未保存・エラー時は 'system'）
+     * @returns {'system'|'light'|'dark'}
+     */
+    function loadSavedThemeMode() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (THEME_MODES.includes(saved)) {
+          return saved;
+        }
+      } catch (e) {
+        // プライベートブラウズ等でストレージ利用不可の場合は無視
+      }
+      return 'system';
+    }
+
+    /**
+     * 現在の themeMode に応じて html 要素へ dark クラスを適用し、ボタン表示を更新する
+     */
+    function applyTheme() {
+      const shouldBeDark =
+        state.themeMode === 'dark' ||
+        (state.themeMode === 'system' && systemDarkMedia.matches);
+
+      document.documentElement.classList.toggle('dark', shouldBeDark);
+
+      const themeMeta = THEME_CONFIG[state.themeMode] || THEME_CONFIG.system;
+      elements.themeToggleIcon.innerHTML = themeMeta.iconSvg;
+      elements.themeToggleLabel.textContent = themeMeta.label;
+      elements.themeToggleBtn.setAttribute('aria-label', themeMeta.ariaLabel);
+    }
+
+    /**
+     * テーマを 自動 → ライト → ダーク の順に切り替える
+     */
+    function cycleThemeMode() {
+      const currentIndex = THEME_MODES.indexOf(state.themeMode);
+      const nextIndex = (currentIndex + 1) % THEME_MODES.length;
+      state.themeMode = THEME_MODES[nextIndex];
+
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, state.themeMode);
+      } catch (e) {
+        // ストレージ書き込み不可環境でもそのまま動作させる
+      }
+
+      applyTheme();
+    }
+
+    /**
+     * =========================================================================
+     * 4. ユーティリティ関数
+     * =========================================================================
+     */
+
+    /**
+     * 文字列を安全にHTMLエスケープする（XSS対策）
+     * @param {string} str
+     * @returns {string}
+     */
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * 検索用に文字列を正規化（全角英数を半角化・小文字化・前後空白除去）
+     * @param {string} str
+     * @returns {string}
+     */
+    function normalizeText(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .normalize('NFKC')
+        .toLowerCase()
+        .trim();
+    }
+
+    /**
+     * 現在の状態（分野タブ＆検索キーワード）に基づいてアプリを絞り込む
+     * @returns {Array}
+     */
+    function getFilteredApps() {
+      const normalizedQuery = normalizeText(state.searchQuery);
+      // スペース区切りのAND検索にも対応
+      const keywords = normalizedQuery ? normalizedQuery.split(/\s+/) : [];
+
+      return APP_LIST.filter((app) => {
+        // 分野フィルター判定
+        const matchesField =
+          state.selectedField === 'すべて' || app.field === state.selectedField;
+        if (!matchesField) return false;
+
+        // キーワード検索判定（タイトル・単元・説明文・分野名を対象）
+        if (keywords.length === 0) return true;
+
+        const searchableTarget = normalizeText(
+          `${app.title || ''} ${app.unit || ''} ${app.description || ''} ${app.field || ''}`
+        );
+
+        return keywords.every((kw) => searchableTarget.includes(kw));
+      });
+    }
+
+    /**
+     * 各分野のアプリ総数をカウントする（タブの件数バッジ表示用）
+     * @param {string} fieldName
+     * @returns {number}
+     */
+    function getFieldTotalCount(fieldName) {
+      if (fieldName === 'すべて') return APP_LIST.length;
+      return APP_LIST.filter((app) => app.field === fieldName).length;
+    }
+
+    /**
+     * ビジュアル・カバー背景用のさりげないSVG模様を生成する
+     * @param {'grid'|'dots'|'diagonal'|'plus'} patternType
+     * @param {string} patternId カードごとに一意なID
+     * @returns {string}
+     */
+    function getCoverPatternSvg(patternType, patternId) {
+      let shapeMarkup = '';
+
+      switch (patternType) {
+        case 'dots':
+          shapeMarkup = `<circle cx="4" cy="4" r="1.5" fill="currentColor" />`;
+          break;
+        case 'diagonal':
+          shapeMarkup = `<path d="M-4,4 l8,-8 M0,16 l16,-16 M12,20 l8,-8" stroke="currentColor" stroke-width="1.2" />`;
+          break;
+        case 'plus':
+          shapeMarkup = `<path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />`;
+          break;
+        case 'grid':
+        default:
+          shapeMarkup = `<path d="M16 0H0v16" fill="none" stroke="currentColor" stroke-width="1" />`;
+          break;
+      }
+
+      return `
+        <svg class="w-full h-full" aria-hidden="true">
+          <defs>
+            <pattern id="${escapeHtml(patternId)}" width="16" height="16" patternUnits="userSpaceOnUse">
+              ${shapeMarkup}
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#${escapeHtml(patternId)})" />
+        </svg>
+      `;
+    }
+
+    /**
+     * 画像パス・URLとして安全な値かを簡易検証する
+     * @param {string} src
+     * @returns {boolean}
+     */
+    function isSafeImageSrc(src) {
+      if (typeof src !== 'string') return false;
+      const trimmed = src.trim();
+      if (!trimmed) return false;
+      return (
+        /^https?:\/\//i.test(trimmed) ||
+        /^data:image\//i.test(trimmed) ||
+        /^(\/|\.\/|\.\.\/)/.test(trimmed) ||
+        !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)
+      );
+    }
+
+    /**
+     * =========================================================================
+     * 5. レンダリング関数
+     * =========================================================================
+     */
+
+    /**
+     * 分野タブを描画する
+     */
+    function renderTabs() {
+      const fragment = document.createDocumentFragment();
+
+      TAB_ORDER.forEach((fieldKey) => {
+        const config = FIELD_CONFIG[fieldKey];
+        const isActive = state.selectedField === fieldKey;
+        const count = getFieldTotalCount(fieldKey);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('role', 'tab');
+        button.setAttribute('aria-selected', String(isActive));
+        button.dataset.field = fieldKey;
+
+        // 1行横スクロールに収めつつ、指で押しやすいサイズと分野ごとの背景色を設定
+        button.className = [
+          'shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-slate-400/50',
+          isActive ? config.tabActive : config.tabInactive,
+        ].join(' ');
+
+        // 非アクティブ時も色付き背景＋ドットでパッと見て分野を判別しやすくする
+        const dotMarkup =
+          fieldKey !== 'すべて'
+            ? `<span class="w-2 h-2 rounded-full ${isActive ? 'bg-white/90' : config.dotColor}" aria-hidden="true"></span>`
+            : '';
+
+        const countBadgeClass = isActive
+          ? config.countActive
+          : config.countInactive;
+
+        button.innerHTML = `
+          ${dotMarkup}
+          <span>${escapeHtml(config.label)}</span>
+          <span class="text-[11px] px-1.5 py-0.5 rounded-md font-bold ${countBadgeClass}">${count}</span>
+        `;
+
+        // クリック／タップイベント
+        button.addEventListener('click', () => {
+          if (state.selectedField !== fieldKey) {
+            state.selectedField = fieldKey;
+            renderAll();
+          }
+        });
+
+        fragment.appendChild(button);
+      });
+
+      elements.fieldTabs.innerHTML = '';
+      elements.fieldTabs.appendChild(fragment);
+    }
+
+    /**
+     * アプリカード一覧を描画する
+     */
+    function renderAppGrid() {
+      const filteredApps = getFilteredApps();
+      const isFiltering =
+        state.selectedField !== 'すべて' || state.searchQuery.trim() !== '';
+
+      // 結果件数の更新
+      if (isFiltering) {
+        elements.resultCount.textContent = `絞り込み結果：${filteredApps.length}件（全${APP_LIST.length}件中）`;
+        elements.resetInlineBtn.classList.remove('hidden');
+      } else {
+        elements.resultCount.textContent = `すべての学習アプリ：${filteredApps.length}件`;
+        elements.resetInlineBtn.classList.add('hidden');
+      }
+
+      // 0件の場合はエンプティステートを表示
+      if (filteredApps.length === 0) {
+        elements.appGrid.innerHTML = '';
+        elements.appGrid.classList.add('hidden');
+        elements.emptyState.classList.remove('hidden');
+        return;
+      }
+
+      elements.emptyState.classList.add('hidden');
+      elements.appGrid.classList.remove('hidden');
+
+      const fragment = document.createDocumentFragment();
+
+      filteredApps.forEach((app, index) => {
+        const config = FIELD_CONFIG[app.field] || FIELD_CONFIG['A 材料と加工'];
+        const hasUnit = typeof app.unit === 'string' && app.unit.trim().length > 0;
+        const hasDescription =
+          typeof app.description === 'string' && app.description.trim().length > 0;
+        const displayIcon =
+          typeof app.icon === 'string' && app.icon.trim().length > 0
+            ? app.icon.trim()
+            : config.defaultIcon || 'apps';
+        const imageSrc = isSafeImageSrc(app.image) ? app.image.trim() : '';
+        const coverPatternId = `cover-pattern-${index}`;
+        const bodyPatternId = `body-pattern-${index}`;
+        const descId = `app-desc-${index}`;
+
+        // カード全体のコンテナ（縦方向Flex + h-full で高さを揃え、ボタン位置を統一）
+        const card = document.createElement('article');
+        card.className =
+          'group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-300/90 dark:hover:border-slate-700 transition-all duration-200 flex flex-col h-full overflow-hidden';
+
+        // 任意のサムネイル画像（読み込み失敗時は自動的に背面の絵文字カバーへフォールバック）
+        const thumbnailImgMarkup = imageSrc
+          ? `<img
+               src="${escapeHtml(imageSrc)}"
+               alt="${escapeHtml(app.title)}の画面イメージ"
+               loading="lazy"
+               onerror="this.style.display='none'"
+               class="absolute inset-0 z-10 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+             />`
+          : '';
+
+        // 単元タグ（unit が入力されている場合のみ生成し、空欄なら一切出力しない）
+        const unitTagMarkup = hasUnit
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">
+               ${escapeHtml(app.unit.trim())}
+             </span>`
+          : '';
+
+        // 説明文ブロック（スマホなど小さい画面では折りたたみ可能・タブレット/PCでは常時表示）
+        const descriptionMarkup = hasDescription
+          ? `<div class="mb-3.5">
+               <button
+                 type="button"
+                 class="desc-toggle-btn md:hidden inline-flex items-center gap-1 py-1 pr-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-slate-400/40 rounded-md"
+                 aria-expanded="false"
+                 aria-controls="${descId}"
+               >
+                 <span class="desc-toggle-label">説明を見る</span>
+                 <svg class="desc-toggle-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                 </svg>
+               </button>
+               <p id="${descId}" class="hidden md:block text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-1 md:mt-0">
+                 ${escapeHtml(app.description.trim())}
+               </p>
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <!-- カード上部のさりげない分野アクセントバー -->
+          <div class="h-1 w-full ${config.accentBar} opacity-85" aria-hidden="true"></div>
+
+          <!-- ビジュアル・カバー（高さを抑えたスマートなハイブリッド方式） -->
+          <div class="relative h-20 sm:h-24 w-full overflow-hidden border-b border-slate-100 dark:border-slate-800 ${config.coverBg}">
+            <div class="absolute inset-0 pointer-events-none ${config.coverPatternColor}">
+              ${getCoverPatternSvg(config.coverPatternType, coverPatternId)}
+            </div>
+            <div class="relative z-0 h-full w-full flex items-center justify-center">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl ${config.coverIconBg} shadow-sm border flex items-center justify-center select-none transition-transform duration-200 group-hover:scale-105" aria-hidden="true">
+                <span class="material-symbols-rounded text-[26px] sm:text-[30px] leading-none">${escapeHtml(displayIcon)}</span>
+              </div>
+            </div>
+            ${thumbnailImgMarkup}
+          </div>
+
+          <!-- カード本体（分野ごとの薄い模様背景＋スマートな余白設計） -->
+          <div class="relative p-4 sm:p-5 flex flex-col flex-1 ${config.cardBodyBg}">
+            <!-- 分野ごとの繊細な背景パターン（可読性を保つ薄いコントラスト） -->
+            <div class="absolute inset-0 pointer-events-none ${config.cardBodyPatternColor}">
+              ${getCoverPatternSvg(config.coverPatternType, bodyPatternId)}
+            </div>
+
+            <!-- コンテンツ本体（パターンより前面に配置） -->
+            <div class="relative z-10 flex flex-col flex-1">
+              <!-- バッジ行（分野バッジ ＋ 任意の単元タグ） -->
+              <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${config.badgeClass}">
+                  ${config.iconSvg}
+                  <span>${escapeHtml(app.field)}</span>
+                </span>
+                ${unitTagMarkup}
+              </div>
+
+              <!-- アプリタイトル -->
+              <h2 class="text-[15px] sm:text-base font-bold text-slate-900 dark:text-slate-50 leading-snug tracking-tight mb-2">
+                ${escapeHtml(app.title)}
+              </h2>
+
+              <!-- アプリ説明文（スマホ時は折りたたみトグル対応） -->
+              ${descriptionMarkup}
+
+              <!-- アクションボタン（mt-auto によりカード下部で位置が綺麗に揃う） -->
+              <div class="mt-auto pt-3 border-t border-slate-200/60 dark:border-slate-800/80">
+                <a
+                  href="${escapeHtml(app.url)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="w-full min-h-[42px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white/85 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 text-sm font-semibold transition-colors duration-150 ${config.buttonHover} focus:outline-none focus:ring-2 focus:ring-slate-400/50"
+                >
+                  <span>アプリを開く</span>
+                  <svg class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // スマホ表示時の説明文折りたたみトグルイベント
+        const toggleBtn = card.querySelector('.desc-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            const descEl = card.querySelector(`#${descId}`);
+            const labelEl = toggleBtn.querySelector('.desc-toggle-label');
+            const chevronEl = toggleBtn.querySelector('.desc-toggle-chevron');
+            const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+
+            toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
+            if (descEl) {
+              descEl.classList.toggle('hidden', isExpanded);
+            }
+            if (labelEl) {
+              labelEl.textContent = isExpanded ? '説明を見る' : '説明を閉じる';
+            }
+            if (chevronEl) {
+              chevronEl.classList.toggle('rotate-180', !isExpanded);
+            }
+          });
+        }
+
+        fragment.appendChild(card);
+      });
+
+      elements.appGrid.innerHTML = '';
+      elements.appGrid.appendChild(fragment);
+    }
+
+    /**
+     * 検索クリアボタンの表示状態を更新する
+     */
+    function updateClearSearchButton() {
+      if (state.searchQuery.length > 0) {
+        elements.clearSearchBtn.classList.remove('hidden');
+      } else {
+        elements.clearSearchBtn.classList.add('hidden');
+      }
+    }
+
+    /**
+     * 画面全体を再描画する
+     */
+    function renderAll() {
+      try {
+        renderTabs();
+        renderAppGrid();
+        updateClearSearchButton();
+      } catch (error) {
+        console.error('ポータルの描画中にエラーが発生しました:', error);
+      }
+    }
+
+    /**
+     * フィルターと検索条件をすべてリセットする
+     */
+    function resetFilters() {
+      state.selectedField = 'すべて';
+      state.searchQuery = '';
+      elements.searchInput.value = '';
+      renderAll();
+    }
+
+    /**
+     * =========================================================================
+     * 6. イベントリスナー登録と初期化
+     * =========================================================================
+     */
+    function init() {
+      try {
+        // テーマの初期化とOS設定変更のリアルタイム追従
+        state.themeMode = loadSavedThemeMode();
+        applyTheme();
+        elements.themeToggleBtn.addEventListener('click', cycleThemeMode);
+        systemDarkMedia.addEventListener('change', () => {
+          if (state.themeMode === 'system') {
+            applyTheme();
+          }
+        });
+
+        // リアルタイムキーワード検索
+        elements.searchInput.addEventListener('input', (event) => {
+          state.searchQuery = event.target.value;
+          renderAppGrid();
+          updateClearSearchButton();
+        });
+
+        // 検索ボックス内のクリアボタン
+        elements.clearSearchBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          elements.searchInput.value = '';
+          elements.searchInput.focus();
+          renderAppGrid();
+          updateClearSearchButton();
+        });
+
+        // 絞り込み解除ボタン（ステータスバー＆エンプティステート）
+        elements.resetInlineBtn.addEventListener('click', resetFilters);
+        elements.resetEmptyBtn.addEventListener('click', resetFilters);
+
+        // 初回描画
+        renderAll();
+      } catch (error) {
+        console.error('初期化処理でエラーが発生しました:', error);
+      }
+    }
+
+    // DOM読み込み完了後に起動
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
