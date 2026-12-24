@@ -117,7 +117,12 @@ html.dark {
 .site-header button:focus-visible,
 .site-header input:focus-visible,
 .common-modal button:focus-visible,
-.common-modal a:focus-visible {
+.common-modal a:focus-visible,
+.cert-modal button:focus-visible,
+.cert-modal a:focus-visible,
+.cert-modal input:focus-visible,
+.cert-modal select:focus-visible,
+.cert-modal textarea:focus-visible {
   outline: 3px solid var(--focus-ring-color);
   outline-offset: 2px;
 }
@@ -302,6 +307,43 @@ html.dark .header-brand-icon {
   color: var(--accent-text-color);
 }
 
+/* 共通ヘッダー「学習記録」ボタン */
+.header-btn-cert {
+  position: relative;
+  background: var(--accent-soft-color);
+  border-color: var(--accent-color);
+  color: var(--accent-text-color);
+}
+
+.header-btn-cert:hover {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #ffffff;
+}
+
+html.dark .header-btn-cert:hover {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.cert-header-dot {
+  display: none;
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--warning-color);
+  border: 2px solid var(--surface-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.header-btn-cert.has-fy-notice .cert-header-dot {
+  display: block;
+}
+
 /* ==========================================================================
    共通ヘルプモーダル
    ========================================================================== */
@@ -472,6 +514,578 @@ html.dark .common-btn-primary:hover {
   transform: scale(0.98);
 }
 
+.common-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================================================
+   学習記録・証明書モーダル（shared/cert-manager.js 連動）
+   ========================================================================== */
+body.cert-modal-open {
+  overflow: hidden;
+}
+
+.cert-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  padding: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.cert-modal-backdrop.is-open {
+  display: flex;
+}
+
+.cert-modal {
+  --border-color: #cbd5e1;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-color);
+  color: var(--text-color);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+html.dark .cert-modal {
+  --border-color: #334155;
+}
+
+.cert-modal *,
+.cert-modal *::before,
+.cert-modal *::after {
+  box-sizing: border-box;
+}
+
+.cert-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--surface-sub-color);
+  flex-shrink: 0;
+}
+
+.cert-modal-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--text-color);
+  line-height: 1.35;
+}
+
+.cert-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px 16px 0;
+  background: var(--surface-sub-color);
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.cert-tab-btn {
+  appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1.5px solid transparent;
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--text-sub-color);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.cert-tab-btn:hover {
+  color: var(--accent-text-color);
+  background: var(--accent-soft-color);
+}
+
+.cert-tab-btn.is-active {
+  background: var(--surface-color);
+  color: var(--accent-text-color);
+  border-color: var(--border-color);
+  border-bottom: 2px solid var(--surface-color);
+}
+
+.cert-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-sub-color);
+}
+
+.cert-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-color);
+  background: var(--surface-sub-color);
+  flex-shrink: 0;
+}
+
+.cert-footer-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted-color);
+  font-family: var(--font-mono);
+}
+
+/* 通知・アラート */
+.cert-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-color);
+}
+
+.cert-alert p {
+  margin: 4px 0 0;
+}
+
+.cert-alert-flex {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.cert-alert-info {
+  background: var(--accent-soft-color);
+  border-color: var(--accent-color);
+}
+
+.cert-alert-success {
+  background: var(--success-soft-color);
+  border-color: var(--success-color);
+}
+
+.cert-alert-warning {
+  background: var(--warning-soft-color);
+  border-color: var(--warning-color);
+}
+
+.cert-alert-error {
+  background: var(--danger-soft-color);
+  border-color: var(--danger-color);
+}
+
+.cert-confirm-box {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--danger-color);
+  background: var(--danger-soft-color);
+  color: var(--text-color);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cert-confirm-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  color: var(--danger-color);
+}
+
+.cert-confirm-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+/* フォーム・入力UI */
+.cert-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cert-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cert-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sub-color);
+  border: 1px solid var(--border-color);
+  font-size: 0.82rem;
+  color: var(--text-color);
+}
+
+.cert-chip code {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.cert-field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cert-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cert-field label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.cert-req,
+.cert-opt {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.cert-req {
+  background: var(--danger-soft-color);
+  color: var(--danger-color);
+}
+
+.cert-opt {
+  background: var(--surface-sub-color);
+  color: var(--text-muted-color);
+  border: 1px solid var(--border-color);
+}
+
+.cert-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-color);
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cert-input:focus {
+  border-color: var(--accent-color);
+}
+
+.cert-code-input,
+.cert-code-box {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-sub-color);
+  color: var(--text-color);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  word-break: break-all;
+  resize: vertical;
+}
+
+.cert-help-text {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted-color);
+  line-height: 1.55;
+}
+
+/* 記録表示セクション */
+.cert-profile-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-sub-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  font-size: 0.88rem;
+}
+
+.cert-profile-summary-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cert-link-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--accent-text-color);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cert-link-btn:hover {
+  background: var(--accent-soft-color);
+  border-color: var(--accent-color);
+}
+
+.cert-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cert-stat-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-sub-color);
+  border: 1px solid var(--border-color);
+}
+
+.cert-stat-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted-color);
+}
+
+.cert-stat-value {
+  margin-top: 4px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.cert-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cert-section-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.cert-table-wrap {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface-color);
+}
+
+.cert-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.cert-table th,
+.cert-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-color);
+}
+
+.cert-table tr:last-child td {
+  border-bottom: none;
+}
+
+.cert-table th {
+  background: var(--surface-sub-color);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted-color);
+  white-space: nowrap;
+}
+
+.cert-task-name {
+  font-weight: 700;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.cert-task-id {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted-color);
+}
+
+.cert-td-tries {
+  white-space: nowrap;
+  color: var(--text-sub-color);
+}
+
+.cert-empty-cell {
+  text-align: center;
+  color: var(--text-muted-color);
+  padding: 16px 12px;
+}
+
+.cert-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cert-badge-done {
+  background: var(--success-soft-color);
+  color: var(--success-color);
+}
+
+.cert-badge-pending {
+  background: var(--surface-sub-color);
+  color: var(--text-muted-color);
+}
+
+/* モーダル内ボタン群 */
+.cert-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cert-btn-grow {
+  flex: 1 1 200px;
+}
+
+.cert-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-color);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+
+.cert-btn:active {
+  transform: scale(0.98);
+}
+
+.cert-btn-secondary:hover {
+  background: var(--surface-sub-color);
+  border-color: var(--border-strong-color);
+}
+
+.cert-btn-accent {
+  background: var(--accent-soft-color);
+  border-color: var(--accent-color);
+  color: var(--accent-text-color);
+}
+
+.cert-btn-accent:hover {
+  background: var(--accent-color);
+  color: #ffffff;
+}
+
+.cert-btn-danger {
+  background: var(--danger-color);
+  border-color: var(--danger-color);
+  color: #ffffff;
+}
+
+.cert-btn-danger:hover {
+  opacity: 0.92;
+}
+
+.cert-btn-sm {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+}
+
+.common-btn-primary.is-copied {
+  background: var(--success-color);
+  color: #ffffff;
+}
+
+html.dark .common-btn-primary.is-copied {
+  background: #15803d;
+  color: #ffffff;
+}
+
 /* ==========================================================================
    レスポンシブ調整（PC中幅・タブレット・スマートフォン）
    - 十分な幅がない場合は、1行目に「ポータルへ」「ヘルプ」「テーマ切替」を並べ、
@@ -566,12 +1180,12 @@ html.dark .common-btn-primary:hover {
   }
 
   .site-header-row {
-    gap: 8px 10px;
+    gap: 8px 8px;
   }
 
   .header-utils {
     gap: 6px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   .header-back-link,
@@ -580,6 +1194,20 @@ html.dark .common-btn-primary:hover {
     padding: 0 10px;
     font-size: 0.8rem;
     gap: 4px;
+  }
+
+  /* 狭い幅では「ヘルプ」「表示テーマ切替」をアイコンのみ表示にして1行に収める */
+  .header-utils [data-open-help],
+  .header-utils [data-theme-toggle] {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+    gap: 0;
+  }
+
+  .header-utils [data-open-help] > span:not(.material-symbols-rounded),
+  .header-utils [data-theme-toggle] > span:not(.material-symbols-rounded) {
+    display: none;
   }
 
   .header-back-text-long {
@@ -599,10 +1227,66 @@ html.dark .common-btn-primary:hover {
     height: 36px;
   }
 
+  .cert-modal-backdrop {
+    padding: 10px;
+  }
+
   .common-modal-header,
   .common-modal-body,
-  .common-modal-footer {
+  .common-modal-footer,
+  .cert-modal-header,
+  .cert-modal-body,
+  .cert-modal-footer {
     padding-left: 14px;
     padding-right: 14px;
+  }
+
+  .cert-tabs {
+    gap: 4px;
+    padding: 8px 10px 0;
+  }
+
+  .cert-tab-btn {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 50px;
+    padding: 6px 4px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: normal;
+    word-break: keep-all;
+  }
+
+  .cert-tab-btn .ms-icon {
+    font-size: 1.25rem;
+    vertical-align: 0;
+  }
+
+  .cert-table th,
+  .cert-table td {
+    padding: 8px 10px;
+  }
+
+  .cert-field-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cert-modal-footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 440px) {
+  .cert-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 340px) {
+  .header-back-link,
+  .header-utils .header-btn-cert {
+    padding: 0 8px;
+    font-size: 0.76rem;
   }
 }

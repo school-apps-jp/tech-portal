@@ -95,8 +95,12 @@
           </div>
         </div>
 
-        <!-- 右端領域：全アプリ共通ユーティリティ（ヘルプ・テーマ切替） -->
+        <!-- 右端領域：全アプリ共通ユーティリティ（学習記録・ヘルプ・テーマ切替） -->
         <div class="header-utils">
+          <button type="button" class="header-btn header-btn-cert" data-open-cert aria-label="学習記録・証明書を開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">assignment_turned_in</span>
+            <span>学習記録</span>
+          </button>
           <button type="button" class="header-btn" data-open-help aria-label="ポータルの使い方を開く">
             <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
             <span>使い方</span>
@@ -925,6 +929,16 @@
 
     // DOM読み込み完了後に起動
     document.addEventListener('DOMContentLoaded', init);
+  </script>
+  <script src="./shared/cert-manager.js"></script>
+  <script>
+    if (window.TechCert) {
+      window.TechCert.init({
+        appId: 'portal',
+        appName: '技術科 学習ポータル',
+        isPortal: true,
+      });
+    }
   </script>
 </body>
 </html>
