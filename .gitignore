@@ -1,6 +1,9 @@
 # 開発用の裏側資料・設計メモはGitHubへ公開しない
 docs/
 
+# 校務PCローカル用の教師側検証ツールはGitHubへ公開しない
+teacher-tools/
+
 # OSが自動生成する不要ファイルも除外
 .DS_Store
 ._*
