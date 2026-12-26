@@ -2017,8 +2017,12 @@
           </button>
         </div>
 
-        <!-- 右端領域：共通ユーティリティ（ヘルプ・テーマ切替） -->
+        <!-- 右端領域：共通ユーティリティ（学習記録・ヘルプ・テーマ切替） -->
         <div class="header-utils">
+          <button type="button" class="header-btn header-btn-cert" data-open-cert aria-label="学習記録・証明書を開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">assignment_turned_in</span>
+            <span>学習記録</span>
+          </button>
           <button type="button" class="header-btn" data-open-help aria-label="使い方・学習ガイドを開く">
             <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
             <span>使い方</span>
@@ -3594,6 +3598,10 @@
           inspectRate
         });
 
+        if (window.TechCert) {
+          window.TechCert.record("DRILL", rankInfo.rank);
+        }
+
         // スタート画面の自己ベスト表示も最新化
         refreshBestDisplays();
 
@@ -3881,6 +3889,8 @@
 
         // キーボード操作サポート（PC授業用）
         document.addEventListener("keydown", (e) => {
+          const certModal = document.getElementById("techCertModal");
+          if (certModal && certModal.classList.contains("is-open")) return;
           if (commonHelpModal && commonHelpModal.classList.contains("is-open")) return;
           if (!modalRecords.classList.contains("hidden") || !modalConfirm.classList.contains("hidden")) return;
           if (el.screenDrill.classList.contains("hidden")) return;
@@ -3906,6 +3916,18 @@
     window.addEventListener("DOMContentLoaded", () => {
       DrillEngine.init();
     });
+  </script>
+  <script src="../../shared/cert-manager.js"></script>
+  <script>
+  if (window.TechCert) {
+    window.TechCert.init({
+      appId: 'phishing-drill',
+      appName: '偽メール・不審メッセージ判別演習',
+      taskLabels: {
+        DRILL: '判別演習（全8問）',
+      },
+    });
+  }
   </script>
 </body>
 </html>

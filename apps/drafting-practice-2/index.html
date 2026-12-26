@@ -1207,8 +1207,12 @@
         <!-- 中央〜右領域：アプリ固有メニュー -->
         <div class="header-app-menu"></div>
 
-        <!-- 右端領域：共通ユーティリティ（使い方・テーマ切替） -->
+        <!-- 右端領域：共通ユーティリティ（学習記録・使い方・テーマ切替） -->
         <div class="header-utils">
+          <button type="button" class="header-btn header-btn-cert" data-open-cert aria-label="学習記録・証明書を開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">assignment_turned_in</span>
+            <span>学習記録</span>
+          </button>
           <button type="button" class="header-btn" data-open-help aria-label="使い方・学習ガイドを開く">
             <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
             <span>使い方</span>
@@ -2992,6 +2996,9 @@
             updateStatsPills();
             renderPracticeProblemChips();
           }
+          if (window.TechCert) {
+            window.TechCert.record('PRAC', savedData.solvedProblems.length, { unit: '問' });
+          }
 
           const elapsed = Math.max(1, Math.round((Date.now() - state.problemStartTime) / 1000));
           const usedCount = state.userBlocks.length;
@@ -3444,6 +3451,10 @@
         });
         if (savedData.drillBest.history.length > 10) savedData.drillBest.history.length = 10;
         persistData();
+        if (window.TechCert) {
+          const drillTaskId = state.drillRule === 'speed' ? 'SPEED' : 'MIX';
+          window.TechCert.record(drillTaskId, rank);
+        }
         updateStatsPills();
         renderDrillLobbyRecords();
 
@@ -3927,6 +3938,20 @@
       }
       window.addEventListener('load', boot);
     })();
+  </script>
+  <script src="../../shared/cert-manager.js"></script>
+  <script>
+  if (window.TechCert) {
+    window.TechCert.init({
+      appId: 'drafting-practice-2',
+      appName: '3Dブロック立体復元ラボ（三面図の読み取り演習）',
+      taskLabels: {
+        PRAC: '練習：立体復元（全10問）',
+        SPEED: '演習：スピード復元',
+        MIX: '演習：ミックス演習',
+      },
+    });
+  }
   </script>
 </body>
 </html>

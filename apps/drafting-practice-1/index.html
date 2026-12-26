@@ -1118,8 +1118,12 @@
         <!-- 中央〜右領域：アプリ固有メニュー -->
         <div class="header-app-menu"></div>
 
-        <!-- 右端領域：共通ユーティリティ（ヘルプ・テーマ切替） -->
+        <!-- 右端領域：共通ユーティリティ（学習記録・ヘルプ・テーマ切替） -->
         <div class="header-utils">
+          <button type="button" class="header-btn header-btn-cert" data-open-cert aria-label="学習記録・証明書を開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">assignment_turned_in</span>
+            <span>学習記録</span>
+          </button>
           <button type="button" class="header-btn" data-open-help aria-label="使い方・学習ガイドを開く">
             <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
             <span>使い方</span>
@@ -4036,6 +4040,11 @@
             perfect: Boolean((prev && prev.perfect) || isPerfectStar)
           };
           persistSaveData();
+          if (window.TechCert) {
+            const courseTaskId = pracState.course === 'iso' ? 'ISO' : 'ORTHO';
+            const solvedCount = Object.values(saveData.practice[pracState.course]).filter(r => r && r.done).length;
+            window.TechCert.record(courseTaskId, solvedCount, { unit: '問' });
+          }
           renderPracticeProblemList();
 
           document.getElementById('pracStarStatus').innerHTML =
@@ -4505,6 +4514,10 @@
           saveData.challenge.history.length = 10;
         }
         persistSaveData();
+        if (window.TechCert) {
+          const chalTaskId = chalState.difficulty === 'advanced' ? 'ADV' : 'STD';
+          window.TechCert.record(chalTaskId, rank);
+        }
 
         // リザルト画面描画
         document.getElementById('chalRunView').classList.add('hidden');
@@ -4829,6 +4842,21 @@
         }
       });
     })();
+  </script>
+  <script src="../../shared/cert-manager.js"></script>
+  <script>
+  if (window.TechCert) {
+    window.TechCert.init({
+      appId: 'drafting-practice-1',
+      appName: 'デジタル製図ラボ（正投影図・等角図の作図演習）',
+      taskLabels: {
+        ORTHO: '練習：正投影図（全8問）',
+        ISO: '練習：等角図（全8問）',
+        STD: '検定：標準コース',
+        ADV: '検定：上級コース',
+      },
+    });
+  }
   </script>
 </body>
 </html>

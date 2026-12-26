@@ -584,8 +584,12 @@
         <!-- 中央〜右領域：アプリ固有メニュー -->
         <div class="header-app-menu"></div>
 
-        <!-- 右端領域：共通ユーティリティ（ヘルプ・テーマ切替） -->
+        <!-- 右端領域：共通ユーティリティ（学習記録・ヘルプ・テーマ切替） -->
         <div class="header-utils">
+          <button type="button" class="header-btn header-btn-cert" data-open-cert aria-label="学習記録・証明書を開く">
+            <span class="material-symbols-rounded ms-icon" aria-hidden="true">assignment_turned_in</span>
+            <span>学習記録</span>
+          </button>
           <button type="button" class="header-btn" data-open-help aria-label="使い方・学習ガイドを開く">
             <span class="material-symbols-rounded ms-icon" aria-hidden="true">help</span>
             <span>使い方</span>
@@ -2477,6 +2481,9 @@
         if (hitFace) {
           state.selectedGroupId = (state.selectedGroupId === hitFace.groupId) ? null : hitFace.groupId;
           updateInfoBar(state.selectedGroupId ? hitFace : null);
+          if (state.selectedGroupId !== null && window.TechCert) {
+            window.TechCert.record("FACE", "DONE");
+          }
         } else {
           state.selectedGroupId = null;
           updateInfoBar(null);
@@ -2544,18 +2551,32 @@
       requestRender();
     }
 
+    const observedModels = new Set([0]);
     const modelBar = document.getElementById("modelBar");
     MODELS.forEach((m, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "model-chip" + (idx === 0 ? " active" : "");
       btn.innerHTML = `<span class="tier-badge ${m.tierClass}">${m.tier}</span><span>${m.name}</span>`;
-      btn.addEventListener("click", () => loadModel(idx));
+      btn.addEventListener("click", () => {
+        loadModel(idx);
+        observedModels.add(idx);
+        if (window.TechCert) {
+          window.TechCert.record("MODELS", observedModels.size, { unit: "個" });
+        }
+      });
       modelBar.appendChild(btn);
     });
 
+    const modeCertMap = { iso: "ISO", unfold: "UNFOLD", compare: "COMPARE" };
     document.querySelectorAll("[data-mode]").forEach(btn => {
-      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      btn.addEventListener("click", () => {
+        const nextMode = btn.dataset.mode;
+        setMode(nextMode);
+        if (window.TechCert && modeCertMap[nextMode]) {
+          window.TechCert.record(modeCertMap[nextMode], "DONE");
+        }
+      });
     });
 
     document.querySelectorAll("[data-view]").forEach(btn => {
@@ -2590,7 +2611,13 @@
     document.getElementById("chkBox").addEventListener("change", e => { state.showBox = e.target.checked; requestRender(); });
     document.getElementById("chkMono").addEventListener("change", e => { state.mono = e.target.checked; requestRender(); });
     document.getElementById("chkProjLines").addEventListener("change", e => { state.showProjLines = e.target.checked; requestRender(); });
-    document.getElementById("chkHiddenEmph").addEventListener("change", e => { state.hiddenEmph = e.target.checked; requestRender(); });
+    document.getElementById("chkHiddenEmph").addEventListener("change", e => {
+      state.hiddenEmph = e.target.checked;
+      requestRender();
+      if (e.target.checked && window.TechCert) {
+        window.TechCert.record("HIDDEN", "DONE");
+      }
+    });
 
     const opacityRange = document.getElementById("opacityRange");
     const opacityVal = document.getElementById("opacityVal");
@@ -2598,6 +2625,11 @@
       state.opacity = Number(opacityRange.value) / 100;
       opacityVal.textContent = `${opacityRange.value}%`;
       requestRender();
+    });
+    opacityRange.addEventListener("change", () => {
+      if (Number(opacityRange.value) < 100 && window.TechCert) {
+        window.TechCert.record("HIDDEN", "DONE");
+      }
     });
 
     const btnMobileAcc = document.getElementById("btnMobileAdvanced");
@@ -2639,6 +2671,23 @@
       window.TechPortalCommon.openHelpModal("commonHelpModal");
     }
   })();
+  </script>
+  <script src="../../shared/cert-manager.js"></script>
+  <script>
+  if (window.TechCert) {
+    window.TechCert.init({
+      appId: 'drafting-viewer',
+      appName: '製図・立体図形と図法 3Dビューア',
+      taskLabels: {
+        ISO: '等角図の確認',
+        UNFOLD: '第三角法（展開）の確認',
+        COMPARE: '3D＋三面図の同時比較',
+        FACE: '面の対応ハイライト確認',
+        HIDDEN: 'かくれ線・透視の確認',
+        MODELS: '観察した立体モデル数',
+      },
+    });
+  }
   </script>
 </body>
 </html>
